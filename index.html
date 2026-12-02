@@ -128,7 +128,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='34';
+const VER='35';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -273,7 +273,7 @@ if(!S.ch[t])continue;
 if(busyT(t)){needSync.add(t);continue}
 const docs=await readRange(t);if(sameDocs(t,docs))continue;
 if(busyT(t)){needSync.add(t);continue}
-dg('adopted '+t+' from disk');S.ch[t]=saneCh(t,chunksFromDocs(docs));known[t]=new Map(docs.map(d=>[d.id,d.rev]));for(const d of docs)revs[d.id]=Math.max(revs[d.id]||0,d.rev);ch=true}}
+dg('adopted '+t+' from disk');notifSoon();S.ch[t]=saneCh(t,chunksFromDocs(docs));known[t]=new Map(docs.map(d=>[d.id,d.rev]));for(const d of docs)revs[d.id]=Math.max(revs[d.id]||0,d.rev);ch=true}}
 catch(e){}
 if(rv&&rv.v){myRev=rv.v}lastFull=Date.now();
 if(ch){S.v++;if(!FS)render()}}
@@ -323,8 +323,8 @@ if(r===1){try{localStorage.setItem('rf_bk',String(Date.now()))}catch(e){}toast('
 
 /* ---------- data ops ---------- */
 function locate(t,id){const a=S.ch[t];for(let i=0;i<a.length;i++){const j=a[i].findIndex(x=>x.id===id);if(j>=0)return[i,j]}return null}
-function put(t,r){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}memPut(t,r);recOp(t,r.id,{k:'p',r});S.v++}
-function del(t,id){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}if(!locate(t,id))return;memDel(t,id);recOp(t,id,{k:'d'});S.v++}
+function put(t,r){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}memPut(t,r);recOp(t,r.id,{k:'p',r});S.v++;notifSoon()}
+function del(t,id){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}if(!locate(t,id))return;memDel(t,id);recOp(t,id,{k:'d'});S.v++;notifSoon()}
 
 /* ---------- ui helpers ---------- */
 let tt=0;
@@ -543,7 +543,7 @@ toast('تم تسجيل التحصين ✓',()=>{const c=byId(t).get(id);if(!c)re
 function saveCfg(el){const k=el.dataset.cfg,pct=/Pct$/.test(k);let v=Number(el.value);
 if(el.value===''||!isFinite(v)||v<0||(pct&&v>100)||(!pct&&!ZOK.has(k)&&/Days$|Age$|Cycle$/.test(k)&&v<1)){toast('قيمة غير صالحة');return render()}
 if(pct)v/=100;const nc={...S.cfg,[k]:v};if(nc.PoorRatePct>nc.GoodRatePct){toast('نسبة الضعيف لازم تكون أقل من الممتاز');return render()}
-S.cfg=nc;qc();S.v++;toast('تم حفظ الإعداد ✓');render()}
+S.cfg=nc;qc();S.v++;notifSoon();toast('تم حفظ الإعداد ✓');render()}
 async function shareFile(name,mime,text,title){const f=new File([text],name,{type:mime});
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title});return 1}}catch(e){if(e&&e.name==='AbortError')return 2}
 try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e4);return 1}catch(e){return 0}}
@@ -608,12 +608,21 @@ async function shareApp(){const u=location.href.split('#')[0];try{if(navigator.s
 async function reg2(){try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.register('rf-daily',{minInterval:12*36e5})}catch(e){}}
 async function enableNotif(){if(!('Notification' in window)){toast('المتصفح ده مش بيدعم الإشعارات');return}
 try{const p=await Notification.requestPermission();if(p==='granted'){reg2();notifyDue(1)}else toast('لم يتم السماح بالإشعارات')}catch(e){toast('تعذّر تفعيل الإشعارات')}render()}
+let nT=0;const notifSoon=()=>{clearTimeout(nT);nT=setTimeout(()=>{notifyDue().catch(()=>0)},1500)};
+/* The daily notification always mirrors the screen: the first one of the day rings; after you change data it is quietly updated (or taken down if nothing is due any more) — and never re-popped after you dismissed it. */
 async function notifyDue(force){if(NP()!=='granted'){if(force)toast('فعّل الإشعارات أولًا');return}
-if(!force){try{if(localStorage.rf_nd===todayS())return}catch(e){}}
-const nt=Core.dueNote(alerts(view(),S.cfg,T0())),body=nt.body;if(!body&&!force)return;
-if(!force){try{localStorage.rf_nd=todayS()}catch(e){}}
+if(!ready&&!force)return;
+const td=todayS(),nt=Core.dueNote(alerts(view(),S.cfg,T0())),body=nt.body,key=td+'|'+body;
+let seen='';try{seen=localStorage.rf_nd||''}catch(e){}
+const same=seen===td||(seen.indexOf(td+'|')===0&&seen.length>td.length+1),mark=()=>{if(!force){try{localStorage.rf_nd=key}catch(e){}}};
+let reg=null,cur=[];try{reg=await navigator.serviceWorker.ready;cur=await reg.getNotifications({tag:'rf-daily'})}catch(e){}
+if(!force){if(seen===key)return;
+if(!body){cur.forEach(n=>n.close());mark();return}
+if(cur.some(n=>n.body===body)){mark();return}
+if(same&&!cur.length){mark();return}}
 const o={body:body||'مفيش حالات عاجلة النهاردة ✓',tag:'rf-daily',icon:'icon-192.png',badge:'badge-96.png',vibrate:[200,100,200],lang:'ar',dir:'rtl'};
-try{const r=await navigator.serviceWorker.ready;await r.showNotification(nt.title,o)}catch(e){try{new Notification(nt.title,o)}catch(_){}}}
+if(!force&&same){o.silent=true;delete o.vibrate}
+try{if(!reg)throw 0;await reg.showNotification(nt.title,o);mark()}catch(e){try{new Notification(nt.title,o);mark()}catch(_){}}}
 async function exportIcs(){const ics=Core.ics(view(),S.cfg,T0());if(!ics){toast('مفيش مواعيد خلال الـ 45 يوم الجاية');return}const r=await shareFile('rabbit-farm-reminders.ics','text/calendar',ics,'مواعيد Rabbit Farm');if(r===1)toast('افتح الملف واختر «إضافة للتقويم»');else if(r===0)toast('تعذّر تجهيز الملف')}
 
 /* ---------- events ---------- */

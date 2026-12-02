@@ -58,9 +58,11 @@ function vac(last,cycle,c,T){const l=D(last);if(l==null)return{next:null,st:['�
 if(T>=nx)return{next:nx,st:['🔴 متأخر - حصّن الآن','r']};if(T>=nx-c.AlertWindow)return{next:nx,st:['🟡 قرب موعده','y']};return{next:nx,st:['🟢 لسه بدري','g']}}
 function kin(r,M,B){const d=M[r.m],b=B[r.b];if(!d||!b)return'';const X=d.gf||'',Y=d.gm||'',Z=b.gf||'',A=b.gm||'';
 if((X&&X===r.b)||(A&&A===r.m)||(X&&X===Z)||(Y&&Y===A))return'w';return X||Y||Z||A?'ok':'n'}
+/* a dead or excluded doe must never raise alerts, even if one of her cycles was left open */
+function offDoes(S){const o=new Set();for(const a of S.does||[])if(a&&!act(a))o.add(a.c);return o}
 function idx(list,k){const m=Object.create(null);for(const x of list)if(x[k]!=null&&!(x[k] in m))m[x[k]]=x;return m}
-function alerts(S,c,T){const Md=idx(S.does,'c'),Bd=idx(S.bucks,'c'),{M}=stats(S.br,c);const urgent=[],soon=[],kins=[];
-for(const r of S.br){if(isDone(r))continue;const o=calc(r,c,T);if(!o.st)continue;const k=o.st[1];
+function alerts(S,c,T){const Md=idx(S.does,'c'),Bd=idx(S.bucks,'c'),{M}=stats(S.br,c);const urgent=[],soon=[],kins=[],off=offDoes(S);
+for(const r of S.br){if(isDone(r)||off.has(r.m))continue;const o=calc(r,c,T);if(!o.st)continue;const k=o.st[1];
 if(k==='r'||k==='b')urgent.push({r,o});else if(k==='y')soon.push({r,o});
 if((k==='r'||k==='y'||k==='g'||k==='b')&&kin(r,Md,Bd)==='w')kins.push({r,o})}
 const byD=(a,b)=>a.r.d<b.r.d?-1:a.r.d>b.r.d?1:0;
@@ -126,17 +128,18 @@ function dueText(A){return dueNote(A).body}
 function fold(s){const enc=new TextEncoder();let out='',len=0;for(const ch of s){const n=enc.encode(ch).length;if(len+n>75){out+='\r\n ';len=1}out+=ch;len+=n}return out}
 function ics(S,c,T){const H=45,g=Object.create(null),p2=n=>String(n).padStart(2,'0'),dt=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())},tx=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n');
 const add=(ty,title,day,who,all)=>{if(day==null||(!all&&day<T-30)||day>T+H)return;day=Math.max(day,T);const k=ty+day,e=g[k]||(g[k]={ty,title,day,w:[]});e.w.push(who)};
-for(const r of S.br){if(isDone(r))continue;const o=calc(r,c,T);if(!o.st)continue;const w=r.m+'×'+r.b;
+const off=offDoes(S);
+for(const r of S.br){if(isDone(r)||off.has(r.m))continue;const o=calc(r,c,T);if(!o.st)continue;const w=r.m+'×'+r.b;
 if(!r.r1)add('t1','🐇 جس أول',o.t1,w);
 if(r.r1===P&&!r.r2)add('t2','🐇 جس ثاني',o.t2,w);
 if(r.r1===P&&r.r2!==AB&&r.bd==null){add('ex','🍼 ولادة متوقعة',o.exp,r.m);if(c.BirthAlertDays>0)add('pb','🍼 قربت الولادة (بعد '+dys(c.BirthAlertDays)+')',o.exp-c.BirthAlertDays,r.m)}
 if(r.bd!=null&&r.wd==null&&num(r.al)!==0){if(o.vit>=T&&(!has(r.ab)||!has(r.vt)))add('ab','💉 حقنة '+(!has(r.ab)&&!has(r.vt)?'مضاد حيوي وفيتامينات':!has(r.ab)?'المضاد الحيوي':'الفيتامينات'),o.ab,r.m);add('wn','✂️ فطام',o.wean,r.m)}}
 for(const cs of cases(S,c,T).values())if(cs.wb)add('wb','✂️ افطم صغار الأم (ولادتها الجاية قربت)',cs.wb.at,cs.m);
 for(const[t,L]of[['does',S.does],['bucks',S.bucks]])for(const a of L){if(!act(a))continue;const b=vac(a.vb,c.BacterialVaccineCycle,c,T),v=vac(a.vv,c.ViralVaccineCycle,c,T);if(b.next!=null)add('vb','💉 تحصين بكتيري',b.next,a.c,1);if(v.next!=null)add('vv','💉 تحصين فيروسي',v.next,a.c,1)}
-const z=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
-const ev=Object.values(g).map(e=>{const s=e.title+' ('+e.w.length+')';return['BEGIN:VEVENT','UID:rf-'+e.ty+'-'+e.day+'@rabbitfarm','DTSTAMP:'+z,'DTSTART:'+dt(e.day)+'T090000','DTEND:'+dt(e.day)+'T093000','SUMMARY:'+tx(s),'DESCRIPTION:'+tx(e.w.join('، ')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx(s),'TRIGGER:PT0S','END:VALARM','END:VEVENT'].join('\r\n')});
+const z=new Date().toISOString().replace(/[-:]|\.\d+/g,''),sq=Math.floor((Date.now()-17e11)/6e4);
+const ev=Object.values(g).map(e=>{const s=e.title+' ('+e.w.length+')';return['BEGIN:VEVENT','UID:rf-'+e.ty+'-'+e.day+'@rabbitfarm','DTSTAMP:'+z,'SEQUENCE:'+sq,'DTSTART:'+dt(e.day)+'T090000','DTEND:'+dt(e.day)+'T093000','SUMMARY:'+tx(s),'DESCRIPTION:'+tx(e.w.join('، ')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx(s),'TRIGGER:PT0S','END:VALARM','END:VEVENT'].join('\r\n')});
 if(!ev.length)return null;
-return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RabbitFarm//AR','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n').split('\r\n').map(fold).join('\r\n')+'\r\n'}
+return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RabbitFarm//AR','CALSCALE:GREGORIAN','X-WR-CALNAME:Rabbit Farm',...ev,'END:VCALENDAR'].join('\r\n').split('\r\n').map(fold).join('\r\n')+'\r\n'}
 /* ---------- mating cycle: ordered stages, locks and checks ---------- */
 const L2='لسه عشار',has=v=>v!=null&&v!=='';
 const stageOf=x=>(has(x.wd)||has(x.wc))?4:has(x.bd)?3:has(x.r2)?2:has(x.r1)?1:0;
@@ -282,8 +285,8 @@ return{i:'🐇',t:'متلقحة '+ago(n),n:dueW(o.t1,T,'الجسة الأولى'
 /* the same analysis feeds the today screen, the herd list and the filters: it is computed once per data version */
 let CC=null;
 function cases(S,c,T){const br=S.br||[],sig=JSON.stringify(c);if(CC&&CC.br===br&&CC.n===br.length&&CC.T===T&&CC.sig===sig)return CC.v;const v=cases0(S,c,T);CC={br,n:br.length,T,sig,v};return v}
-function cases0(S,c,T){const live=new Map();
-for(const r of S.br||[]){if(!r||!has(r.m)||D(r.d)==null||isDone(r))continue;const o=calc(r,c,T);if(!o.st)continue;let a=live.get(r.m);if(!a)live.set(r.m,a=[]);a.push({r,o,dd:D(r.d)})}
+function cases0(S,c,T){const live=new Map(),off=offDoes(S);
+for(const r of S.br||[]){if(!r||!has(r.m)||D(r.d)==null||isDone(r)||off.has(r.m))continue;const o=calc(r,c,T);if(!o.st)continue;let a=live.get(r.m);if(!a)live.set(r.m,a=[]);a.push({r,o,dd:D(r.d)})}
 const W=c.WeanBeforeBirthDays||0,out=new Map(),SV={r:2,b:2,y:1};
 for(const[m,L]of live){
 L.sort((x,y)=>(D(x.r.bd)!=null?0:1)-(D(y.r.bd)!=null?0:1)||x.dd-y.dd);
