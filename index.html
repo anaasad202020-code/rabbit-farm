@@ -91,7 +91,7 @@ select{appearance:none;-webkit-appearance:none;padding-left:34px;background-imag
 .mc.k-r,.mc.k-b{border-inline-start-color:var(--rc)}.mc.k-y{border-inline-start-color:var(--yc)}.mc.k-g{border-inline-start-color:var(--gc)}
 .mc:active{background:var(--nb);transform:none;filter:none}
 .mc .row b{font-weight:700}.sm{font-size:12px}
-.pls{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;margin-inline-start:10px}.pls .ch.ln{margin-top:0}.row.top{align-items:flex-start;flex-wrap:nowrap}.row.top>b{white-space:nowrap;padding-top:6px}.ch.ln{display:block;white-space:normal;border-radius:12px;padding:6px 12px;margin-top:6px;font-size:14.5px;line-height:1.6;font-weight:600}.fg{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--rb);color:var(--rc);font-size:14px;font-weight:700}
+.pls{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;margin-inline-start:10px}.pls .ch.ln{margin-top:0}.row.top{align-items:flex-start;flex-wrap:nowrap}.row.top>b{white-space:nowrap;padding-top:6px}.ch.ln{display:block;white-space:normal;border-radius:12px;padding:6px 12px;margin-top:6px;font-size:14.5px;line-height:1.6;font-weight:600}.pn{display:flex;gap:8px;align-items:flex-start}.pn .pt{flex:1;min-width:0}.nc{flex:none;width:28px;height:28px;border-radius:50%;background:#bfe6d0;color:#08392d;font-weight:700;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;font-style:normal}.nc.s3{font-size:11px}.fhl{outline:2px solid var(--pr);outline-offset:3px;border-radius:10px}.tg{display:inline-flex;align-items:center;gap:6px;margin-bottom:6px;padding:3px 12px 3px 8px;border:1px solid var(--pr);color:var(--pr);border-radius:99px;font-size:13px;font-weight:700}.nc.sm{width:22px;height:22px;font-size:12px}.fg{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--rb);color:var(--rc);font-size:14px;font-weight:700}
 /* dropdown */
 .ddo small{color:var(--mu);font-size:12px;margin-inline-start:8px}
 .ddo .ck{margin-inline-start:6px}
@@ -129,7 +129,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='56';
+const VER='60';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -350,23 +350,26 @@ if(typeof o.tq==='string')tq=o.tq.slice(0,40);if(typeof o.q==='string')q=o.q.sli
 if(o.fm&&typeof o.fm==='object')for(const k of Object.keys(o.fm)){const v=o.fm[k];if(/^[a-z]{1,4}$/.test(k)&&typeof v==='string'&&v.length<=60)fm[k]=v}
 if(Number.isFinite(o.tfX))tfX=o.tfX;if(Number.isFinite(o.y)&&o.y>0)pendY=o.y}catch(e){}}
 addEventListener('scroll',e=>{clearTimeout(uiT);uiT=setTimeout(uiSave,e&&e.target&&e.target.id==='tfb'?100:200)},{passive:true,capture:true});addEventListener('pagehide',uiSave);
-function keepY(y){const f=()=>{try{scrollTo(0,y)}catch(e){}};f();requestAnimationFrame(f);setTimeout(f,120)}
+function keepY(y){const f=()=>{try{scrollTo(0,y)}catch(e){}};f();requestAnimationFrame(f);setTimeout(f,120);setTimeout(f,350);setTimeout(f,800)}
 function go(tb,sb,fl){tab=tb;if(sb)sub[tb]=sb;q='';flt=fl||'';fm={};tl=20;pg=1;render();try{scrollTo(0,0)}catch(e){}}
 
 /* ---------- views ---------- */
 const fx=x=>esc(x).replace(/\d{4}-\d{2}-\d{2}/g,'<bdi dir="ltr" class="dt">$&</bdi>');
 /* v52: the cards below use the SAME wording as the share message lines */
-const PC={0:'r',1:'y',2:'b',3:'g',4:'g'},pill=i=>`<div class="ch c-${PC[i.p]||'g'} ln">${fx(i.txt)}</div>`;
-const pls=L=>L&&L.length?`<div class="pls">${L.map(pill).join('')}</div>`:'';
+const PC={0:'r',1:'y',2:'b',3:'g',4:'g'},pill=(i,n)=>`<div class="ch c-${PC[i.p]||'g'} ln pn"><span class="nc${String(n).length>2?' s3':''}">${n}</span><span class="pt">${fx(i.txt)}</span></div>`;
+/* v60: every card says what tapping it is for («تسجيل الفطام» …) and repeats the action's number */
+const TGT={p1:'تسجيل نتيجة الجسة الأولى',p2:'تسجيل نتيجة الجسة التانية',birth:'تسجيل تاريخ الولادة',wean:'تسجيل الفطام',inj:'تسجيل الحقن بعد الولادة'},TGO={birth:[0],wean:[1,2],p2:[3],p1:[4],inj:[5]};
+const tgHtml=(g,LN,n0)=>{if(!TGT[g])return'';let n='';if(LN&&n0!=null){const k=LN.findIndex(i=>TGO[g].includes(i.ord));if(k>=0)n=`<span class="nc sm">${n0+k}</span>`}return `<div class="tg">${n}<span>👆 ${TGT[g]}</span></div>`};
+const pls=(L,n0)=>L&&L.length?`<div class="pls">${L.map((i,k)=>pill(i,n0+k)).join('')}</div>`:'';
 const MAXB=4,SEVC={u:['🔴 عاجل','r'],s:['🟡 قريب','y'],g:['🟢 جارية','g']};
 /* a doe can have two live cycles at once (nursing litter + new pregnancy): we show her ONCE. Extra stale open cycles beyond MAXB stay as their own cards */
 function caseSplit(cs){const by=cs.cyc.slice().sort((a,b)=>b.r.d<a.r.d?-1:b.r.d>a.r.d?1:0),keep=new Set(by.slice(0,MAXB).map(x=>x.r.id));return{shown:cs.cyc.filter(x=>keep.has(x.r.id)),rest:cs.cyc.filter(x=>!keep.has(x.r.id))}}
-function caseHtml(cs,note,LN){const{shown,rest}=caseSplit(cs);const PL=pls(LN);
-if(shown.length===1&&!cs.flags.length&&!rest.length)return brCard({r:shown[0].r,o:shown[0].o},'',false,LN);
-const sv=SEVC[cs.sev],blk=x=>`<button class="mc k-${x.k}" data-open="br|${x.r.id}"><div class="row"><b>${x.i} ${fx(x.t)}</b>${PL?'':`<span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(x.r.b)}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div></button>`;
+function caseHtml(cs,note,LN,n0){const{shown,rest}=caseSplit(cs);const PL=pls(LN,n0);
+if(shown.length===1&&!cs.flags.length&&!rest.length)return brCard({r:shown[0].r,o:shown[0].o},'',false,LN,n0);
+const sv=SEVC[cs.sev],blk=x=>`<button class="mc k-${x.k}" data-open="br|${x.r.id}" data-fld="${gOf(x.o.st[2])}">${tgHtml(gOf(x.o.st[2]),LN,n0)}<div class="row"><b>${x.i} ${fx(x.t)}</b>${PL?'':`<span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(x.r.b)}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div></button>`;
 return `<div class="cd mg"><div class="row${PL?' top':''}"><b>الأم ${esc(cs.m)}</b>${PL||`<span class="ch c-${sv[1]}">${sv[0]}</span>`}</div>${shown.map(blk).join('')}${PL?'':cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
-const brCard=({r,o},extra,pair,LN)=>`<button class="cd" data-open="br|${r.id}"><div class="row${LN&&LN.length?' top':''}"><b>${pair?esc(r.m)+' × '+esc(r.b):'الأم '+esc(r.m)}</b>${LN&&LN.length?pls(LN):`<span class="ch c-${o.st[1]}">${o.st[0]}</span>`}</div><div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div></button>`;
-const vacCard=(a,t,b,v,LN)=>{const ln=(lb,x,f)=>{const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0);return `<div class="vr">${it?`<span class="ch c-${PC[it.p]||'g'} ln" style="margin:0;flex:1">${fx(it.txt)}</span>`:`<span>${lb}${x.next?' · '+F(x.next):''}</span><span class="ch c-${x.st[1]}">${x.st[0]}</span>`}<button class="mini" data-vac="${t}|${a.id}|${f}">حصّنت اليوم</button></div>`};
+const brCard=({r,o},extra,pair,LN,n0)=>`<button class="cd" data-open="br|${r.id}" data-fld="${pair?'':gOf(o.st[2])}"><div class="row${LN&&LN.length?' top':''}"><b>${pair?esc(r.m)+' × '+esc(r.b):'الأم '+esc(r.m)}</b>${LN&&LN.length?pls(LN,n0):`<span class="ch c-${o.st[1]}">${o.st[0]}</span>`}</div>${pair?'<div class="tg"><span>👆 مراجعة سجل التلقيح</span></div>':tgHtml(gOf(o.st[2]),LN,n0)}<div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div></button>`;
+const vacCard=(a,t,b,v,LN,n0)=>{let nk=n0;const ln=(lb,x,f)=>{const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0);return `<div class="vr">${it?`<div class="ch c-${PC[it.p]||'g'} ln pn" style="margin:0;flex:1"><span class="nc${String(nk).length>2?' s3':''}">${nk++}</span><span class="pt">${fx(it.txt)}</span></div>`:`<span>${lb}${x.next?' · '+F(x.next):''}</span><span class="ch c-${x.st[1]}">${x.st[0]}</span>`}<button class="mini" data-vac="${t}|${a.id}|${f}">حصّنت اليوم</button></div>`};
 return `<div class="cd"><div class="row"><b>${t==='does'?'الأم رقم ':'الذكر رقم '}${esc(a.c)}</b></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
 const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح']];
 const gOf=a=>a==='p1'||a==='p1-s'?'p1':a==='p2'||a==='p2-s'?'p2':a==='birth'||a==='birth-s'?'birth':a==='wean'||a==='wean-s'||a==='wean-b'?'wean':/^inj/.test(a||'')?'inj':'';
@@ -461,14 +464,15 @@ if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin
 const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
 h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
 return h}
-const mateCard=(x,LN,old)=>LN.length?`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row top"><b>الأم ${esc(x.a.c)}</b>${pls(LN)}</div><div class="mu">اضغط لتسجيل تلقيح</div></button>`:`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu">${old}</span></button>`;
+const mateCard=(x,LN,old,n0)=>LN.length?`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row top"><b>الأم ${esc(x.a.c)}</b>${pls(LN,n0)}</div><div class="mu">اضغط لتسجيل تلقيح</div></button>`:`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu">${old}</span></button>`;
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
 const L0=todayL(ts,tf,tk),{CU,CS,VA,KN,RD,AG,SM}=L0;
 const SR=Core.viewRows(L0,TS(),shOpts()),gx=(ty,code,f)=>SR.filter(i=>i.ty===ty&&i.code===Core.cnum(code)&&(!f||f(i)));
-const sec=(ti,L,fn,g)=>L.length?`<h3>${ti} <small>${L.length}</small></h3>${L.slice(0,tl).map(fn).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}${g&&L.length>20&&!tf&&!ts&&!tk.length?`<button class="lnk" data-go="${g}">فتحها في «التناسل»</button>`:''}`:'';
+let cn0=1;const sec=(ti,L,fn,g,lf)=>{let n=cn0;const P=L.map(x=>{const s=n;n+=lf(x).length;return[x,s]});cn0=n;return L.length?`<h3>${ti} <small>${L.length}</small></h3>${P.slice(0,tl).map(([x,s])=>fn(x,s)).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}${g&&L.length>20&&!tf&&!ts&&!tk.length?`<button class="lnk" data-go="${g}">فتحها في «التناسل»</button>`:''}`:''};
+const lC=x=>gx('d',x.m,i=>i.ord<6),lV=x=>gx(x.t==='does'?'d':'b',x.a.c,i=>i.ord===6),lK=x=>gx('k'+Core.cnum(x.r.b),x.r.m,i=>i.ord===7),lM=o=>x=>gx('d',x.a.c,i=>i.ord===o);
 const tot=itemsN(ts,tf,tk),any=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length;
 let h=`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`;
-h+=sec('🔴 يحتاج إجراء اليوم',CU,x=>caseHtml(x,1,gx('d',x.m,i=>i.ord<6)),'br||u')+sec('🟡 قريب من موعده',CS,x=>caseHtml(x,1,gx('d',x.m,i=>i.ord<6)),'br||s')+sec('💉 تحصينات متأخرة أو قريبة',VA,x=>vacCard(x.a,x.t,x.b,x.v,gx(x.t==='does'?'d':'b',x.a.c,i=>i.ord===6)),'an|vac|l')+sec('⚠️ تنبيهات قرابة',KN,x=>brCard(x,'قرابة قريبة محتملة',true,gx('k'+Core.cnum(x.r.b),x.r.m,i=>i.ord===7)),'')+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,x=>mateCard(x,gx('d',x.a.c,i=>i.ord===8),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`),'')+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,x=>mateCard(x,gx('d',x.a.c,i=>i.ord===9),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`),'')+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,x=>mateCard(x,gx('d',x.a.c,i=>i.ord===10),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`),'');
+h+=sec('🔴 يحتاج إجراء اليوم',CU,(x,s)=>caseHtml(x,1,lC(x),s),'br||u',lC)+sec('🟡 قريب من موعده',CS,(x,s)=>caseHtml(x,1,lC(x),s),'br||s',lC)+sec('💉 تحصينات متأخرة أو قريبة',VA,(x,s)=>vacCard(x.a,x.t,x.b,x.v,lV(x),s),'an|vac|l',lV)+sec('⚠️ تنبيهات قرابة',KN,(x,s)=>brCard(x,'قرابة قريبة محتملة',true,lK(x),s),'',lK)+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,(x,s)=>mateCard(x,lM(8)(x),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`,s),'',lM(8))+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,(x,s)=>mateCard(x,lM(9)(x),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`,s),'',lM(9))+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,(x,s)=>mateCard(x,lM(10)(x),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`,s),'',lM(10));
 if(!any)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
 el.innerHTML=h;shFill()}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;
@@ -586,10 +590,13 @@ else inp=`<input id="${id}" type="${ty==='tel'?'tel':'text'}" value="${esc(v)}" 
 return `<div class="fl">${lb}${inp}${t==='br'?`<div class="mu fh" id="h_${k}"></div>`:''}</div>`}
 function collect(t){const o={};for(const f of SCHEMA[t]){const e=document.getElementById('f_'+f[0]);if(e)o[f[0]]=e.value}if(t==='sales'&&!o.cu){const n=document.getElementById('f_cu_new');if(n&&n.value.trim())o.cu=n.value.trim()}return o}
 const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-function openForm(t,id,pre){const r=id?byId(t).get(id):Object.assign({},pre||{});if(id&&!r)return;if(t==='br'&&!id){r.d=r.d||todayS();r.tm=r.tm||nowHM()}FS={t,id:id||null,y:scrollY};
+/* v59: opening an action from the today list scrolls the form straight to the field of that action (first/second test result, birth, weaning, injections) */
+const FLD={p1:'r1',p2:'r2',birth:'bd',wean:'wd',inj:'inj'};
+function focusFld(k){const go=()=>{try{const sh=document.querySelector('.sh');let el=k==='inj'?$('#injbox'):document.getElementById('f_'+k);if(el&&k!=='inj')el=el.closest('.fl')||el;if(!el||!sh)return;const sr=sh.getBoundingClientRect(),er=el.getBoundingClientRect();sh.scrollTop+=er.top-sr.top-70;if(!el.classList.contains('fhl')){el.classList.add('fhl');setTimeout(()=>el.classList.remove('fhl'),2500)}}catch(e){}};go();requestAnimationFrame(go);setTimeout(go,120);setTimeout(go,360)}
+function openForm(t,id,pre,fld){const r=id?byId(t).get(id):Object.assign({},pre||{});if(id&&!r)return;if(t==='br'&&!id){r.d=r.d||todayS();r.tm=r.tm||nowHM()}FS={t,id:id||null,y:scrollY};
 $('#sht').textContent=(id?'تعديل ':'إضافة ')+NM[t];
 $('#shb').innerHTML=`${t==='br'?'<div id="stp" class="stp"></div><div id="stn" class="stn"></div><div id="injbox"></div>':''}<div id="fm">${SCHEMA[t].map(f=>fieldHtml(t,f,r,!!id)).join('')}</div><div id="pv" class="pv"></div><div id="er" class="er"></div><div class="acts"><button class="btn" id="sv">حفظ</button>${id?'<button class="btn d" id="dl">حذف</button>':''}</div>`;
-showSheet();pv()}
+showSheet();pv();if(fld)focusFld(fld)}
 function applyFlow(){if(!FS||FS.t!=='br')return;const old=FS.id?byId('br').get(FS.id):null,r=clean('br',{...collect('br'),id:FS.id||'x'}),fl=Core.brFlow(r,old,S.cfg,T0());
 for(const f of SCHEMA.br){const k=f[0],x=fl.f[k],el=document.getElementById('f_'+k);if(!el)continue;const wrap=el.closest('.fl'),off=!x.on;
 if(el.type==='hidden'){const b=wrap.querySelector('.ddb');if(b){b.disabled=off;if(off){const l=wrap.querySelector('.ddl');if(l)l.hidden=true}}}else el.disabled=off;
@@ -741,7 +748,7 @@ if(d.more){pg++;return fillList()}
 if(d.kmore){kpg++;return fillKids()}
 if(d.kr){const[a,b]=d.kr.split('|');kr.f=a;kr.t=b;kpg=1;krSave();const f=$('#kf'),t=$('#kt');if(f)f.value=a;if(t)t.value=b;return fillKids()}
 if(d.add)return openForm(d.add);
-if(d.open){const[t,id]=d.open.split('|');return openForm(t,id)}
+if(d.open){const[t,id]=d.open.split('|');return openForm(t,id,undefined,d.fld?FLD[d.fld]:'')}
 if(d.vac)return quickVac(d.vac);
 if(d.act)return doAct(d.act,el)});
 document.addEventListener('click',e=>{

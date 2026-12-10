@@ -1,4 +1,7 @@
 importScripts('core.js');
+/* v60 — every card/sub-card now carries a label saying what tapping it is for (تسجيل الفطام / الولادة / الجسة الأولى / الجسة التانية / الحقن / مراجعة السجل) with the same number as its red line. */
+/* v59 — opening an action from the today list scrolls the form straight to its field (test 1/2 result, birth, weaning, injections); after saving you return to the same screen and scroll spot. */
+/* v58 — each ACTION (not each card) gets its own running number 1, 2, 3… in a light filled circle, so a doe with two actions gets two numbers; numbers continue across sections and match «المعروض». */
 /* v56 — share card: the help text is removed, and the preview always starts closed when the app opens (you tap «معاينة وتحديث» to open it). */
 /* v55 — vaccination cards: header now reads «الأم رقم N» / «الذكر رقم N» on the right (the small «أم/ذكر» label on the left is gone). */
 /* v53 — in the cards the mother code stays at the start (right) and the share wording sits beside it on the same row. */
@@ -18,7 +21,7 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v56',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'];
+const V='rf-v60',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);
