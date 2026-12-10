@@ -128,7 +128,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='37';
+const VER='38';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -191,7 +191,7 @@ const sameDocs=(t,docs)=>{const k=known[t];if(!k)return docs.length===0;if(k.siz
    so several open tabs/windows can never overwrite each other's records. */
 const opq=new Map(),replaceT=new Map(),running=[],needSync=new Set();let pendCfg=null,sch=false,failed=false;
 let slowS=0;
-const sched=()=>{if(!sch){sch=true;if(IDB&&ready&&cur!=='err')setSt('busy');clearTimeout(slowS);slowS=setTimeout(()=>{if(cur==='busy')setSt('busy','⏳ الحفظ بياخد وقت… ماتقفلش ولا تسحب للتحديث')},5000);queueMicrotask(flush)}};
+const sched=()=>{if(!sch){sch=true;if(IDB&&ready&&cur!=='err')setSt('busy');clearTimeout(slowS);slowS=setTimeout(()=>{if(cur==='busy')setSt('busy','⏳ الحفظ بياخد وقت… ماتقفلش ولا تسحب للتحديث')},8000);queueMicrotask(flush)}};
 /* journal of unsaved changes (localStorage is written instantly, IndexedDB can take a while or be stuck behind another page) */
 const WID=(()=>{try{let v=sessionStorage.getItem('rf_tid');if(!v){v=Core.uid();sessionStorage.setItem('rf_tid',v)}return v}catch(e){return Core.uid()}})(),WK='rf_wal_'+WID;let walBig=false;
 function walSave(){if(walBig)return;try{const it=[];let n=0,ok=true;
@@ -223,12 +223,14 @@ if(!opq.size&&!replaceT.size&&!pendCfg)return;
 if(!IDB){opq.clear();replaceT.clear();pendCfg=null;return}
 const batch={ops:new Map(opq),reps:new Map(replaceT),cfg:pendCfg,foreign:new Set(),written:new Set(),done:false};opq.clear();replaceT.clear();pendCfg=null;running.push(batch);
 const tables=new Set([...batch.ops.keys(),...batch.reps.keys()]),merged={};dg('save: '+[...tables].map(t=>t+(batch.reps.has(t)?' (replace)':' x'+((batch.ops.get(t)||{size:0}).size))).join(', ')+(batch.cfg?' +settings':''));
-try{const tx=IDB.transaction('kv','readwrite'),st=tx.objectStore('kv'),tok=Core.uid();st.put({id:'zz-rev',k:'rev',v:tok});
+try{const tx=IDB.transaction('kv','readwrite'),st=tx.objectStore('kv'),tok=Core.uid(),rvq=st.get('zz-rev');st.put({id:'zz-rev',k:'rev',v:tok});
 if(batch.cfg){st.put({id:'cfg',k:'cfg',rev:stamp('cfg'),cfg:batch.cfg});(known.cfg=known.cfg||new Map()).set('cfg',revs.cfg)}
-for(const t of tables){const rq=st.getAll(IDBKeyRange.bound(t+'-',t+'-\uffff'));
-rq.onsuccess=()=>{const old=rq.result,fresh=!sameDocs(t,old),changed=new Set();let chunks;
+/* v38 fast path: if the disk marker is still the one WE wrote last, nobody else touched the data, so the table is taken from our own copy of what is on disk instead of re-reading every record (that full read was what made each save slow) */
+rvq.onsuccess=()=>{const rv=rvq.result,fast=!!(myRev&&rv&&rv.v===myRev);
+for(const t of tables){const use=fast&&mirror[t]&&known[t]&&!batch.reps.has(t);if(use){batch.fast=(batch.fast||0)+1;proc(t,null)}else{const rq=st.getAll(IDBKeyRange.bound(t+'-',t+'-\uffff'));rq.onsuccess=()=>proc(t,rq.result)}}};
+function proc(t,old){const fresh=old?!sameDocs(t,old):false,changed=new Set();let chunks;
 if(batch.reps.has(t)){chunks=pack(batch.reps.get(t));chunks.forEach((_,i)=>changed.add(i));for(const d of old)if(!(d.n<chunks.length))st.delete(d.id)}
-else chunks=chunksFromDocs(old);
+else chunks=old?chunksFromDocs(old):mirror[t].map(c=>c.slice());
 const o=batch.ops.get(t);
 if(o&&o.size){const where=new Map();chunks.forEach((c,ci)=>{for(const r of c)if(r&&typeof r==='object'&&typeof r.id==='string')where.set(r.id,ci)});
 for(const[id,op]of o){const ci=where.get(id);
@@ -236,14 +238,14 @@ if(op.k==='d'){if(ci!=null){const c=chunks[ci],j=c.findIndex(x=>x&&x.id===id);if
 else if(ci!=null){const c=chunks[ci],j=c.findIndex(x=>x&&x.id===id);if(j>=0)c[j]=op.r;else c.push(op.r);changed.add(ci)}
 else{let l=chunks[chunks.length-1];if(l.length>=CH){l=[];chunks.push(l)}l.push(op.r);where.set(id,chunks.length-1);changed.add(chunks.length-1)}}
 for(const ci of[...changed])if(chunks[ci].length>1&&JSON.stringify(chunks[ci]).length>120000){const hh=chunks[ci].splice(chunks[ci].length>>1);chunks.push(hh);changed.add(chunks.length-1)}}
-const nk=batch.reps.has(t)?new Map():new Map(old.map(d=>[d.id,d.rev]));
+const nk=batch.reps.has(t)?new Map():old?new Map(old.map(d=>[d.id,d.rev])):new Map(known[t]);
 for(const ci of changed){const id=t+'-'+ci,rev=stamp(id);st.put({id,k:t,n:ci,rev,rows:chunks[ci]});nk.set(id,rev)}
-known[t]=nk;merged[t]=chunks;if(fresh)batch.foreign.add(t);batch.written.add(t)}}
+known[t]=nk;merged[t]=chunks;if(fresh)batch.foreign.add(t);batch.written.add(t)}
 tx.oncomplete=()=>{myRev=tok;finish(batch,merged,true)};
 tx.onerror=tx.onabort=()=>finish(batch,merged,false,tx.error)}
 catch(e){finish(batch,merged,false,e)}}
 function finish(batch,merged,good,err){if(batch.done)return;batch.done=true;const i=running.indexOf(batch);if(i>=0)running.splice(i,1);
-if(good){if(failed){failed=false;setSt('loc')}
+if(good){for(const t of batch.written)mirror[t]=merged[t].map(c=>c.slice());if(batch.fast)dg('fast save x'+batch.fast);if(failed){failed=false;setSt('loc')}
 let ch=false;for(const t of batch.foreign){S.ch[t]=saneCh(t,merged[t]);reapply(t);ch=true}
 if(ch){S.v++;if(!FS)render()}
 try{bc&&bc.postMessage({t:[...batch.written],c:!!batch.cfg})}catch(e){}
@@ -251,7 +253,7 @@ lastUpdate([...batch.written],merged);dg('saved ok');
 if(!opq.size&&!replaceT.size&&!pendCfg&&!running.length){setSt('ok','✓ اتحفظ');clearTimeout(okT);clearTimeout(slowS);okT=setTimeout(()=>{if(cur==='ok')setSt('loc')},2500)}
 if([...batch.ops.values()].some(m=>m.size)){try{toast('تم الحفظ ✓')}catch(e){}}}
 else{dg('save FAILED: '+((err&&(err.name||err.message))||'unknown'));
-for(const t of batch.written)delete known[t];
+for(const t of batch.written)delete known[t];for(const t in mirror)delete mirror[t];
 for(const[t,ops]of batch.ops){if(replaceT.has(t))continue;const m=opq.get(t)||new Map();for(const[id,op]of ops)if(!m.has(id))m.set(id,op);opq.set(t,m)}
 for(const[t,rs]of batch.reps)if(!replaceT.has(t))replaceT.set(t,rs);
 if(batch.cfg&&!pendCfg)pendCfg=batch.cfg;
@@ -262,7 +264,7 @@ setTimeout(sched,4000)}
 if(!opq.size&&!replaceT.size&&!pendCfg&&!running.length)walBig=false;walSave();
 if(needSync.size){const ts=[...needSync];needSync.clear();syncTables(ts,true)}}
 const busyT=t=>opq.has(t)||replaceT.has(t)||running.some(b=>b.ops.has(t)||b.reps.has(t));
-let myRev=null,lastFull=Date.now();
+let myRev=null,lastFull=Date.now();const mirror={};
 /* returning to the app used to re-read EVERY record (megabytes) just to compare versions: now a tiny marker says whether anything changed; a full check still runs every 5 minutes as a safety net */
 async function syncTables(ts,force){if(!IDB||!ready)return;let ch=false,rv=null;
 try{rv=await idbGet('zz-rev')}catch(e){}
@@ -275,7 +277,7 @@ const docs=await readRange(t);if(sameDocs(t,docs))continue;
 if(busyT(t)){needSync.add(t);continue}
 dg('adopted '+t+' from disk');notifSoon();S.ch[t]=saneCh(t,chunksFromDocs(docs));known[t]=new Map(docs.map(d=>[d.id,d.rev]));for(const d of docs)revs[d.id]=Math.max(revs[d.id]||0,d.rev);ch=true}}
 catch(e){}
-if(rv&&rv.v){myRev=rv.v}lastFull=Date.now();
+if(rv&&rv.v){myRev=rv.v}for(const t in mirror)delete mirror[t];lastFull=Date.now();
 if(ch){S.v++;if(!FS)render()}}
 const syncAll=()=>syncTables([...Object.keys(S.ch),'cfg']);
 const snapInfo=d=>d?{at:d.at,counts:Object.fromEntries(Object.keys(d.t).map(k=>[k,d.t[k].length]))}:null;
@@ -367,24 +369,33 @@ const caseG=cs=>{const g=new Set();for(const x of cs.cyc){const k=gOf(x.o.st[2])
 const sevK=k=>k==='r'||k==='b'?'u':k==='y'?'s':'g';
 /* top row (ts) + action row (tf) must agree on EACH cycle/flag, not on the doe as a whole: keep only the cycles that match BOTH, so the card never shows a soon cycle under urgent (or the other way round) */
 function caseFilt(cs,ts,tf){if(!ts&&!tf)return cs;const okc=(k,a)=>(!ts||sevK(k)===ts)&&(!tf||gOf(a)===tf);const cyc=cs.cyc.filter(x=>okc(x.o.st[1],x.o.st[2])),flags=cs.flags.filter(f=>okc(f.k,f.code));return cyc.length||flags.length?{...cs,cyc,flags,sev:ts||cs.sev}:null}
+/* v38: ONE function decides what the today tab shows for (top box ts, action button tf); the numbers on both rows are counted with the same function, so a number always equals what appears under it */
+const mateSoon=()=>memo('ms'+todayS(),()=>{const c=S.cfg,T=T0(),W=Math.max(0,+c.AlertWindow||0);if(!W)return[];return Core.doeAvail(view(),c,T+W).ok.filter(x=>x.since>T&&(x.kind==='birth'||(x.kind==='first'&&x.a.bd))).map(x=>({a:x.a,from:x.since,why:x.kind==='first'?'التلقيح الأول':'بعد الولادة'}))});
+function todayL(ts,tf,tk){const A=TA(),qok=code=>!tk||!tk.length||Core.searchOk({ids:String(code)},tk);
+const fc=L=>L.filter(cs=>qok(cs.m)).map(cs=>caseFilt(cs,ts,tf)).filter(Boolean),allC=A.cu.concat(A.cs),cg=!tf||gOf2(tf);
+const CU=!cg?[]:!ts?fc(A.cu):ts==='u'?fc(allC):[],CS=!cg?[]:!ts?fc(A.cs):ts==='s'?fc(allC):[];
+const vp=!ts?null:ts==='late'?0:tf==='vac'&&ts==='u'?0:tf==='vac'&&ts==='s'?1:-1;
+const VA=(!tf||tf==='vac')&&vp!==-1?A.vacs.filter(x=>qok(x.a.c)&&(vp==null||x.p===vp)):[];
+const KN=(!tf||tf==='kin')&&(!ts||ts==='kin'||(tf==='kin'&&(ts==='u'||ts==='s')))?A.kins.filter(x=>qok(x.r.m)&&(!ts||ts==='kin'||sevK(x.o.st[1])===ts)):[];
+const mNow=(!ts&&(!tf||tf==='mate'))||(tf==='mate'&&ts==='u');
+const RD=mNow?A.ready.filter(x=>qok(x.a.c)):[],AG=mNow?A.again.filter(x=>qok(x.a.c)):[],SM=tf==='mate'&&ts==='s'?mateSoon().filter(x=>qok(x.a.c)):[];
+return{CU,CS,VA,KN,RD,AG,SM,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length}}
+const gOf2=g=>g==='p1'||g==='p2'||g==='birth'||g==='wean'||g==='inj';
 const TA=()=>memo('al'+todayS(),()=>alerts(view(),S.cfg,T0()));
 function todayV(){const c=S.cfg,T=T0();const A=TA();
 let dt=todayS();try{dt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
-let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء اليوم':'مفيش حالات عاجلة النهاردة'}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(A.cu.length,'عاجل','r','u')}${k(A.cs.length,'قريب','y','s')}${k(A.late,'تحصين متأخر','o','late')}${k(A.kins.length,'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}`;
+let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء اليوم':'مفيش حالات عاجلة النهاردة'}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(todayL('u',tf,null).tot,'عاجل','r','u')}${k(todayL('s',tf,null).tot,'قريب','y','s')}${k(todayL('late',tf,null).tot,'تحصين متأخر','o','late')}${k(todayL('kin',tf,null).tot,'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
-const all=A.cu.concat(A.cs),cn={};for(const cs of all){const c2=caseFilt(cs,ts,'');if(c2)for(const g of caseG(c2))cn[g]=(cn[g]||0)+1}
-cn.vac=A.vacs.length;cn.kin=A.kins.length;cn.mate=A.ready.length+A.again.length;
+const cn={};for(const [g] of TF)if(g)cn[g]=todayL(ts,g,null).tot;
 h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${g&&cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
 return h}
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
-const fc=L=>L.filter(cs=>qok(cs.m)).map(cs=>caseFilt(cs,ts,tf)).filter(Boolean);
-const allC=A.cu.concat(A.cs);
-const CU=!ts?fc(A.cu):ts==='u'?fc(allC):[],CS=!ts?fc(A.cs):ts==='s'?fc(allC):[],VA=(!tf||tf==='vac')&&(!ts||ts==='late')?A.vacs.filter(x=>qok(x.a.c)&&(ts!=='late'||x.p===0)):[],KN=(!tf||tf==='kin')&&(!ts||ts==='kin'||(tf==='kin'&&(ts==='u'||ts==='s')))?A.kins.filter(x=>qok(x.r.m)&&(!ts||ts==='kin'||sevK(x.o.st[1])===ts)):[],RD=!ts&&(!tf||tf==='mate')?A.ready.filter(x=>qok(x.a.c)):[],AG=!ts&&(!tf||tf==='mate')?A.again.filter(x=>qok(x.a.c)):[];
+const {CU,CS,VA,KN,RD,AG,SM}=todayL(ts,tf,tk);
 const sec=(ti,L,fn,g)=>L.length?`<h3>${ti} <small>${L.length}</small></h3>${L.slice(0,tl).map(fn).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}${g&&L.length>20&&!tf&&!ts&&!tk.length?`<button class="lnk" data-go="${g}">فتحها في «التناسل»</button>`:''}`:'';
-const tot=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length;
+const tot=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length;
 let h=tf||ts||tk.length?`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`:'';
-h+=sec('🔴 يحتاج إجراء اليوم',CU,x=>caseHtml(x,1),'br||u')+sec('🟡 قريب من موعده',CS,x=>caseHtml(x,1),'br||s')+sec('💉 تحصينات متأخرة أو قريبة',VA,x=>vacCard(x.a,x.t,x.b,x.v),'an|vac|l')+sec('⚠️ تنبيهات قرابة',KN,x=>brCard(x,'قرابة قريبة محتملة',true),'')+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — اضغط لتسجيل تلقيح</span></button>`,'');
+h+=sec('🔴 يحتاج إجراء اليوم',CU,x=>caseHtml(x,1),'br||u')+sec('🟡 قريب من موعده',CS,x=>caseHtml(x,1),'br||s')+sec('💉 تحصينات متأخرة أو قريبة',VA,x=>vacCard(x.a,x.t,x.b,x.v),'an|vac|l')+sec('⚠️ تنبيهات قرابة',KN,x=>brCard(x,'قرابة قريبة محتملة',true),'')+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — اضغط لتسجيل تلقيح</span></button>`,''+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-T0()} يوم)</span></button>`,''));
 if(!tot)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده النهاردة':'مفيش حاجة مطلوبة النهاردة 👌'}</div>`;
 el.innerHTML=h}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;
