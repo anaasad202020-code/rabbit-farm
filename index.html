@@ -129,7 +129,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='42';
+const VER='43';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -314,7 +314,7 @@ if(IDB)try{autoMeta=await withT(idbGet('zz-auto-meta'),TO.snap,'snap')}catch(e){
 if(gen!==bootGen)return;
 lossWarn=null;if(IDB){const L=lastGet();if(L&&L.t){const bad=[];for(const t in L.t)if((rawCnt[t]||0)<L.t[t])bad.push({t,was:L.t[t],now:rawCnt[t]||0});if(bad.length){lossWarn=bad;dg('DATA LOWER THAN LAST SAVE: '+bad.map(x=>x.t+' '+x.was+'->'+x.now).join(', '))}}
 if(!lossWarn){const L2=L&&L.t?L:{t:{}};for(const t in S.ch)L2.t[t]=rawCnt[t]||0;L2.at=Date.now();lastSet(L2)}}
-bootStep='render';ready=true;slow=false;bootMs=Date.now()-t0;dg('boot ok '+bootMs+'ms | on disk: '+cntStr(rawCnt)+' | skipped '+skipTotal()+' | v'+VER);S.v++;render();setSt(IDB?'loc':'err');walReplay();
+bootStep='render';ready=true;slow=false;bootMs=Date.now()-t0;dg('boot ok '+bootMs+'ms | on disk: '+cntStr(rawCnt)+' | skipped '+skipTotal()+' | v'+VER);S.v++;render();setSt(IDB?'loc':'err');walReplay();try{caches.keys().then(k=>dg('caches: '+k.join(', ')))}catch(e){}
 setTimeout(()=>{autoSnap()},4000)}
 async function retryBoot(){ready=false;slow=false;loadErr=null;dg('retry');render();setTimeout(()=>{if(!ready){slow=true;render()}},TO.slow);await boot()}
 async function rawBackup(){try{const db=await withT(idbOpen(),TO.open,'open');
@@ -491,7 +491,7 @@ function setV(){const ts=Object.keys(S.ch).map(t=>[t,rows(t).length]);const kb=M
 const tx=cur==='ok'?'كل البيانات محفوظة على الجهاز وعلى حسابك.':cur==='busy'?'جارٍ الحفظ…':cur==='loc'?'كل البيانات محفوظة على جهازك وتشتغل بدون إنترنت. خد نسخة احتياطية كل فترة وابعتها لنفسك.':'تعذّر الحفظ — نزّل نسخة احتياطية الآن.';
 return `<h3>الحفظ والنسخ الاحتياطي</h3><div class="cd"><b>${tx}</b><div class="mu">${ts.map(([t,n])=>NM[t]+': '+n).join(' · ')} · حوالي ${kb} كيلوبايت</div></div>
 <div class="acts"><button class="btn" data-act="bk">نسخة احتياطية</button><label class="btn s">استرجاع من ملف<input id="rf" type="file" accept=".json,application/json" hidden></label></div><div id="rsi"></div>${snapCard()}${autoCard()}
-${notifV()}${earlyV()}<h3>الإعدادات</h3>${CFGL.map(([k,l,u])=>{const p=/Pct$/.test(k);return `<div class="fl"><label>${l} (${u})</label><input type="number" inputmode="decimal" min="0" step="any" data-cfg="${k}" value="${p?Math.round(S.cfg[k]*100):S.cfg[k]}"></div>`}).join('')}<button class="btn" style="width:100%;margin-bottom:10px" data-act="svc">حفظ الإعدادات</button><button class="btn s" data-act="rst">استرجاع القيم الافتراضية</button><h3>عن التطبيق</h3><div class="cd"><b>النسخة ${VER}</b><div class="mu">آخر نسخة احتياطية: ${(()=>{const a=bkAge();return a?new Date(a.l).toLocaleDateString('ar-EG-u-nu-latn'):'لسه'})()}</div><div class="mu">التخزين الدائم: <span id="pst">…</span></div><div class="mu">آخر تشغيل: ${bootMs} ms${skipTotal()?` · ⚠ ${skipTotal()} سجل تالف اتخطّى عرضه`:''}</div><details class="mu"><summary>معلومات تقنية</summary><pre style="direction:ltr;white-space:pre-wrap;font-size:11px">${esc(diag.join('\n'))}</pre></details><div class="mu">لو التطبيق مش بيظهر آخر التعديلات اضغط «تحديث التطبيق». بياناتك مش بتتمسح.</div></div><div class="acts"><button class="btn s" data-act="upd">تحديث التطبيق</button><button class="btn s" data-act="rawbk">نسخة طوارئ</button></div>`}
+${notifV()}${earlyV()}<h3>الإعدادات</h3>${CFGL.map(([k,l,u])=>{const p=/Pct$/.test(k);return `<div class="fl"><label>${l} (${u})</label><input type="number" inputmode="decimal" min="0" step="any" data-cfg="${k}" value="${p?Math.round(S.cfg[k]*100):S.cfg[k]}"></div>`}).join('')}<button class="btn" style="width:100%;margin-bottom:10px" data-act="svc">حفظ الإعدادات</button><button class="btn s" data-act="rst">استرجاع القيم الافتراضية</button><h3>عن التطبيق</h3><div class="cd"><b>النسخة ${VER}</b><div class="mu">آخر نسخة احتياطية: ${(()=>{const a=bkAge();return a?new Date(a.l).toLocaleDateString('ar-EG-u-nu-latn'):'لسه'})()}</div><div class="mu">التخزين الدائم: <span id="pst">…</span></div><div class="mu">آخر تشغيل: ${bootMs} ms${skipTotal()?` · ⚠ ${skipTotal()} سجل تالف اتخطّى عرضه`:''}</div><details class="mu"><summary>معلومات تقنية</summary><pre style="direction:ltr;white-space:pre-wrap;font-size:11px">${esc(diag.join('\n'))}</pre></details><div class="mu">لو التطبيق مش بيظهر آخر التعديلات اضغط «تحديث التطبيق». بياناتك مش بتتمسح.</div></div><div class="acts"><button class="btn s" data-act="upd">تحديث التطبيق</button><button class="btn s" data-act="rawbk">نسخة طوارئ</button></div><div class="acts"><button class="btn s" data-act="fupd">تحديث إجباري (لو التحديث العادي ما نفعش)</button></div>`}
 function render(){try{const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;renderMain();const b2=$('#tfb');if(b2&&tfX)b2.scrollLeft=tfX;uiSave();if(pendY!=null&&ready&&!loadErr){const y=pendY;pendY=null;keepY(y)}}catch(e){dg('render failed: '+(e&&e.message));const m=document.getElementById('main');if(m)m.innerHTML=`<div class="er">⚠ حصلت مشكلة في عرض الشاشة دي</div><div class="cd"><b>بياناتك على الجهاز سليمة</b><div class="mu">جرّب تفتح شاشة تانية من تحت. لو المشكلة فضلت، خد نسخة طوارئ وابعت لي صورة الشاشة دي.</div><div class="mu">السبب: ${esc(String((e&&e.message)||e).slice(0,140))}</div></div><div class="acts"><button class="btn" data-act="rerender">إعادة المحاولة</button><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button></div>`}}
 function renderMain(){$('#ttl').textContent=TABS.find(x=>x[0]===tab)[1];
 $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}" class="${k===tab?'on':''}"><span>${i}</span>${l}</button>`).join('');
@@ -602,6 +602,13 @@ if(nc.MinWeanDays>nc.WeaningAge){toast('أقل مدة للفطام لازم تك
 if(nc.MaxBirthDays<nc.GestationDays){toast('أقصى مدة للولادة لازم تكون أكبر من أو تساوي مدة الحمل');return}
 if(nc.BirthAlertDays>nc.GestationDays||nc.WeanBeforeBirthDays>nc.GestationDays){toast('أيام التنبيه المبكر لازم تكون أقل من أو تساوي مدة الحمل');return}
 S.cfg=nc;qc();S.v++;toast('تم حفظ الإعدادات ✓');render()}
+/* forced update: only if the internet really delivers a fresh index.html, drop the service worker + saved app copies and reload. Data (IndexedDB / localStorage) is never touched. If the download fails nothing is removed, so the app keeps working offline. */
+async function forceUpdate(){toast('جارٍ التحديث الإجباري…');clearTimeout(tt);
+try{const sig=AbortSignal.timeout?AbortSignal.timeout(25000):undefined;const r=await fetch('index.html?fu='+Date.now(),{cache:'reload',headers:{'x-rf-fresh':'1'},signal:sig});if(!r.ok)throw new Error(r.status);const c=await fetch('core.js?fu='+Date.now(),{cache:'reload',headers:{'x-rf-fresh':'1'},signal:sig});if(!c.ok)throw new Error(c.status)}
+catch(e){toast('مفيش اتصال كويس بالإنترنت — ما اتغيرش حاجة، جرّب لما الشبكة تتحسن');return}
+try{if(navigator.serviceWorker){for(const g of await navigator.serviceWorker.getRegistrations())await g.unregister()}
+for(const k of await caches.keys())if(/^rf-v/.test(k))await caches.delete(k)}catch(e){dg('force update failed: '+((e&&e.message)||e))}
+location.replace(location.pathname+'?v='+VER+'&t='+Date.now())}
 async function updateApp(){toast('جارٍ التحديث…');clearTimeout(tt);
 const names=['index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'];let got;
 /* 1) download everything FIRST. If the internet is weak or off, nothing is touched and the app keeps working exactly as it is */
@@ -616,7 +623,7 @@ if(a==='shpv'){const e=$('#shp');if(!e)return;e.hidden=!e.hidden;el.textContent=
 if(a==='shsend')return shareDay();
 if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabled)return;e.value=e.value?'':todayS();e.dispatchEvent(new Event('change',{bubbles:true}));return}
 if(a==='newbr'){openForm('br',null,{m:el.dataset.m});return}
-if(a==='retry')return retryBoot();if(a==='reload')return location.reload();if(a==='rerender'){render();return}if(a==='rawbk')return rawBackup();if(a==='nosave'){loadErr=null;render();return}if(a==='upd')return updateApp();if(a==='svc')return saveAllCfg();if(a==='nf')return enableNotif();if(a==='nt')return notifyDue(1);if(a==='ics')return exportIcs();if(a==='shr')return shareApp();if(a==='ins')return installApp();
+if(a==='retry')return retryBoot();if(a==='reload')return location.reload();if(a==='rerender'){render();return}if(a==='rawbk')return rawBackup();if(a==='nosave'){loadErr=null;render();return}if(a==='upd')return updateApp();if(a==='fupd')return forceUpdate();if(a==='svc')return saveAllCfg();if(a==='nf')return enableNotif();if(a==='nt')return notifyDue(1);if(a==='ics')return exportIcs();if(a==='shr')return shareApp();if(a==='ins')return installApp();
 if(a==='bk')return doBackup();
 if(a==='autores'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة تانية للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return restoreAuto(+el.dataset.slot)}
 if(a==='lossok'){lossWarn=null;const L2={t:rowsNow(),at:Date.now()};lastSet(L2);dg('loss warning dismissed by user');render();return}
