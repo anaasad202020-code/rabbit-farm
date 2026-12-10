@@ -220,15 +220,19 @@ if(!o.count)items.sort((a,b)=>a.p-b.p||a.ord-b.ord||cmp(a.code,b.code)||cmp(a.tx
 return items}
 /* v46: how many tasks the message holds — the numbers on the top boxes, the action chips and «المعروض» all come from this, so they always equal the numbered lines */
 function viewItems(L,T,o){return viewBuild(L,T,{...(o||{}),count:1})}
-function viewText(L,T,o){
+/* v49: task numbers in the share message are written inside a circle (filled ❶-⓴ for 1-20, then ㉑-㊿ for 21-50, plain «51)» beyond) instead of «1)» */
+function circN(n){if(n>=1&&n<=10)return String.fromCodePoint(0x2775+n);if(n>=11&&n<=20)return String.fromCodePoint(0x24EB+(n-11));if(n>=21&&n<=35)return String.fromCodePoint(0x3251+(n-21));if(n>=36&&n<=50)return String.fromCodePoint(0x32B1+(n-36));return n+') '.trim()}
+function viewData(L,T,o){
 o=o||{};const HD=o.hd||'اليوم',items=viewBuild(L,T,o);let lab=F(T);
 try{lab=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
-const LN='━━━━━━━━━━━━';
-const out=['📋 *مهام '+HD+'* بتاريخ:','🗓 '+lab];
-if(o.label)out.push('🔎 '+o.label);
+return{HD,lab,label:o.label||'',items:items.map(x=>x.txt)}}
+function viewText(L,T,o){
+const d=viewData(L,T,o),LN='━━━━━━━━━━━━';
+const out=['📋 *مهام '+d.HD+'* بتاريخ:','🗓 '+d.lab];
+if(d.label)out.push('🔎 '+d.label);
 out.push(LN);
-if(!items.length)out.push('✅ مفيش إجراءات مطلوبة');
-else{out.push('المطلوب: *'+items.length+'* إجراء','');items.forEach((x,i)=>out.push((i+1)+') '+x.txt))}
+if(!d.items.length)out.push('✅ مفيش إجراءات مطلوبة');
+else{out.push('المطلوب: *'+d.items.length+'* إجراء','');d.items.forEach((t,i)=>out.push(circN(i+1)+' '+t))}
 out.push('',LN,'🐇 Rabbit Farm');return out.join('\n')}
 /* ---------- mating cycle: ordered stages, locks and checks ---------- */
 const L2='لسه عشار',has=v=>v!=null&&v!=='';
@@ -431,4 +435,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{viewText,viewItems,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{viewData,viewText,viewItems,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();

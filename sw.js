@@ -1,4 +1,8 @@
 importScripts('core.js');
+/* v51 — the share is now ONE high-resolution picture (no splitting into several). */
+/* v50 — share message is now sent as clear picture(s) with every task number inside a light filled circle (any count); the preview shows the same pictures; text share stays as a fallback. */
+/* v49 — share message: task numbers are now written inside a circle (❶ ❷ ❸ … filled, up to 50) instead of «1)». */
+/* v48 — the new day (after midnight) now refreshes the whole today screen by itself, also when a form was open at midnight or the app was in the background. */
 /* v47 — «الكل» under a top box now equals the union of all action chips under it (does that will be ready to mate soon, soon/late vaccines, kinship were missing from «الكل» + the counts). */
 /* v46 — one number everywhere: the top boxes, the action chips and «المعروض» now count the numbered tasks of the share message, and they re-count on every tap (before, they counted does and were not refreshed after tapping a filter). */
 /* v45 — share: the «معاينة» button now rebuilds the whole today screen from the two filters (no pull-to-refresh needed) and shows the message; added a date choice (today / tomorrow / any later date) that drives the screen and the share. */
@@ -10,7 +14,7 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v47',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'];
+const V='rf-v51',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);

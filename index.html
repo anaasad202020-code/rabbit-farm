@@ -129,7 +129,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='47';
+const VER='51';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -142,7 +142,7 @@ const CFGL=[['FirstTestDays','الأيام حتى الجسة الأولى (بع�
 const CFGE=[['BirthAlertDays','تنبيه قبل الولادة المتوقعة بـ','يوم','هيجيلك تنبيه أصفر قبل موعد الولادة بالأيام دي، بدل ما تعرف يوم الولادة نفسه. اكتب ٠ لو مش عايز تنبيه مبكر.'],['WeanBeforeBirthDays','تنبيه فطام صغار الأم المرضعة الحامل — قبل ولادتها الجاية بـ','يوم','لو الأم لسه بترضع وانت لقّحتها من جديد: هيجيلك تنبيه تفطم صغارها لما يفضل على ولادتها الجاية الأيام دي. اكتب ٠ لإيقاف التنبيه ده.']];
 const ZOK=new Set(CFGE.map(x=>x[0]));
 const earlyHint=(k,v)=>{const G=S.cfg.GestationDays;return v>0&&isFinite(v)?'حاليًا التنبيه بيظهر يوم '+(G-v)+' من التلقيح (مدة الحمل '+G+' يوم).':'التنبيه ده متوقف دلوقتي.'};
-let tab='today',sub={an:'does',acc:'sum'},q='',flt='',pg=1,FS=null,fm={},tf='',ts='',tq='',tl=20,tfX=0,sd='',shOpen=false;
+let tab='today',sub={an:'does',acc:'sum'},q='',flt='',pg=1,FS=null,fm={},tf='',ts='',tq='',tl=20,tfX=0,sd='',shOpen=false,dayKey=todayS();
 /* kits-by-age screen: the last range typed is remembered on this phone (f = from, t = to, s = sort) */
 const krLoad=()=>{try{const o=JSON.parse(localStorage.rf_kr||'null');if(o&&typeof o==='object')return{f:String(o.f==null?'':o.f).slice(0,6),t:String(o.t==null?'':o.t).slice(0,6),s:['age','m','n'].includes(o.s)?o.s:'age'}}catch(e){}return{f:'',t:'',s:'age'}};
 let kr=krLoad(),kpg=1;const krSave=()=>{try{localStorage.rf_kr=JSON.stringify(kr)}catch(e){}};
@@ -333,7 +333,7 @@ function del(t,id){if(!ready){toast('استنى لحظة… التطبيق بي�
 let tt=0;
 function toast(m,undo){const e=$('#toast');e.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button id="un">تراجع</button>':'');e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},undo?6000:2500);if(undo)$('#un').onclick=()=>{e.hidden=true;undo()}}
 function showSheet(){$('#sheet').hidden=false;try{history.pushState({s:1},'')}catch(e){}}
-function hideSheet(){$('#sheet').hidden=true;FS=null}
+function hideSheet(){$('#sheet').hidden=true;FS=null;try{checkDay()}catch(e){}}
 function closeSheet(){if(history.state&&history.state.s)history.back();else hideSheet()}
 addEventListener('popstate',()=>{if(!$('#sheet').hidden)hideSheet()});
 const curT=()=>tab==='br'?'br':tab==='an'?(sub.an==='kits'?null:sub.an):tab==='acc'&&sub.acc!=='sum'?sub.acc:null;
@@ -398,12 +398,55 @@ const TSL={u:'عاجل',s:'قريب',late:'تحصين متأخر',kin:'قراب�
 function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.find(x=>x[0]===tf);if(f)p.push(f[1])}if(tq.trim())p.push('بحث عن '+tq.trim());return p.length?'المعروض: '+p.join(' • '):''}
 function shText(){const n=TS()-T0();return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),TS(),{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم'})}
 function shareCard(){const sv=SDV(),n=TS()-T0(),isT=n<=0,isB=n===1,mn=todayS();
-return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="mu">اختار اليوم، وبعدها الفلتر اللي فوق والفلتر اللي تحت، واضغط «معاينة وتحديث» — وبعدها «شير» يبعت نفس اللي في المعاينة، مرقم وبصيغة بسيطة.</div><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp"${shOpen?'':' hidden'}></pre><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">📤 شير</button></div></div>`}
+return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="mu">اختار اليوم، وبعدها الفلتر اللي فوق والفلتر اللي تحت، واضغط «معاينة وتحديث» — وبعدها «شير» يبعت نفس اللي في المعاينة، مرقم وبصيغة بسيطة.</div><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">📤 شير</button></div></div>`}
 /* the preview button: drop every cached alert list, rebuild the whole today screen (top boxes, action chips, list) from the current filters, then show the message — no pull-to-refresh needed */
 const F2=n=>new Date(n*864e5).toISOString().slice(0,10);
-function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;render();if(keep)keepY(y);else{keepY(y);const e=$('#shp');if(e&&!e.hidden){try{e.scrollIntoView({block:'nearest'})}catch(x){}}}}
-function shFill(){const e=$('#shp');if(!e||e.hidden)return;e.textContent=shText()}
+function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;render();if(keep)keepY(y);else{keepY(y);const e=$('#shi');if(e&&!e.hidden){try{e.scrollIntoView({block:'nearest'})}catch(x){}}}}
+/* v51: the share is ONE high-resolution PNG (up to 2x, auto-scaled only for extremely long lists); v50: every task number inside a light filled circle (any count). The preview shows exactly those pictures. */
+const SHC={k:'',b:null,u:[]};
+function shWrap(cx,t,mw){const w=t.split(/\s+/).filter(Boolean),ls=[];let c='';for(const x of w){const n=c?c+' '+x:x;if(c&&cx.measureText(n).width>mw){ls.push(c);c=x}else c=n}if(c)ls.push(c);return ls}
+async function shRender(d){
+try{await document.fonts.ready}catch(e){}
+const W=1080,P=48,R=40,G=24,FS=40,LH=60,FF='Tajawal,"Noto Sans Arabic",system-ui,sans-serif';
+const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+cx.direction='rtl';cx.font='500 '+FS+'px '+FF;
+const mw=W-2*P-2*R-G;
+const rows=d.items.length?d.items.map((t,i)=>{const ls=shWrap(cx,String(t).replace(/\*/g,''),mw);return{n:i+1,ls,h:Math.max(2*R,ls.length*LH)+36}}):[{n:0,ls:['✅ مفيش إجراءات مطلوبة'],h:2*R+36}];
+const H1=70+Math.round(1.4*60)+(d.label?60:0)+(d.items.length?70:0)+40,FT=110;
+const bh=rows.reduce((a,r)=>a+r.h,0),Hl=H1+bh+FT;
+/* ONE picture, as sharp as the phone's canvas allows: up to 2x (2160 px wide); a very long list is scaled down just enough to stay under the ~16M pixel canvas limit */
+const sc=Math.max(.3,Math.min(2,Math.sqrt(15e6/(W*Hl)),30000/Hl));
+const out=[];
+cv.width=Math.round(W*sc);cv.height=Math.round(Hl*sc);
+cx.setTransform(sc,0,0,sc,0,0);cx.imageSmoothingEnabled=true;
+cx.direction='rtl';cx.textBaseline='middle';cx.fillStyle='#ffffff';cx.fillRect(0,0,W,Hl);
+cx.fillStyle='#0c6a53';cx.fillRect(0,0,W,H1);
+cx.fillStyle='#ffffff';cx.textAlign='right';
+{let y=20;cx.font='700 56px '+FF;cx.fillText('📋 مهام '+d.HD,W-P,y+35);y+=70;
+cx.font='500 40px '+FF;cx.fillText('🗓 '+d.lab,W-P,y+30);y+=Math.round(1.4*60)-20;
+if(d.label){cx.fillText('🔎 '+d.label,W-P,y+30);y+=60}
+if(d.items.length){cx.font='700 44px '+FF;cx.fillText('المطلوب: '+d.items.length+' إجراء',W-P,y+30)}}
+let y=H1;
+for(const r of rows){
+const n=r.ls.length,fy=y+(r.h-n*LH)/2+LH/2;
+if(r.n){const cxx=W-P-R;cx.fillStyle='#bfe6d0';cx.beginPath();cx.arc(cxx,fy,R,0,Math.PI*2);cx.fill();
+const s=String(r.n);cx.fillStyle='#08392d';cx.textAlign='center';cx.font='700 '+(s.length<=2?42:s.length===3?34:28)+'px '+FF;cx.fillText(s,cxx,fy+2)}
+cx.fillStyle='#14241c';cx.textAlign='right';cx.font='500 '+FS+'px '+FF;
+const tx=r.n?W-P-2*R-G:W-P;
+r.ls.forEach((l,i)=>cx.fillText(l,tx,fy+i*LH));
+cx.fillStyle='#d9e2dc';cx.fillRect(P,y+r.h-1,W-2*P,2);y+=r.h}
+cx.fillStyle='#5f7066';cx.textAlign='center';cx.font='500 36px '+FF;cx.fillText('🐇 Rabbit Farm',W/2,y+FT/2);
+out.push(await new Promise(res=>cv.toBlob(res,'image/png')));
+return out}
+async function shImgs(){const k=shText();if(SHC.b&&SHC.k===k)return SHC;
+const L=todayL(ts,tf,Core.searchTokens(tq)),n=TS()-T0();
+const d=Core.viewData(L,TS(),{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم'});
+const b=await shRender(d);SHC.u.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});SHC.k=k;SHC.b=b;SHC.u=b.map(x=>URL.createObjectURL(x));return SHC}
+function shFill(){const e=$('#shp'),g=$('#shi');if(!e||!g||!shOpen)return;e.textContent=shText();
+shImgs().then(c=>{const g2=$('#shi');if(!g2||!shOpen)return;g2.innerHTML=c.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('')}).catch(e=>dg('share image failed: '+((e&&e.message)||e)))}
 async function shareDay(){dropT();const txt=shText();
+try{const c=await shImgs(),fs=c.b.map((b,i)=>new File([b],'rabbit-tasks.png',{type:'image/png'}));
+if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return}}catch(e){if(e&&e.name==='AbortError')return;dg('image share failed: '+((e&&e.message)||e))}
 try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
 let cp=0;try{await navigator.clipboard.writeText(txt);cp=1}catch(e){}
 try{const q=encodeURIComponent(txt);if(q.length>6000){window.open('https://wa.me/','_blank','noopener');toast(cp?'الرسالة طويلة — اتنسخت، الصقها في واتساب':'الرسالة طويلة — استخدم زر المعاينة وانسخها')}else{window.open('https://wa.me/?text='+q,'_blank','noopener');toast(cp?'اتنسخت الرسالة وفتحنا واتساب':'فتحنا واتساب')}}catch(e){toast(cp?'اتنسخت الرسالة — الصقها في واتساب أو ماسنجر':'تعذّر تجهيز الرسالة')}}
@@ -506,7 +549,7 @@ const tx=cur==='ok'?'كل البيانات محفوظة على الجهاز وع
 return `<h3>الحفظ والنسخ الاحتياطي</h3><div class="cd"><b>${tx}</b><div class="mu">${ts.map(([t,n])=>NM[t]+': '+n).join(' · ')} · حوالي ${kb} كيلوبايت</div></div>
 <div class="acts"><button class="btn" data-act="bk">نسخة احتياطية</button><label class="btn s">استرجاع من ملف<input id="rf" type="file" accept=".json,application/json" hidden></label></div><div id="rsi"></div>${snapCard()}${autoCard()}
 ${notifV()}${earlyV()}<h3>الإعدادات</h3>${CFGL.map(([k,l,u])=>{const p=/Pct$/.test(k);return `<div class="fl"><label>${l} (${u})</label><input type="number" inputmode="decimal" min="0" step="any" data-cfg="${k}" value="${p?Math.round(S.cfg[k]*100):S.cfg[k]}"></div>`}).join('')}<button class="btn" style="width:100%;margin-bottom:10px" data-act="svc">حفظ الإعدادات</button><button class="btn s" data-act="rst">استرجاع القيم الافتراضية</button><h3>عن التطبيق</h3><div class="cd"><b>النسخة ${VER}</b><div class="mu">آخر نسخة احتياطية: ${(()=>{const a=bkAge();return a?new Date(a.l).toLocaleDateString('ar-EG-u-nu-latn'):'لسه'})()}</div><div class="mu">التخزين الدائم: <span id="pst">…</span></div><div class="mu">آخر تشغيل: ${bootMs} ms${skipTotal()?` · ⚠ ${skipTotal()} سجل تالف اتخطّى عرضه`:''}</div><details class="mu"><summary>معلومات تقنية</summary><pre style="direction:ltr;white-space:pre-wrap;font-size:11px">${esc(diag.join('\n'))}</pre></details><div class="mu">لو التطبيق مش بيظهر آخر التعديلات اضغط «تحديث التطبيق». بياناتك مش بتتمسح.</div></div><div class="acts"><button class="btn s" data-act="upd">تحديث التطبيق</button><button class="btn s" data-act="rawbk">نسخة طوارئ</button></div><div class="acts"><button class="btn s" data-act="fupd">تحديث إجباري (لو التحديث العادي ما نفعش)</button></div>`}
-function render(){try{const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;renderMain();const b2=$('#tfb');if(b2&&tfX)b2.scrollLeft=tfX;uiSave();if(pendY!=null&&ready&&!loadErr){const y=pendY;pendY=null;keepY(y)}}catch(e){dg('render failed: '+(e&&e.message));const m=document.getElementById('main');if(m)m.innerHTML=`<div class="er">⚠ حصلت مشكلة في عرض الشاشة دي</div><div class="cd"><b>بياناتك على الجهاز سليمة</b><div class="mu">جرّب تفتح شاشة تانية من تحت. لو المشكلة فضلت، خد نسخة طوارئ وابعت لي صورة الشاشة دي.</div><div class="mu">السبب: ${esc(String((e&&e.message)||e).slice(0,140))}</div></div><div class="acts"><button class="btn" data-act="rerender">إعادة المحاولة</button><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button></div>`}}
+function render(){try{const nd=todayS();if(nd!==dayKey){dayKey=nd;dropT()}const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;renderMain();const b2=$('#tfb');if(b2&&tfX)b2.scrollLeft=tfX;uiSave();if(pendY!=null&&ready&&!loadErr){const y=pendY;pendY=null;keepY(y)}}catch(e){dg('render failed: '+(e&&e.message));const m=document.getElementById('main');if(m)m.innerHTML=`<div class="er">⚠ حصلت مشكلة في عرض الشاشة دي</div><div class="cd"><b>بياناتك على الجهاز سليمة</b><div class="mu">جرّب تفتح شاشة تانية من تحت. لو المشكلة فضلت، خد نسخة طوارئ وابعت لي صورة الشاشة دي.</div><div class="mu">السبب: ${esc(String((e&&e.message)||e).slice(0,140))}</div></div><div class="acts"><button class="btn" data-act="rerender">إعادة المحاولة</button><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button></div>`}}
 function renderMain(){$('#ttl').textContent=TABS.find(x=>x[0]===tab)[1];
 $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}" class="${k===tab?'on':''}"><span>${i}</span>${l}</button>`).join('');
 if(!ready){$('#main').innerHTML=slow?`<div class="cd"><b>التحميل بياخد وقت أطول من المعتاد…</b><div class="mu">الخطوة: ${esc(STEPN[bootStep]||bootStep)}. بياناتك سليمة، استنى شوية.</div></div><div class="acts"><button class="btn" data-act="retry">إعادة المحاولة</button><button class="btn s" data-act="reload">إعادة تحميل الصفحة</button></div><div class="acts"><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button></div>`:'<div class="empty">جارٍ التحميل…</div>';return}
@@ -717,8 +760,11 @@ else if(t.id==='tq'){tq=t.value;tl=20;clearTimeout(qt);qt=setTimeout(fillToday,1
 else if(t.id==='kf'||t.id==='kt'){kr.f=($('#kf')||{}).value||'';kr.t=($('#kt')||{}).value||'';kpg=1;krSave();clearTimeout(qt);qt=setTimeout(fillKids,150)}
 else if(FS&&t.closest&&t.closest('#fm'))pv()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='sdi'){const v=t.value;sd=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>todayS()?v:'';tl=20;refreshToday(1);return}if(t.id==='flt'){flt=t.value;pg=1;fillList()}else if(t.id==='ks'){kr.s=['age','m','n'].includes(t.value)?t.value:'age';kpg=1;krSave();fillKids()}else if(t.dataset&&(t.dataset.fm!==undefined||t.dataset.fmd!==undefined)){fm[t.dataset.fm!==undefined?t.dataset.fm:t.dataset.fmd]=t.value;pg=1;fillList();updFx()}else if(t.dataset&&t.dataset.cfg){}else if(t.id==='rf'){if(t.files&&t.files[0])pickFile(t.files[0])}else if(FS&&t.closest&&t.closest('#fm'))pv()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;syncAll();notifyDue();if(!FS)render()});
-let dayKey=todayS();setInterval(()=>{const n=todayS();if(n!==dayKey){dayKey=n;if(!FS&&ready)render()}},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;syncAll();notifyDue();if(!FS)render();checkDay()});
+/* v48: a new day (after 12 midnight) refreshes everything by itself: checked every 15 s, when the app comes back to the screen, when the phone wakes the page, and right after a form is closed. Before, if a form was open at midnight the refresh was skipped and never retried until you pulled to refresh. */
+function checkDay(){const n=todayS();if(n===dayKey)return;if(FS||!ready)return;dayKey=n;dropT();render()}
+setInterval(checkDay,15000);
+for(const ev of['focus','pageshow','online'])addEventListener(ev,()=>{try{checkDay()}catch(e){}});document.addEventListener('resume',()=>{try{checkDay()}catch(e){}});
 window.RF={loss:()=>lossWarn,autoSnap,autoMeta:()=>autoMeta,rowsNow,S,put,del,go,render,openForm,save,rows,fillList,validate,items,brCheck:Core.brCheck,flow:Core.brFlow,idle:()=>!opq.size&&!replaceT.size&&!pendCfg&&!running.length&&!sch};
 let errToast=false;const onErr=m=>{dg('error: '+m);if(!errToast){errToast=true;try{toast('حصل خطأ غير متوقع — لو اتكرر ابعت صورة من الإعدادات ← معلومات تقنية')}catch(_){}}};
 addEventListener('error',e=>onErr(e&&e.message));addEventListener('unhandledrejection',e=>onErr(e&&e.reason&&e.reason.message||e.reason));
