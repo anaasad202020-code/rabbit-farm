@@ -183,7 +183,7 @@ const cn=k=>{k=String(k==null?'':k).replace(/\s+/g,' ').trim();const n=k.replace
 const mom=k=>'الأم رقم '+cn(k),dad=k=>'الذكر رقم '+cn(k),ML=k=>'للأم رقم '+cn(k),DL=k=>'للذكر رقم '+cn(k);
 const when=(day,verbToday,verbPast,verbFuture)=>day==null?'':day===T?verbToday:day<T?verbPast+' '+by(T-day):verbFuture+' '+dys(day-T);
 const items=[];const seen=new Set();
-const add=(p,ord,code,txt)=>{if(seen.has(txt))return;seen.add(txt);items.push({p,ord,code:cn(code),txt})};
+const add=(p,ord,code,txt,ty)=>{if(seen.has(txt))return;seen.add(txt);items.push({p,ord,code:cn(code),txt,ty:ty||'d'})};
 /* order inside the list: urgent first, then soon, then kinship, then mating; inside each: birth, weaning, tests, injections, vaccines */
 const OR={birth:0,'wean-b':1,wean:2,p2:3,p1:4,inj:5,vac:6,kin:7,rd:8,ag:9,sm:10};
 const A_=(m,x)=>{const a=x.o.st[2],ox=x.o,M=mom(m),Z=ML(m);
@@ -209,9 +209,9 @@ add(0,OR['wean-b'],cs.m,'فطام خلفة '+mom(cs.m)+' دلوقتي (ولاد�
 const vp=L.vp==null?null:L.vp;
 for(const x of(L.VA||[])){const who=x.t==='does'?ML(x.a.c):DL(x.a.c);
 for(const [nm,v] of[['بكتيري',x.b],['فيروسي',x.v]]){const k=v&&v.st&&v.st[1];
-if(k==='r'&&vp!==1)add(0,OR.vac,x.a.c,'تحصين '+nm+' '+who+' ('+(v.next===T?'موعده '+TW:'متأخر '+dys(T-v.next))+')');
-else if(k==='y'&&vp!==0)add(1,OR.vac,x.a.c,'تحصين '+nm+' '+who+' (بعد '+dys(v.next-T)+')')}}
-for(const x of(L.KN||[]))add(2,OR.kin,x.r.m,'مراجعة القرابة بين '+mom(x.r.m)+(has(x.r.b)?' و'+dad(x.r.b):'')+' (قرابة قريبة محتملة)');
+if(k==='r'&&vp!==1)add(0,OR.vac,x.a.c,'تحصين '+nm+' '+who+' ('+(v.next===T?'موعده '+TW:'متأخر '+dys(T-v.next))+')',x.t==='does'?'d':'b');
+else if(k==='y'&&vp!==0)add(1,OR.vac,x.a.c,'تحصين '+nm+' '+who+' (بعد '+dys(v.next-T)+')',x.t==='does'?'d':'b')}}
+for(const x of(L.KN||[]))add(2,OR.kin,x.r.m,'مراجعة القرابة بين '+mom(x.r.m)+(has(x.r.b)?' و'+dad(x.r.b):'')+' (قرابة قريبة محتملة)','k'+cn(x.r.b));
 for(const x of(L.RD||[]))add(3,OR.rd,x.a.c,'تلقيح '+mom(x.a.c)+' (جاهزة للتلقيح الأول)');
 for(const x of(L.AG||[]))add(3,OR.ag,x.a.c,'تلقيح '+mom(x.a.c)+' من جديد'+(x.why?' ('+x.why+')':''));
 for(const x of(L.SM||[]))add(4,OR.sm,x.a.c,'تجهيز '+mom(x.a.c)+' للتلقيح (هتبقى جاهزة بعد '+dys(x.from-T)+')');
@@ -219,6 +219,8 @@ const cmp=(a,b)=>String(a).localeCompare(String(b),'ar',{numeric:true});
 if(!o.count)items.sort((a,b)=>a.p-b.p||a.ord-b.ord||cmp(a.code,b.code)||cmp(a.txt,b.txt));
 return items}
 /* v46: how many tasks the message holds — the numbers on the top boxes, the action chips and «المعروض» all come from this, so they always equal the numbered lines */
+function viewRows(L,T,o){return viewBuild(L,T,o||{})}
+const cnum=k=>{k=String(k==null?'':k).replace(/\s+/g,' ').trim();const n=k.replace(/^\D+/,'');return n||k};
 function viewItems(L,T,o){return viewBuild(L,T,{...(o||{}),count:1})}
 /* v49: task numbers in the share message are written inside a circle (filled ❶-⓴ for 1-20, then ㉑-㊿ for 21-50, plain «51)» beyond) instead of «1)» */
 function circN(n){if(n>=1&&n<=10)return String.fromCodePoint(0x2775+n);if(n>=11&&n<=20)return String.fromCodePoint(0x24EB+(n-11));if(n>=21&&n<=35)return String.fromCodePoint(0x3251+(n-21));if(n>=36&&n<=50)return String.fromCodePoint(0x32B1+(n-36));return n+') '.trim()}
@@ -435,4 +437,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{viewData,viewText,viewItems,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{viewRows,cnum,viewData,viewText,viewItems,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
