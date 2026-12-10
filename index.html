@@ -128,7 +128,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='36';
+const VER='37';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -364,19 +364,23 @@ return `<div class="cd"><div class="row"><b>${esc(a.c)}</b><span class="mu">${t=
 const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح']];
 const gOf=a=>a==='p1'||a==='p1-s'?'p1':a==='p2'||a==='p2-s'?'p2':a==='birth'||a==='birth-s'?'birth':a==='wean'||a==='wean-s'||a==='wean-b'?'wean':/^inj/.test(a||'')?'inj':'';
 const caseG=cs=>{const g=new Set();for(const x of cs.cyc){const k=gOf(x.o.st[2]);if(k)g.add(k)}for(const f of cs.flags){const k=gOf(f.code);if(k)g.add(k)}return g};
+const sevK=k=>k==='r'||k==='b'?'u':k==='y'?'s':'g';
+/* top row (ts) + action row (tf) must agree on EACH cycle/flag, not on the doe as a whole: keep only the cycles that match BOTH, so the card never shows a soon cycle under urgent (or the other way round) */
+function caseFilt(cs,ts,tf){if(!ts&&!tf)return cs;const okc=(k,a)=>(!ts||sevK(k)===ts)&&(!tf||gOf(a)===tf);const cyc=cs.cyc.filter(x=>okc(x.o.st[1],x.o.st[2])),flags=cs.flags.filter(f=>okc(f.k,f.code));return cyc.length||flags.length?{...cs,cyc,flags,sev:ts||cs.sev}:null}
 const TA=()=>memo('al'+todayS(),()=>alerts(view(),S.cfg,T0()));
 function todayV(){const c=S.cfg,T=T0();const A=TA();
 let dt=todayS();try{dt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
 let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء اليوم':'مفيش حالات عاجلة النهاردة'}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(A.cu.length,'عاجل','r','u')}${k(A.cs.length,'قريب','y','s')}${k(A.late,'تحصين متأخر','o','late')}${k(A.kins.length,'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
-const all=A.cu.concat(A.cs),cn={};for(const cs of all)for(const g of caseG(cs))cn[g]=(cn[g]||0)+1;
+const all=A.cu.concat(A.cs),cn={};for(const cs of all){const c2=caseFilt(cs,ts,'');if(c2)for(const g of caseG(c2))cn[g]=(cn[g]||0)+1}
 cn.vac=A.vacs.length;cn.kin=A.kins.length;cn.mate=A.ready.length+A.again.length;
 h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${g&&cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
 return h}
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
-const fc=L=>L.filter(cs=>qok(cs.m)&&(!tf||caseG(cs).has(tf)));
-const CU=!ts||ts==='u'?fc(A.cu):[],CS=!ts||ts==='s'?fc(A.cs):[],VA=(!tf||tf==='vac')&&(!ts||ts==='late')?A.vacs.filter(x=>qok(x.a.c)&&(ts!=='late'||x.p===0)):[],KN=(!tf||tf==='kin')&&(!ts||ts==='kin')?A.kins.filter(x=>qok(x.r.m)):[],RD=!ts&&(!tf||tf==='mate')?A.ready.filter(x=>qok(x.a.c)):[],AG=!ts&&(!tf||tf==='mate')?A.again.filter(x=>qok(x.a.c)):[];
+const fc=L=>L.filter(cs=>qok(cs.m)).map(cs=>caseFilt(cs,ts,tf)).filter(Boolean);
+const allC=A.cu.concat(A.cs);
+const CU=!ts?fc(A.cu):ts==='u'?fc(allC):[],CS=!ts?fc(A.cs):ts==='s'?fc(allC):[],VA=(!tf||tf==='vac')&&(!ts||ts==='late')?A.vacs.filter(x=>qok(x.a.c)&&(ts!=='late'||x.p===0)):[],KN=(!tf||tf==='kin')&&(!ts||ts==='kin'||(tf==='kin'&&(ts==='u'||ts==='s')))?A.kins.filter(x=>qok(x.r.m)&&(!ts||ts==='kin'||sevK(x.o.st[1])===ts)):[],RD=!ts&&(!tf||tf==='mate')?A.ready.filter(x=>qok(x.a.c)):[],AG=!ts&&(!tf||tf==='mate')?A.again.filter(x=>qok(x.a.c)):[];
 const sec=(ti,L,fn,g)=>L.length?`<h3>${ti} <small>${L.length}</small></h3>${L.slice(0,tl).map(fn).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}${g&&L.length>20&&!tf&&!ts&&!tk.length?`<button class="lnk" data-go="${g}">فتحها في «التناسل»</button>`:''}`:'';
 const tot=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length;
 let h=tf||ts||tk.length?`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`:'';
