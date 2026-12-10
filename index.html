@@ -129,7 +129,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='45';
+const VER='47';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -381,12 +381,16 @@ const mateSoon=()=>memo('ms'+todayS()+'|'+SDV(),()=>{const c=S.cfg,T=TS(),W=Math
 function todayL(ts,tf,tk){const A=TA(),qok=code=>!tk||!tk.length||Core.searchOk({ids:String(code)},tk);
 const fc=L=>L.filter(cs=>qok(cs.m)).map(cs=>caseFilt(cs,ts,tf)).filter(Boolean),allC=A.cu.concat(A.cs),cg=!tf||gOf2(tf);
 const CU=!cg?[]:!ts?fc(A.cu):ts==='u'?fc(allC):[],CS=!cg?[]:!ts?fc(A.cs):ts==='s'?fc(allC):[];
-const vp=!ts?null:ts==='late'?0:tf==='vac'&&ts==='u'?0:tf==='vac'&&ts==='s'?1:-1;
-const VA=(!tf||tf==='vac')&&vp!==-1?A.vacs.filter(x=>qok(x.a.c)&&(vp==null||x.p===vp)):[];
-const KN=(!tf||tf==='kin')&&(!ts||ts==='kin'||(tf==='kin'&&(ts==='u'||ts==='s')))?A.kins.filter(x=>qok(x.r.m)&&(!ts||ts==='kin'||sevK(x.o.st[1])===ts)):[];
-const mNow=(!ts&&(!tf||tf==='mate'))||(tf==='mate'&&ts==='u');
-const RD=mNow?A.ready.filter(x=>qok(x.a.c)):[],AG=mNow?A.again.filter(x=>qok(x.a.c)):[],SM=tf==='mate'&&ts==='s'?mateSoon().filter(x=>qok(x.a.c)):[];
+/* v47: «الكل» under a top box is exactly the union of every action chip under that box. red things (late vaccines, does ready to mate now) sit under عاجل, yellow things (soon vaccines, does ready soon) under قريب */
+const vp=!ts?null:ts==='late'||ts==='u'?0:ts==='s'?1:-1;
+const VA=(!tf||tf==='vac')&&vp!==-1?A.vacs.filter(x=>qok(x.a.c)&&(vp==null||(vp===0?x.p===0:x.b.st[1]==='y'||x.v.st[1]==='y'))):[];
+const KN=(!tf||tf==='kin')&&(!ts||ts==='kin'||ts==='u'||ts==='s')?A.kins.filter(x=>qok(x.r.m)&&(!ts||ts==='kin'||sevK(x.o.st[1])===ts)):[];
+const mt=!tf||tf==='mate',mNow=mt&&(!ts||ts==='u'),mSoon=mt&&(!ts||ts==='s');
+const RD=mNow?A.ready.filter(x=>qok(x.a.c)):[],AG=mNow?A.again.filter(x=>qok(x.a.c)):[],SM=mSoon?mateSoon().filter(x=>qok(x.a.c)):[];
 return{CU,CS,VA,KN,RD,AG,SM,vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length}}
+/* v46: ONE number for everything: how many numbered tasks the share message holds for (top box, action chip, search). The top boxes, the action chips and «المعروض» all use it, and they are re-counted on every tap (no refresh needed) */
+const itemsN=(a,g,tk)=>Core.viewItems(todayL(a,g,tk),TS(),{}).length;
+function updCounts(){document.querySelectorAll('#kp3 [data-ts]').forEach(b=>{const x=b.querySelector('b');if(x)x.textContent=itemsN(b.dataset.ts,tf,null)});document.querySelectorAll('#tfb [data-tf]').forEach(b=>{const g=b.dataset.tf,n=itemsN(ts,g,null),f=TF.find(y=>y[0]===g);b.innerHTML=esc(f?f[1]:'')+(n?'<small>'+n+'</small>':'')})}
 const gOf2=g=>g==='p1'||g==='p2'||g==='birth'||g==='wean'||g==='inj';
 const TA=()=>memo('al'+todayS()+'|'+SDV(),()=>alerts(view(),S.cfg,TS()));
 /* one-tap share of a day's tasks (WhatsApp / Messenger / anything the phone offers) */
@@ -406,18 +410,18 @@ try{const q=encodeURIComponent(txt);if(q.length>6000){window.open('https://wa.me
 function todayV(){const c=S.cfg,T=TS();const A=TA();
 let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
-let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء '+dayWord():'مفيش حالات عاجلة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(todayL('u',tf,null).tot,'عاجل','r','u')}${k(todayL('s',tf,null).tot,'قريب','y','s')}${k(todayL('late',tf,null).tot,'تحصين متأخر','o','late')}${k(todayL('kin',tf,null).tot,'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${shareCard()}`;
+let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء '+dayWord():'مفيش حالات عاجلة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${shareCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
-const cn={};for(const [g] of TF)if(g)cn[g]=todayL(ts,g,null).tot;
-h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${g&&cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
+const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
+h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
 return h}
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
 const {CU,CS,VA,KN,RD,AG,SM}=todayL(ts,tf,tk);
 const sec=(ti,L,fn,g)=>L.length?`<h3>${ti} <small>${L.length}</small></h3>${L.slice(0,tl).map(fn).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}${g&&L.length>20&&!tf&&!ts&&!tk.length?`<button class="lnk" data-go="${g}">فتحها في «التناسل»</button>`:''}`:'';
-const tot=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length;
-let h=tf||ts||tk.length?`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`:'';
+const tot=itemsN(ts,tf,tk),any=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length;
+let h=`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`;
 h+=sec('🔴 يحتاج إجراء اليوم',CU,x=>caseHtml(x,1),'br||u')+sec('🟡 قريب من موعده',CS,x=>caseHtml(x,1),'br||s')+sec('💉 تحصينات متأخرة أو قريبة',VA,x=>vacCard(x.a,x.t,x.b,x.v),'an|vac|l')+sec('⚠️ تنبيهات قرابة',KN,x=>brCard(x,'قرابة قريبة محتملة',true),'')+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)</span></button>`,'');
-if(!tot)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
+if(!any)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
 el.innerHTML=h;shFill()}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;
 return `<h3>كل الفترات</h3><div class="kp">${k('صافي الربح',money(d.net),d.net<0?'neg':'')}${k('إجمالي الإيراد',money(d.rev))}${k('إجمالي المصروفات',money(d.exp))}${k('تكلفة الكيلو (تقريبية)',money(d.cpk))}</div>
@@ -680,8 +684,8 @@ if(el.id==='shx')return closeSheet();if(el.id==='sv')return save();
 if(el.id==='dl'){if(el.dataset.arm)return delRec();el.dataset.arm='1';el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent='حذف'},3000);return}
 if(d.tab)return go(d.tab);
 if(d.sub){sub[tab]=d.sub;q='';flt='';fm={};pg=1;return render()}
-if('ts' in d){ts=ts===d.ts?'':d.ts;tl=20;document.querySelectorAll('[data-ts]').forEach(b=>{const on=b.dataset.ts===ts;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const kb=$('#kp3');if(kb)kb.classList.toggle('f',!!ts);fillToday();uiSave();return}
-if('tf' in d){tf=d.tf;tl=20;document.querySelectorAll('[data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===tf));fillToday();uiSave();return}
+if('ts' in d){ts=ts===d.ts?'':d.ts;tl=20;document.querySelectorAll('[data-ts]').forEach(b=>{const on=b.dataset.ts===ts;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const kb=$('#kp3');if(kb)kb.classList.toggle('f',!!ts);updCounts();fillToday();uiSave();return}
+if('tf' in d){tf=d.tf;tl=20;document.querySelectorAll('[data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===tf));updCounts();fillToday();uiSave();return}
 if(d.tmore){tl+=30;return fillToday()}
 if(d.act==='fclr'){fm={};pg=1;render();const x=$('details.fx');if(x)x.open=true;return}
 if(d.go){const[a,b,c]=d.go.split('|');return go(a,b,c)}

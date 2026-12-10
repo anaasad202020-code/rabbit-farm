@@ -177,9 +177,8 @@ out.push('',LN,'🐇 Rabbit Farm');return out.join('\n')}
 
 /* ---------- v44: share = exactly what the today screen shows (top box + action chip + search), as a plain numbered list ----------
    L is the object returned by todayL() on the screen: {CU,CS,VA,KN,RD,AG,SM,vp}. Every line reads «<what to do> للأم رقم <n>». */
-function viewText(L,T,o){
-o=o||{};const TW=o.tw||'النهاردة',HD=o.hd||'اليوم',ISTD=TW==='النهاردة';let lab=F(T);
-try{lab=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
+function viewBuild(L,T,o){
+o=o||{};const TW=o.tw||'النهاردة',ISTD=TW==='النهاردة';
 const cn=k=>{k=String(k==null?'':k).replace(/\s+/g,' ').trim();const n=k.replace(/^\D+/,'');return n||k};
 const mom=k=>'الأم رقم '+cn(k),dad=k=>'الذكر رقم '+cn(k),ML=k=>'للأم رقم '+cn(k),DL=k=>'للذكر رقم '+cn(k);
 const when=(day,verbToday,verbPast,verbFuture)=>day==null?'':day===T?verbToday:day<T?verbPast+' '+by(T-day):verbFuture+' '+dys(day-T);
@@ -217,7 +216,13 @@ for(const x of(L.RD||[]))add(3,OR.rd,x.a.c,'تلقيح '+mom(x.a.c)+' (جاهز�
 for(const x of(L.AG||[]))add(3,OR.ag,x.a.c,'تلقيح '+mom(x.a.c)+' من جديد'+(x.why?' ('+x.why+')':''));
 for(const x of(L.SM||[]))add(4,OR.sm,x.a.c,'تجهيز '+mom(x.a.c)+' للتلقيح (هتبقى جاهزة بعد '+dys(x.from-T)+')');
 const cmp=(a,b)=>String(a).localeCompare(String(b),'ar',{numeric:true});
-items.sort((a,b)=>a.p-b.p||a.ord-b.ord||cmp(a.code,b.code)||cmp(a.txt,b.txt));
+if(!o.count)items.sort((a,b)=>a.p-b.p||a.ord-b.ord||cmp(a.code,b.code)||cmp(a.txt,b.txt));
+return items}
+/* v46: how many tasks the message holds — the numbers on the top boxes, the action chips and «المعروض» all come from this, so they always equal the numbered lines */
+function viewItems(L,T,o){return viewBuild(L,T,{...(o||{}),count:1})}
+function viewText(L,T,o){
+o=o||{};const HD=o.hd||'اليوم',items=viewBuild(L,T,o);let lab=F(T);
+try{lab=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const LN='━━━━━━━━━━━━';
 const out=['📋 *مهام '+HD+'* بتاريخ:','🗓 '+lab];
 if(o.label)out.push('🔎 '+o.label);
@@ -426,4 +431,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{viewText,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{viewText,viewItems,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
