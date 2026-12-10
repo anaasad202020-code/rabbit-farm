@@ -126,20 +126,54 @@ const L=R.L,n=R.n;if(L.length>MAXL){const rest=L.length-(MAXL-1);L.length=MAXL-1
 const cnt=nset.size;return{title:cnt?'🐇 Rabbit Farm — '+cnt+' تنبيه':'🐇 Rabbit Farm',body:L.join('\n'),count:cnt}}
 function dueText(A){return dueNote(A).body}
 function fold(s){const enc=new TextEncoder();let out='',len=0;for(const ch of s){const n=enc.encode(ch).length;if(len+n>75){out+='\r\n ';len=1}out+=ch;len+=n}return out}
-function ics(S,c,T){const H=45,g=Object.create(null),p2=n=>String(n).padStart(2,'0'),dt=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())},tx=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n');
-const add=(ty,title,day,who,all)=>{if(day==null||(!all&&day<T-30)||day>T+H)return;day=Math.max(day,T);const k=ty+day,e=g[k]||(g[k]={ty,title,day,w:[]});e.w.push(who)};
+function evs(S,c,T,H){const g=Object.create(null);
+const add=(ty,title,day,who,all,x)=>{if(day==null||(!all&&day<T-30)||day>T+H)return;const od=day;day=Math.max(day,T);const k=ty+day,e=g[k]||(g[k]={ty,title,day,w:[],x:[]});e.w.push(who);e.x.push(Object.assign({late:od<T},x||{}))};
 const off=offDoes(S);
 for(const r of S.br){if(isDone(r)||off.has(r.m))continue;const o=calc(r,c,T);if(!o.st)continue;const w=r.m+'×'+r.b;
-if(!r.r1)add('t1','🐇 جس أول',o.t1,w);
-if(r.r1===P&&!r.r2)add('t2','🐇 جس ثاني',o.t2,w);
-if(r.r1===P&&r.r2!==AB&&r.bd==null){add('ex','🍼 ولادة متوقعة',o.exp,r.m);if(c.BirthAlertDays>0)add('pb','🍼 قربت الولادة (بعد '+dys(c.BirthAlertDays)+')',o.exp-c.BirthAlertDays,r.m)}
-if(r.bd!=null&&r.wd==null&&num(r.al)!==0){if(o.vit>=T&&(!has(r.ab)||!has(r.vt)))add('ab','💉 حقنة '+(!has(r.ab)&&!has(r.vt)?'مضاد حيوي وفيتامينات':!has(r.ab)?'المضاد الحيوي':'الفيتامينات'),o.ab,r.m);add('wn','✂️ فطام',o.wean,r.m)}}
-for(const cs of cases(S,c,T).values())if(cs.wb)add('wb','✂️ افطم صغار الأم (ولادتها الجاية قربت)',cs.wb.at,cs.m);
-for(const[t,L]of[['does',S.does],['bucks',S.bucks]])for(const a of L){if(!act(a))continue;const b=vac(a.vb,c.BacterialVaccineCycle,c,T),v=vac(a.vv,c.ViralVaccineCycle,c,T);if(b.next!=null)add('vb','💉 تحصين بكتيري',b.next,a.c,1);if(v.next!=null)add('vv','💉 تحصين فيروسي',v.next,a.c,1)}
+if(!r.r1)add('t1','🐇 جس أول',o.t1,w,0,{m:r.m,b:r.b});
+if(r.r1===P&&!r.r2)add('t2','🐇 جس ثاني',o.t2,w,0,{m:r.m,b:r.b});
+if(r.r1===P&&r.r2!==AB&&r.bd==null){add('ex','🍼 ولادة متوقعة',o.exp,r.m,0,{m:r.m,b:r.b});if(c.BirthAlertDays>0)add('pb','🍼 قربت الولادة (بعد '+dys(c.BirthAlertDays)+')',o.exp-c.BirthAlertDays,r.m,0,{m:r.m,b:r.b})}
+if(r.bd!=null&&r.wd==null&&num(r.al)!==0){if(o.vit>=T&&(!has(r.ab)||!has(r.vt)))add('ab','💉 حقنة '+(!has(r.ab)&&!has(r.vt)?'مضاد حيوي وفيتامينات':!has(r.ab)?'المضاد الحيوي':'الفيتامينات'),o.ab,r.m,0,{m:r.m});add('wn','✂️ فطام',o.wean,r.m,0,{m:r.m})}}
+for(const cs of cases(S,c,T).values())if(cs.wb)add('wb','✂️ افطم صغار الأم (ولادتها الجاية قربت)',cs.wb.at,cs.m,0,{m:cs.m});
+for(const[t,L]of[['does',S.does],['bucks',S.bucks]])for(const a of L){if(!act(a))continue;const b=vac(a.vb,c.BacterialVaccineCycle,c,T),v=vac(a.vv,c.ViralVaccineCycle,c,T);if(b.next!=null)add('vb','💉 تحصين بكتيري',b.next,a.c,1,{k:t==='does'?'d':'b'});if(v.next!=null)add('vv','💉 تحصين فيروسي',v.next,a.c,1,{k:t==='does'?'d':'b'})}
+return g}
+function ics(S,c,T){const H=45,g=evs(S,c,T,H),p2=n=>String(n).padStart(2,'0'),dt=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())},tx=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n');
 const z=new Date().toISOString().replace(/[-:]|\.\d+/g,''),sq=Math.floor((Date.now()-17e11)/6e4);
 const ev=Object.values(g).map(e=>{const s=e.title+' ('+e.w.length+')';return['BEGIN:VEVENT','UID:rf-'+e.ty+'-'+e.day+'@rabbitfarm','DTSTAMP:'+z,'SEQUENCE:'+sq,'DTSTART:'+dt(e.day)+'T090000','DTEND:'+dt(e.day)+'T093000','SUMMARY:'+tx(s),'DESCRIPTION:'+tx(e.w.join('، ')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx(s),'TRIGGER:PT0S','END:VALARM','END:VEVENT'].join('\r\n')});
 if(!ev.length)return null;
 return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RabbitFarm//AR','CALSCALE:GREGORIAN','X-WR-CALNAME:Rabbit Farm',...ev,'END:VCALENDAR'].join('\r\n').split('\r\n').map(fold).join('\r\n')+'\r\n'}
+/* ---------- one-tap share: everything required on a chosen day, as one clean message ---------- */
+const PORD=['t1','t2','ex','pb','ab','wn','wb','vb','vv','rd','ag'];
+function dayPlan(S,c,T,day){
+const g=evs(S,c,T,36500),cm=(a,b)=>String(a).localeCompare(String(b),'ar',{numeric:true});
+const items=Object.values(g).filter(e=>e.day===day).sort((a,b)=>PORD.indexOf(a.ty)-PORD.indexOf(b.ty));
+const groups=items.map(e=>({ty:e.ty,title:e.title,rows:e.x.map((x,i)=>({who:e.w[i],m:x.m,b:x.b,k:x.k,late:!!x.late})).sort((p,q)=>(p.k==='b')-(q.k==='b')||cm(p.m!=null?p.m:p.who,q.m!=null?q.m:q.who))}));
+if(day===T){const A=alerts(S,c,T);
+if(A.ready.length)groups.push({ty:'rd',title:'🐰 جاهزة للتلقيح',rows:A.ready.map(x=>({who:x.a.c,m:x.a.c,late:false})).sort((p,q)=>cm(p.m,q.m))});
+if(A.again.length)groups.push({ty:'ag',title:'🐰 جاهزة للتلقيح من جديد',rows:A.again.map(x=>({who:x.a.c,m:x.a.c,late:false})).sort((p,q)=>cm(p.m,q.m))})}
+let total=0;for(const x of groups)total+=x.rows.length;
+return{day,groups,total}}
+function dayText(S,c,T,day){
+/* Share message: mothers for every mother-related task (never a buck code there); bucks appear ONLY in the vaccination groups.
+   Codes are shown as «الأم 24» / «الذكر 5» (letters of the code dropped, number kept), 4 per line. */
+const P2=dayPlan(S,c,T,day);let lab=F(day);
+try{lab=new Date(day*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
+const rel=day===T?' (النهاردة)':day===T+1?' (بكره)':'';
+const raw=r=>String(r.m!=null?r.m:r.who).replace(/\s+/g,' ').trim();
+const num=k=>{const n=k.replace(/^\D+/,'');return n||k};
+const gs=[];let total=0;
+for(const g of P2.groups){const vacG=g.ty==='vb'||g.ty==='vv',seen=new Set(),rows=[];
+for(const r of g.rows){const bk=r.k==='b';if(bk&&!vacG)continue;const k=raw(r);if(!k)continue;const id=(bk?'b':'d')+k;if(seen.has(id))continue;seen.add(id);rows.push({t:(bk?'الذكر ':'الأم ')+num(k),late:r.late,bk})}
+if(rows.length){gs.push({title:g.title,rows});total+=rows.length}}
+const LN='━━━━━━━━━━━━',PER=4,pack=a=>{const o=[];for(let i=0;i<a.length;i+=PER)o.push(a.slice(i,i+PER).join(' • '));return o};
+const out=['📋 *مهام المزرعة*','🗓 '+lab+rel,LN];
+if(!total)out.push('','✅ مفيش إجراءات مطلوبة في اليوم ده');
+else{out.push('إجمالي: *'+total+'* إجراء');
+for(const g of gs){const late=g.rows.filter(r=>r.late).map(r=>r.t),ontime=g.rows.filter(r=>!r.late).map(r=>r.t);
+out.push('','*'+g.title+'* ('+g.rows.length+')');
+if(ontime.length)out.push(...pack(ontime));
+if(late.length)out.push('⏰ متأخرة ('+late.length+'):',...pack(late))}}
+out.push('',LN,'🐇 Rabbit Farm');return out.join('\n')}
 /* ---------- mating cycle: ordered stages, locks and checks ---------- */
 const L2='لسه عشار',has=v=>v!=null&&v!=='';
 const stageOf=x=>(has(x.wd)||has(x.wc))?4:has(x.bd)?3:has(x.r2)?2:has(x.r1)?1:0;
@@ -341,4 +375,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics}})();
+return{doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
