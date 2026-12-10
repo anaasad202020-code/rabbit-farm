@@ -115,6 +115,14 @@ select{appearance:none;-webkit-appearance:none;padding-left:34px;background-imag
 .fx{margin-bottom:10px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:4px 12px}.fx summary{font-weight:700;min-height:40px;display:flex;align-items:center;cursor:pointer}.fx .fl{margin-top:10px}.fx .btn{margin:6px 0 8px}
 .seg button small{opacity:.75;margin-inline-start:4px}.tq{margin-bottom:10px}.rc{margin:0 4px 8px;color:var(--mu);font-size:13.5px}
 html.sv,html.sv body{overscroll-behavior-y:contain}
+/* v61: doe card = title row, then ONE block per action (action line with its number → what is going on → tap hint) */
+.mh{margin-bottom:6px}.mh>b{font-size:17px}
+.cd.mg{border-inline-start:5px solid var(--ln);padding:12px;margin-bottom:12px}.cd.mg.sv-u{border-inline-start-color:var(--rc)}.cd.mg.sv-s{border-inline-start-color:var(--yc)}.cd.mg.sv-g{border-inline-start-color:var(--gc)}
+.acl{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.acl .ch.ln{margin-top:0;font-size:15px}
+.mc{border-inline-start-width:1px;background:var(--bg)}.mc .bt{font-weight:700;font-size:15px;line-height:1.5}.mc .mu{margin-top:3px}
+.mc.no{background:transparent}.mc.no .bt{font-weight:500}.mc .tg{margin:10px 0 0;font-size:12.5px;padding:3px 12px}
+button.cd.mg .tg{margin:10px 0 0}
+
 </style>
 </head>
 <body>
@@ -129,7 +137,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='60';
+const VER='61';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -359,16 +367,24 @@ const fx=x=>esc(x).replace(/\d{4}-\d{2}-\d{2}/g,'<bdi dir="ltr" class="dt">$&</b
 const PC={0:'r',1:'y',2:'b',3:'g',4:'g'},pill=(i,n)=>`<div class="ch c-${PC[i.p]||'g'} ln pn"><span class="nc${String(n).length>2?' s3':''}">${n}</span><span class="pt">${fx(i.txt)}</span></div>`;
 /* v60: every card says what tapping it is for («تسجيل الفطام» …) and repeats the action's number */
 const TGT={p1:'تسجيل نتيجة الجسة الأولى',p2:'تسجيل نتيجة الجسة التانية',birth:'تسجيل تاريخ الولادة',wean:'تسجيل الفطام',inj:'تسجيل الحقن بعد الولادة'},TGO={birth:[0],wean:[1,2],p2:[3],p1:[4],inj:[5]};
-const tgHtml=(g,LN,n0)=>{if(!TGT[g])return'';let n='';if(LN&&n0!=null){const k=LN.findIndex(i=>TGO[g].includes(i.ord));if(k>=0)n=`<span class="nc sm">${n0+k}</span>`}return `<div class="tg">${n}<span>👆 ${TGT[g]}</span></div>`};
+const tgHtml=(g)=>TGT[g]?`<div class="tg"><span>👆 ${TGT[g]}</span></div>`:'';
+/* v61: inside a doe card the mother is already in the title, so the action line drops «الأم رقم N» */
+const pillS=(i,n)=>pill({...i,txt:i.txt.replace(/ ?(?:الأم|للأم) رقم \d+/,'')},n);
+const acl=a=>a.length?`<div class="acl">${a.map(([i,n])=>pillS(i,n)).join('')}</div>`:'';
+/* give every action line to the block it belongs to (once), in number order; whatever is left over goes under the card */
+function assignL(gs,LN,n0){const used=new Set(),out=gs.map(g=>{const a=[];if(LN&&g&&TGO[g])LN.forEach((it,k)=>{if(!used.has(k)&&TGO[g].includes(it.ord)){used.add(k);a.push([it,n0+k])}});return a});const rest=[];if(LN)LN.forEach((it,k)=>{if(!used.has(k))rest.push([it,n0+k])});return{out,rest}}
 const pls=(L,n0)=>L&&L.length?`<div class="pls">${L.map((i,k)=>pill(i,n0+k)).join('')}</div>`:'';
 const MAXB=4,SEVC={u:['🔴 عاجل','r'],s:['🟡 قريب','y'],g:['🟢 جارية','g']};
 /* a doe can have two live cycles at once (nursing litter + new pregnancy): we show her ONCE. Extra stale open cycles beyond MAXB stay as their own cards */
 function caseSplit(cs){const by=cs.cyc.slice().sort((a,b)=>b.r.d<a.r.d?-1:b.r.d>a.r.d?1:0),keep=new Set(by.slice(0,MAXB).map(x=>x.r.id));return{shown:cs.cyc.filter(x=>keep.has(x.r.id)),rest:cs.cyc.filter(x=>!keep.has(x.r.id))}}
-function caseHtml(cs,note,LN,n0){const{shown,rest}=caseSplit(cs);const PL=pls(LN,n0);
+function caseHtml(cs,note,LN,n0){const{shown,rest}=caseSplit(cs);const hasN=!!(LN&&LN.length);
 if(shown.length===1&&!cs.flags.length&&!rest.length)return brCard({r:shown[0].r,o:shown[0].o},'',false,LN,n0);
-const sv=SEVC[cs.sev],blk=x=>`<button class="mc k-${x.k}" data-open="br|${x.r.id}" data-fld="${gOf(x.o.st[2])}">${tgHtml(gOf(x.o.st[2]),LN,n0)}<div class="row"><b>${x.i} ${fx(x.t)}</b>${PL?'':`<span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(x.r.b)}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div></button>`;
-return `<div class="cd mg"><div class="row${PL?' top':''}"><b>الأم ${esc(cs.m)}</b>${PL||`<span class="ch c-${sv[1]}">${sv[0]}</span>`}</div>${shown.map(blk).join('')}${PL?'':cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
-const brCard=({r,o},extra,pair,LN,n0)=>`<button class="cd" data-open="br|${r.id}" data-fld="${pair?'':gOf(o.st[2])}"><div class="row${LN&&LN.length?' top':''}"><b>${pair?esc(r.m)+' × '+esc(r.b):'الأم '+esc(r.m)}</b>${LN&&LN.length?pls(LN,n0):`<span class="ch c-${o.st[1]}">${o.st[0]}</span>`}</div>${pair?'<div class="tg"><span>👆 مراجعة سجل التلقيح</span></div>':tgHtml(gOf(o.st[2]),LN,n0)}<div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div></button>`;
+const sv=SEVC[cs.sev],gs=shown.map(x=>gOf(x.o.st[2])),{out,rest:lo}=assignL(gs,LN,n0);
+const bl=shown.map((x,k)=>({x,k,a:out[k],g:gs[k],mn:out[k].length?out[k][0][1]:1e9})).sort((p,q)=>p.mn-q.mn||p.k-q.k);
+const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${hasN?'':` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(x.r.b)}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${tgHtml(g)}</button>`;
+const cnt=hasN?` · ${LN.length} ${LN.length>2?'إجراءات':'إجراءان'.replace('إجراءان',LN.length===1?'إجراء':'إجراءين')}`:'';
+return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(cs.m)}</b><span class="ch c-${sv[1]}">${sv[0]}${cnt}</span></div>${bl.map(blk).join('')}${acl(lo)}${hasN?'':cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
+const brCard=({r,o},extra,pair,LN,n0)=>{const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[];return `<button class="cd${pair?'':' mg'}" data-open="br|${r.id}" data-fld="${pair?'':gOf(o.st[2])}"><div class="row mh"><b>${pair?esc(r.m)+' × '+esc(r.b):'الأم '+esc(r.m)}</b>${hasN?'':`<span class="ch c-${o.st[1]}">${o.st[0]}</span>`}</div>${pair?pls(LN,n0):acl(A)}${pair?'<div class="tg"><span>👆 مراجعة سجل التلقيح</span></div>':''}<div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div>${pair?'':tgHtml(gOf(o.st[2]))}</button>`};
 const vacCard=(a,t,b,v,LN,n0)=>{let nk=n0;const ln=(lb,x,f)=>{const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0);return `<div class="vr">${it?`<div class="ch c-${PC[it.p]||'g'} ln pn" style="margin:0;flex:1"><span class="nc${String(nk).length>2?' s3':''}">${nk++}</span><span class="pt">${fx(it.txt)}</span></div>`:`<span>${lb}${x.next?' · '+F(x.next):''}</span><span class="ch c-${x.st[1]}">${x.st[0]}</span>`}<button class="mini" data-vac="${t}|${a.id}|${f}">حصّنت اليوم</button></div>`};
 return `<div class="cd"><div class="row"><b>${t==='does'?'الأم رقم ':'الذكر رقم '}${esc(a.c)}</b></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
 const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح']];
