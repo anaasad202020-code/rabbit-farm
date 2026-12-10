@@ -129,7 +129,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='44';
+const VER='45';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -142,7 +142,7 @@ const CFGL=[['FirstTestDays','الأيام حتى الجسة الأولى (بع�
 const CFGE=[['BirthAlertDays','تنبيه قبل الولادة المتوقعة بـ','يوم','هيجيلك تنبيه أصفر قبل موعد الولادة بالأيام دي، بدل ما تعرف يوم الولادة نفسه. اكتب ٠ لو مش عايز تنبيه مبكر.'],['WeanBeforeBirthDays','تنبيه فطام صغار الأم المرضعة الحامل — قبل ولادتها الجاية بـ','يوم','لو الأم لسه بترضع وانت لقّحتها من جديد: هيجيلك تنبيه تفطم صغارها لما يفضل على ولادتها الجاية الأيام دي. اكتب ٠ لإيقاف التنبيه ده.']];
 const ZOK=new Set(CFGE.map(x=>x[0]));
 const earlyHint=(k,v)=>{const G=S.cfg.GestationDays;return v>0&&isFinite(v)?'حاليًا التنبيه بيظهر يوم '+(G-v)+' من التلقيح (مدة الحمل '+G+' يوم).':'التنبيه ده متوقف دلوقتي.'};
-let tab='today',sub={an:'does',acc:'sum'},q='',flt='',pg=1,FS=null,fm={},tf='',ts='',tq='',tl=20,tfX=0;
+let tab='today',sub={an:'does',acc:'sum'},q='',flt='',pg=1,FS=null,fm={},tf='',ts='',tq='',tl=20,tfX=0,sd='',shOpen=false;
 /* kits-by-age screen: the last range typed is remembered on this phone (f = from, t = to, s = sort) */
 const krLoad=()=>{try{const o=JSON.parse(localStorage.rf_kr||'null');if(o&&typeof o==='object')return{f:String(o.f==null?'':o.f).slice(0,6),t:String(o.t==null?'':o.t).slice(0,6),s:['age','m','n'].includes(o.s)?o.s:'age'}}catch(e){}return{f:'',t:'',s:'age'}};
 let kr=krLoad(),kpg=1;const krSave=()=>{try{localStorage.rf_kr=JSON.stringify(kr)}catch(e){}};
@@ -339,12 +339,13 @@ addEventListener('popstate',()=>{if(!$('#sheet').hidden)hideSheet()});
 const curT=()=>tab==='br'?'br':tab==='an'?(sub.an==='kits'?null:sub.an):tab==='acc'&&sub.acc!=='sum'?sub.acc:null;
 /* the screen you are on is remembered, so a pull-to-refresh, an app update or the phone reopening the page brings you back to the same tab, filter, search and scroll position (kept for 2 hours) */
 const UIK='rf_ui',UIAGE=72e5;let pendY=null,uiT=0;
-const uiSave=()=>{try{const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;localStorage.setItem(UIK,JSON.stringify({at:Date.now(),tab,sub,tf,ts,tq,q,flt,fm,tfX,y:Math.round(scrollY||0)}))}catch(e){}};
+const uiSave=()=>{try{const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;localStorage.setItem(UIK,JSON.stringify({at:Date.now(),tab,sub,tf,ts,tq,q,flt,fm,tfX,sd,sh:shOpen?1:0,y:Math.round(scrollY||0)}))}catch(e){}};
 function uiLoad(){try{const o=JSON.parse(localStorage.getItem(UIK)||'null');if(!o||typeof o!=='object'||!(Date.now()-o.at<UIAGE))return;
 if(TABS.some(x=>x[0]===o.tab))tab=o.tab;
 for(const k of Object.keys(SUBS)){const v=o.sub&&o.sub[k];if(typeof v==='string'&&SUBS[k].some(x=>x[0]===v))sub[k]=v}
 if(typeof o.tf==='string'&&/^(p1|p2|birth|wean|inj|vac|kin|mate)?$/.test(o.tf))tf=o.tf;
 if(typeof o.ts==='string'&&/^(u|s|late|kin)?$/.test(o.ts))ts=o.ts;
+if(typeof o.sd==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.sd)&&o.sd>=todayS())sd=o.sd;shOpen=o.sh===1;
 if(typeof o.tq==='string')tq=o.tq.slice(0,40);if(typeof o.q==='string')q=o.q.slice(0,40);if(typeof o.flt==='string')flt=o.flt.slice(0,6);
 if(o.fm&&typeof o.fm==='object')for(const k of Object.keys(o.fm)){const v=o.fm[k];if(/^[a-z]{1,4}$/.test(k)&&typeof v==='string'&&v.length<=60)fm[k]=v}
 if(Number.isFinite(o.tfX))tfX=o.tfX;if(Number.isFinite(o.y)&&o.y>0)pendY=o.y}catch(e){}}
@@ -371,7 +372,12 @@ const sevK=k=>k==='r'||k==='b'?'u':k==='y'?'s':'g';
 /* top row (ts) + action row (tf) must agree on EACH cycle/flag, not on the doe as a whole: keep only the cycles that match BOTH, so the card never shows a soon cycle under urgent (or the other way round) */
 function caseFilt(cs,ts,tf){if(!ts&&!tf)return cs;const okc=(k,a)=>(!ts||sevK(k)===ts)&&(!tf||gOf(a)===tf);const cyc=cs.cyc.filter(x=>okc(x.o.st[1],x.o.st[2])),flags=cs.flags.filter(f=>okc(f.k,f.code));return cyc.length||flags.length?{...cs,cyc,flags,sev:ts||cs.sev}:null}
 /* v38: ONE function decides what the today tab shows for (top box ts, action button tf); the numbers on both rows are counted with the same function, so a number always equals what appears under it */
-const mateSoon=()=>memo('ms'+todayS(),()=>{const c=S.cfg,T=T0(),W=Math.max(0,+c.AlertWindow||0);if(!W)return[];return Core.doeAvail(view(),c,T+W).ok.filter(x=>x.since>T&&(x.kind==='birth'||(x.kind==='first'&&x.a.bd))).map(x=>({a:x.a,from:x.since,why:x.kind==='first'?'التلقيح الأول':'بعد الولادة'}))});
+/* v45: the today screen (and the share) can be pointed at today, tomorrow or any later date. sd='' means today; a saved date that has already passed counts as today */
+const SDV=()=>sd&&/^\d{4}-\d{2}-\d{2}$/.test(sd)&&sd>=todayS()?sd:'';
+const TS=()=>SDV()?D(SDV()):T0();
+const dayWord=()=>{const n=TS()-T0();return n<=0?'اليوم':n===1?'بكره':'يوم '+F(TS())};
+const dropT=()=>{for(const k of Object.keys(C))if(/^(al|ms)/.test(k))delete C[k]};
+const mateSoon=()=>memo('ms'+todayS()+'|'+SDV(),()=>{const c=S.cfg,T=TS(),W=Math.max(0,+c.AlertWindow||0);if(!W)return[];return Core.doeAvail(view(),c,T+W).ok.filter(x=>x.since>T&&(x.kind==='birth'||(x.kind==='first'&&x.a.bd))).map(x=>({a:x.a,from:x.since,why:x.kind==='first'?'التلقيح الأول':'بعد الولادة'}))});
 function todayL(ts,tf,tk){const A=TA(),qok=code=>!tk||!tk.length||Core.searchOk({ids:String(code)},tk);
 const fc=L=>L.filter(cs=>qok(cs.m)).map(cs=>caseFilt(cs,ts,tf)).filter(Boolean),allC=A.cu.concat(A.cs),cg=!tf||gOf2(tf);
 const CU=!cg?[]:!ts?fc(A.cu):ts==='u'?fc(allC):[],CS=!cg?[]:!ts?fc(A.cs):ts==='s'?fc(allC):[];
@@ -382,21 +388,25 @@ const mNow=(!ts&&(!tf||tf==='mate'))||(tf==='mate'&&ts==='u');
 const RD=mNow?A.ready.filter(x=>qok(x.a.c)):[],AG=mNow?A.again.filter(x=>qok(x.a.c)):[],SM=tf==='mate'&&ts==='s'?mateSoon().filter(x=>qok(x.a.c)):[];
 return{CU,CS,VA,KN,RD,AG,SM,vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length}}
 const gOf2=g=>g==='p1'||g==='p2'||g==='birth'||g==='wean'||g==='inj';
-const TA=()=>memo('al'+todayS(),()=>alerts(view(),S.cfg,T0()));
+const TA=()=>memo('al'+todayS()+'|'+SDV(),()=>alerts(view(),S.cfg,TS()));
 /* one-tap share of a day's tasks (WhatsApp / Messenger / anything the phone offers) */
 const TSL={u:'عاجل',s:'قريب',late:'تحصين متأخر',kin:'قرابة'};
 function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.find(x=>x[0]===tf);if(f)p.push(f[1])}if(tq.trim())p.push('بحث عن '+tq.trim());return p.length?'المعروض: '+p.join(' • '):''}
-function shText(){return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),T0(),{label:shLabel()})}
-function shareCard(){return `<div class="cd" id="shc"><b>📤 شير مهام اليوم</b><div class="mu">بيبعت نفس المهام اللي ظاهرة تحت حسب الفلاتر اللي اخترتها (فوق وتحت)، مرقمة وبصيغة بسيطة.</div><pre class="shp" id="shp" hidden></pre><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة</button><button type="button" class="btn" data-act="shsend">📤 شير</button></div></div>`}
+function shText(){const n=TS()-T0();return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),TS(),{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم'})}
+function shareCard(){const sv=SDV(),n=TS()-T0(),isT=n<=0,isB=n===1,mn=todayS();
+return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="mu">اختار اليوم، وبعدها الفلتر اللي فوق والفلتر اللي تحت، واضغط «معاينة وتحديث» — وبعدها «شير» يبعت نفس اللي في المعاينة، مرقم وبصيغة بسيطة.</div><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp"${shOpen?'':' hidden'}></pre><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">📤 شير</button></div></div>`}
+/* the preview button: drop every cached alert list, rebuild the whole today screen (top boxes, action chips, list) from the current filters, then show the message — no pull-to-refresh needed */
+const F2=n=>new Date(n*864e5).toISOString().slice(0,10);
+function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;render();if(keep)keepY(y);else{keepY(y);const e=$('#shp');if(e&&!e.hidden){try{e.scrollIntoView({block:'nearest'})}catch(x){}}}}
 function shFill(){const e=$('#shp');if(!e||e.hidden)return;e.textContent=shText()}
-async function shareDay(){const txt=shText();
+async function shareDay(){dropT();const txt=shText();
 try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
 let cp=0;try{await navigator.clipboard.writeText(txt);cp=1}catch(e){}
 try{const q=encodeURIComponent(txt);if(q.length>6000){window.open('https://wa.me/','_blank','noopener');toast(cp?'الرسالة طويلة — اتنسخت، الصقها في واتساب':'الرسالة طويلة — استخدم زر المعاينة وانسخها')}else{window.open('https://wa.me/?text='+q,'_blank','noopener');toast(cp?'اتنسخت الرسالة وفتحنا واتساب':'فتحنا واتساب')}}catch(e){toast(cp?'اتنسخت الرسالة — الصقها في واتساب أو ماسنجر':'تعذّر تجهيز الرسالة')}}
-function todayV(){const c=S.cfg,T=T0();const A=TA();
-let dt=todayS();try{dt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){}
+function todayV(){const c=S.cfg,T=TS();const A=TA();
+let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
-let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء اليوم':'مفيش حالات عاجلة النهاردة'}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(todayL('u',tf,null).tot,'عاجل','r','u')}${k(todayL('s',tf,null).tot,'قريب','y','s')}${k(todayL('late',tf,null).tot,'تحصين متأخر','o','late')}${k(todayL('kin',tf,null).tot,'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${shareCard()}`;
+let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء '+dayWord():'مفيش حالات عاجلة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(todayL('u',tf,null).tot,'عاجل','r','u')}${k(todayL('s',tf,null).tot,'قريب','y','s')}${k(todayL('late',tf,null).tot,'تحصين متأخر','o','late')}${k(todayL('kin',tf,null).tot,'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${shareCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 const cn={};for(const [g] of TF)if(g)cn[g]=todayL(ts,g,null).tot;
 h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${g&&cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
@@ -406,8 +416,8 @@ const {CU,CS,VA,KN,RD,AG,SM}=todayL(ts,tf,tk);
 const sec=(ti,L,fn,g)=>L.length?`<h3>${ti} <small>${L.length}</small></h3>${L.slice(0,tl).map(fn).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}${g&&L.length>20&&!tf&&!ts&&!tk.length?`<button class="lnk" data-go="${g}">فتحها في «التناسل»</button>`:''}`:'';
 const tot=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length;
 let h=tf||ts||tk.length?`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`:'';
-h+=sec('🔴 يحتاج إجراء اليوم',CU,x=>caseHtml(x,1),'br||u')+sec('🟡 قريب من موعده',CS,x=>caseHtml(x,1),'br||s')+sec('💉 تحصينات متأخرة أو قريبة',VA,x=>vacCard(x.a,x.t,x.b,x.v),'an|vac|l')+sec('⚠️ تنبيهات قرابة',KN,x=>brCard(x,'قرابة قريبة محتملة',true),'')+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-T0()} يوم)</span></button>`,'');
-if(!tot)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده النهاردة':'مفيش حاجة مطلوبة النهاردة 👌'}</div>`;
+h+=sec('🔴 يحتاج إجراء اليوم',CU,x=>caseHtml(x,1),'br||u')+sec('🟡 قريب من موعده',CS,x=>caseHtml(x,1),'br||s')+sec('💉 تحصينات متأخرة أو قريبة',VA,x=>vacCard(x.a,x.t,x.b,x.v),'an|vac|l')+sec('⚠️ تنبيهات قرابة',KN,x=>brCard(x,'قرابة قريبة محتملة',true),'')+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)</span></button>`,'');
+if(!tot)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
 el.innerHTML=h;shFill()}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;
 return `<h3>كل الفترات</h3><div class="kp">${k('صافي الربح',money(d.net),d.net<0?'neg':'')}${k('إجمالي الإيراد',money(d.rev))}${k('إجمالي المصروفات',money(d.exp))}${k('تكلفة الكيلو (تقريبية)',money(d.cpk))}</div>
@@ -618,7 +628,9 @@ catch(e){toast('مفيش اتصال كويس بالإنترنت دلوقتي —
 try{for(const k of(await caches.keys()).filter(k=>/^rf-v/.test(k))){const c=await caches.open(k);for(const[f,r]of got){await c.put(f,r.clone());if(f==='index.html')await c.put('./',r.clone())}}
 const reg=await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update().catch(()=>0),new Promise(r=>setTimeout(r,8000))])}catch(e){dg('update swap failed: '+((e&&e.message)||e))}
 location.reload()}
-function doAct(a,el){if(a==='shpv'){const e=$('#shp');if(!e)return;e.hidden=!e.hidden;el.textContent=e.hidden?'👁 معاينة':'🙈 إخفاء المعاينة';return shFill()}
+function doAct(a,el){if(a==='shpv'){shOpen=true;return refreshToday()}
+if(a==='shhd'){shOpen=false;return refreshToday(1)}
+if(a==='sdt'){sd=+el.dataset.d?F2(T0()+1):'';tl=20;return refreshToday(1)}
 if(a==='shsend')return shareDay();
 if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabled)return;e.value=e.value?'':todayS();e.dispatchEvent(new Event('change',{bubbles:true}));return}
 if(a==='newbr'){openForm('br',null,{m:el.dataset.m});return}
@@ -700,7 +712,7 @@ if(t.id==='q'){q=t.value;pg=1;clearTimeout(qt);qt=setTimeout(fillList,150)}
 else if(t.id==='tq'){tq=t.value;tl=20;clearTimeout(qt);qt=setTimeout(fillToday,150)}
 else if(t.id==='kf'||t.id==='kt'){kr.f=($('#kf')||{}).value||'';kr.t=($('#kt')||{}).value||'';kpg=1;krSave();clearTimeout(qt);qt=setTimeout(fillKids,150)}
 else if(FS&&t.closest&&t.closest('#fm'))pv()});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='flt'){flt=t.value;pg=1;fillList()}else if(t.id==='ks'){kr.s=['age','m','n'].includes(t.value)?t.value:'age';kpg=1;krSave();fillKids()}else if(t.dataset&&(t.dataset.fm!==undefined||t.dataset.fmd!==undefined)){fm[t.dataset.fm!==undefined?t.dataset.fm:t.dataset.fmd]=t.value;pg=1;fillList();updFx()}else if(t.dataset&&t.dataset.cfg){}else if(t.id==='rf'){if(t.files&&t.files[0])pickFile(t.files[0])}else if(FS&&t.closest&&t.closest('#fm'))pv()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='sdi'){const v=t.value;sd=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>todayS()?v:'';tl=20;refreshToday(1);return}if(t.id==='flt'){flt=t.value;pg=1;fillList()}else if(t.id==='ks'){kr.s=['age','m','n'].includes(t.value)?t.value:'age';kpg=1;krSave();fillKids()}else if(t.dataset&&(t.dataset.fm!==undefined||t.dataset.fmd!==undefined)){fm[t.dataset.fm!==undefined?t.dataset.fm:t.dataset.fmd]=t.value;pg=1;fillList();updFx()}else if(t.dataset&&t.dataset.cfg){}else if(t.id==='rf'){if(t.files&&t.files[0])pickFile(t.files[0])}else if(FS&&t.closest&&t.closest('#fm'))pv()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;syncAll();notifyDue();if(!FS)render()});
 let dayKey=todayS();setInterval(()=>{const n=todayS();if(n!==dayKey){dayKey=n;if(!FS&&ready)render()}},30000);
 window.RF={loss:()=>lossWarn,autoSnap,autoMeta:()=>autoMeta,rowsNow,S,put,del,go,render,openForm,save,rows,fillList,validate,items,brCheck:Core.brCheck,flow:Core.brFlow,idle:()=>!opq.size&&!replaceT.size&&!pendCfg&&!running.length&&!sch};

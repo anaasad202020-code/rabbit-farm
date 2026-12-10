@@ -178,7 +178,7 @@ out.push('',LN,'🐇 Rabbit Farm');return out.join('\n')}
 /* ---------- v44: share = exactly what the today screen shows (top box + action chip + search), as a plain numbered list ----------
    L is the object returned by todayL() on the screen: {CU,CS,VA,KN,RD,AG,SM,vp}. Every line reads «<what to do> للأم رقم <n>». */
 function viewText(L,T,o){
-o=o||{};let lab=F(T);
+o=o||{};const TW=o.tw||'النهاردة',HD=o.hd||'اليوم',ISTD=TW==='النهاردة';let lab=F(T);
 try{lab=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const cn=k=>{k=String(k==null?'':k).replace(/\s+/g,' ').trim();const n=k.replace(/^\D+/,'');return n||k};
 const mom=k=>'الأم رقم '+cn(k),dad=k=>'الذكر رقم '+cn(k),ML=k=>'للأم رقم '+cn(k),DL=k=>'للذكر رقم '+cn(k);
@@ -188,17 +188,17 @@ const add=(p,ord,code,txt)=>{if(seen.has(txt))return;seen.add(txt);items.push({p
 /* order inside the list: urgent first, then soon, then kinship, then mating; inside each: birth, weaning, tests, injections, vaccines */
 const OR={birth:0,'wean-b':1,wean:2,p2:3,p1:4,inj:5,vac:6,kin:7,rd:8,ag:9,sm:10};
 const A_=(m,x)=>{const a=x.o.st[2],ox=x.o,M=mom(m),Z=ML(m);
-if(a==='p1')return['p1','جس الجسة الأولى '+Z+' ('+when(ox.t1,'النهاردة','متأخر','')+')'];
-if(a==='p1-s')return['p1','تجهيز جس الجسة الأولى '+Z+' ('+when(ox.t1,'النهاردة','متأخر','بعد')+')'];
-if(a==='p2')return['p2','جس الجسة التانية '+Z+' ('+when(ox.t2,'النهاردة','متأخر','')+')'];
-if(a==='p2-s')return['p2','تجهيز جس الجسة التانية '+Z+' ('+when(ox.t2,'النهاردة','متأخر','بعد')+')'];
-if(a==='birth')return['birth','متابعة ولادة '+M+' ('+(ox.exp===T?'موعد ولادتها النهاردة':'موعد ولادتها فات '+by(T-ox.exp))+')'];
-if(a==='birth-s')return['birth','تجهيز الولادة '+Z+' (هتولد '+(ox.exp===T?'النهاردة':ox.exp===T+1?'بكره':'بعد '+dys(ox.exp-T))+')'];
-if(a==='wean')return['wean','فطام خلفة '+M+' ('+(ox.wean===T?'موعد الفطام النهاردة':'موعد الفطام فات '+by(T-ox.wean))+')'];
-if(a==='wean-s')return['wean','تجهيز فطام خلفة '+M+' ('+(ox.wean===T?'النهاردة':'بعد '+dys(ox.wean-T))+')'];
-if(a==='inj')return['inj','حقنة المضاد الحيوي والفيتامينات '+Z+' (النهاردة)'];
-if(a==='inj-ab')return['inj','حقنة المضاد الحيوي '+Z+' (النهاردة)'];
-if(a==='inj-vt')return['inj','حقنة الفيتامينات '+Z+' (النهاردة)'];
+if(a==='p1')return['p1','جس الجسة الأولى '+Z+' ('+when(ox.t1,TW,'متأخر','')+')'];
+if(a==='p1-s')return['p1','تجهيز جس الجسة الأولى '+Z+' ('+when(ox.t1,TW,'متأخر','بعد')+')'];
+if(a==='p2')return['p2','جس الجسة التانية '+Z+' ('+when(ox.t2,TW,'متأخر','')+')'];
+if(a==='p2-s')return['p2','تجهيز جس الجسة التانية '+Z+' ('+when(ox.t2,TW,'متأخر','بعد')+')'];
+if(a==='birth')return['birth','متابعة ولادة '+M+' ('+(ox.exp===T?'موعد ولادتها '+TW:'موعد ولادتها فات '+by(T-ox.exp))+')'];
+if(a==='birth-s')return['birth','تجهيز الولادة '+Z+' (هتولد '+(ox.exp===T?TW:ox.exp===T+1&&ISTD?'بكره':'بعد '+dys(ox.exp-T))+')'];
+if(a==='wean')return['wean','فطام خلفة '+M+' ('+(ox.wean===T?'موعد الفطام '+TW:'موعد الفطام فات '+by(T-ox.wean))+')'];
+if(a==='wean-s')return['wean','تجهيز فطام خلفة '+M+' ('+(ox.wean===T?TW:'بعد '+dys(ox.wean-T))+')'];
+if(a==='inj')return['inj','حقنة المضاد الحيوي والفيتامينات '+Z+' ('+TW+')'];
+if(a==='inj-ab')return['inj','حقنة المضاد الحيوي '+Z+' ('+TW+')'];
+if(a==='inj-vt')return['inj','حقنة الفيتامينات '+Z+' ('+TW+')'];
 return null};
 const has2=new Set((L.CU||[]).concat(L.CS||[]).filter(cs=>cs.flags.some(f=>f.code==='wean-b')).map(cs=>String(cs.m)));
 for(const cs of(L.CU||[]).concat(L.CS||[])){const pr=cs.sev==='u'?0:1;
@@ -206,11 +206,11 @@ for(const x of cs.cyc){const a=x.o.st[2];if(!a||!/^(p1|p2|birth|wean|inj)/.test(
 if(has2.has(String(cs.m))&&(a==='wean'||a==='wean-s'))continue;
 const r=A_(cs.m,x);if(!r)continue;const urgent=x.k==='r'||x.k==='b';add(urgent?0:1,OR[r[0]],cs.m,r[1])}
 for(const f of cs.flags){if(f.code!=='wean-b')continue;
-add(0,OR['wean-b'],cs.m,'فطام خلفة '+mom(cs.m)+' دلوقتي (ولادتها الجاية '+(f.left>0?'بعد '+dys(f.left):f.left===0?'النهاردة':'فاتت '+by(-f.left))+')')}}
+add(0,OR['wean-b'],cs.m,'فطام خلفة '+mom(cs.m)+' دلوقتي (ولادتها الجاية '+(f.left>0?'بعد '+dys(f.left):f.left===0?TW:'فاتت '+by(-f.left))+')')}}
 const vp=L.vp==null?null:L.vp;
 for(const x of(L.VA||[])){const who=x.t==='does'?ML(x.a.c):DL(x.a.c);
 for(const [nm,v] of[['بكتيري',x.b],['فيروسي',x.v]]){const k=v&&v.st&&v.st[1];
-if(k==='r'&&vp!==1)add(0,OR.vac,x.a.c,'تحصين '+nm+' '+who+' ('+(v.next===T?'موعده النهاردة':'متأخر '+dys(T-v.next))+')');
+if(k==='r'&&vp!==1)add(0,OR.vac,x.a.c,'تحصين '+nm+' '+who+' ('+(v.next===T?'موعده '+TW:'متأخر '+dys(T-v.next))+')');
 else if(k==='y'&&vp!==0)add(1,OR.vac,x.a.c,'تحصين '+nm+' '+who+' (بعد '+dys(v.next-T)+')')}}
 for(const x of(L.KN||[]))add(2,OR.kin,x.r.m,'مراجعة القرابة بين '+mom(x.r.m)+(has(x.r.b)?' و'+dad(x.r.b):'')+' (قرابة قريبة محتملة)');
 for(const x of(L.RD||[]))add(3,OR.rd,x.a.c,'تلقيح '+mom(x.a.c)+' (جاهزة للتلقيح الأول)');
@@ -219,7 +219,7 @@ for(const x of(L.SM||[]))add(4,OR.sm,x.a.c,'تجهيز '+mom(x.a.c)+' للتلق
 const cmp=(a,b)=>String(a).localeCompare(String(b),'ar',{numeric:true});
 items.sort((a,b)=>a.p-b.p||a.ord-b.ord||cmp(a.code,b.code)||cmp(a.txt,b.txt));
 const LN='━━━━━━━━━━━━';
-const out=['📋 *مهام اليوم* بتاريخ:','🗓 '+lab];
+const out=['📋 *مهام '+HD+'* بتاريخ:','🗓 '+lab];
 if(o.label)out.push('🔎 '+o.label);
 out.push(LN);
 if(!items.length)out.push('✅ مفيش إجراءات مطلوبة');

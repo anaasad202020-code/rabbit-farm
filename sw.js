@@ -1,4 +1,5 @@
 importScripts('core.js');
+/* v45 — share: the «معاينة» button now rebuilds the whole today screen from the two filters (no pull-to-refresh needed) and shows the message; added a date choice (today / tomorrow / any later date) that drives the screen and the share. */
 /* v44 — share button now sends exactly what the today screen shows (top box + action chip + search), as a numbered plain list: «1) <what to do> للأم رقم N». The day picker was removed (the share always follows the screen). */
 /* v43 — Settings: added a «forced update» button (drops the saved app copy only after a fresh download succeeds; data untouched) and a «caches» line in the technical info so a stuck old version can be spotted. */
 /* v42 — share message: codes written as «الأم 24» (no English letters); bucks appear only under their vaccination groups, never in mother tasks. */
@@ -7,7 +8,7 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v44',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'];
+const V='rf-v45',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);
