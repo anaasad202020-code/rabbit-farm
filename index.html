@@ -129,7 +129,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='43';
+const VER='44';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -142,7 +142,7 @@ const CFGL=[['FirstTestDays','الأيام حتى الجسة الأولى (بع�
 const CFGE=[['BirthAlertDays','تنبيه قبل الولادة المتوقعة بـ','يوم','هيجيلك تنبيه أصفر قبل موعد الولادة بالأيام دي، بدل ما تعرف يوم الولادة نفسه. اكتب ٠ لو مش عايز تنبيه مبكر.'],['WeanBeforeBirthDays','تنبيه فطام صغار الأم المرضعة الحامل — قبل ولادتها الجاية بـ','يوم','لو الأم لسه بترضع وانت لقّحتها من جديد: هيجيلك تنبيه تفطم صغارها لما يفضل على ولادتها الجاية الأيام دي. اكتب ٠ لإيقاف التنبيه ده.']];
 const ZOK=new Set(CFGE.map(x=>x[0]));
 const earlyHint=(k,v)=>{const G=S.cfg.GestationDays;return v>0&&isFinite(v)?'حاليًا التنبيه بيظهر يوم '+(G-v)+' من التلقيح (مدة الحمل '+G+' يوم).':'التنبيه ده متوقف دلوقتي.'};
-let tab='today',sub={an:'does',acc:'sum'},q='',flt='',pg=1,FS=null,fm={},tf='',ts='',tq='',tl=20,tfX=0,shD='';
+let tab='today',sub={an:'does',acc:'sum'},q='',flt='',pg=1,FS=null,fm={},tf='',ts='',tq='',tl=20,tfX=0;
 /* kits-by-age screen: the last range typed is remembered on this phone (f = from, t = to, s = sort) */
 const krLoad=()=>{try{const o=JSON.parse(localStorage.rf_kr||'null');if(o&&typeof o==='object')return{f:String(o.f==null?'':o.f).slice(0,6),t:String(o.t==null?'':o.t).slice(0,6),s:['age','m','n'].includes(o.s)?o.s:'age'}}catch(e){}return{f:'',t:'',s:'age'}};
 let kr=krLoad(),kpg=1;const krSave=()=>{try{localStorage.rf_kr=JSON.stringify(kr)}catch(e){}};
@@ -380,19 +380,19 @@ const VA=(!tf||tf==='vac')&&vp!==-1?A.vacs.filter(x=>qok(x.a.c)&&(vp==null||x.p=
 const KN=(!tf||tf==='kin')&&(!ts||ts==='kin'||(tf==='kin'&&(ts==='u'||ts==='s')))?A.kins.filter(x=>qok(x.r.m)&&(!ts||ts==='kin'||sevK(x.o.st[1])===ts)):[];
 const mNow=(!ts&&(!tf||tf==='mate'))||(tf==='mate'&&ts==='u');
 const RD=mNow?A.ready.filter(x=>qok(x.a.c)):[],AG=mNow?A.again.filter(x=>qok(x.a.c)):[],SM=tf==='mate'&&ts==='s'?mateSoon().filter(x=>qok(x.a.c)):[];
-return{CU,CS,VA,KN,RD,AG,SM,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length}}
+return{CU,CS,VA,KN,RD,AG,SM,vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length}}
 const gOf2=g=>g==='p1'||g==='p2'||g==='birth'||g==='wean'||g==='inj';
 const TA=()=>memo('al'+todayS(),()=>alerts(view(),S.cfg,T0()));
 /* one-tap share of a day's tasks (WhatsApp / Messenger / anything the phone offers) */
-function shDay(){const T=T0();let d=D(shD||todayS());if(d==null||d<T)d=T;return d}
-function shareCard(){const T=T0(),d=shDay(),m=F(T);return `<div class="cd" id="shc"><b>📤 شير مهام يوم</b><div class="mu">اختار اليوم وابعت كل الإجراءات المطلوبة فيه في رسالة واحدة.</div><div class="shq"><button type="button" class="btn s${d===T?' on':''}" data-act="shday" data-d="0">النهاردة</button><button type="button" class="btn s${d===T+1?' on':''}" data-act="shday" data-d="1">بكره</button><input type="date" id="shd" min="${m}" value="${F(d)}" aria-label="تاريخ اليوم"></div><pre class="shp" id="shp" hidden></pre><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة</button><button type="button" class="btn" data-act="shsend">📤 شير</button></div></div>`}
-function shFill(){const e=$('#shp');if(!e||e.hidden)return;e.textContent=Core.dayText(view(),S.cfg,T0(),shDay())}
-function shSync(){const d=shDay(),T=T0(),i=$('#shd');if(i)i.value=F(d);document.querySelectorAll('[data-act=shday]').forEach(b=>b.classList.toggle('on',d===T+Number(b.dataset.d)));shFill()}
-async function shareDay(){const txt=Core.dayText(view(),S.cfg,T0(),shDay());
+const TSL={u:'عاجل',s:'قريب',late:'تحصين متأخر',kin:'قرابة'};
+function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.find(x=>x[0]===tf);if(f)p.push(f[1])}if(tq.trim())p.push('بحث عن '+tq.trim());return p.length?'المعروض: '+p.join(' • '):''}
+function shText(){return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),T0(),{label:shLabel()})}
+function shareCard(){return `<div class="cd" id="shc"><b>📤 شير مهام اليوم</b><div class="mu">بيبعت نفس المهام اللي ظاهرة تحت حسب الفلاتر اللي اخترتها (فوق وتحت)، مرقمة وبصيغة بسيطة.</div><pre class="shp" id="shp" hidden></pre><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة</button><button type="button" class="btn" data-act="shsend">📤 شير</button></div></div>`}
+function shFill(){const e=$('#shp');if(!e||e.hidden)return;e.textContent=shText()}
+async function shareDay(){const txt=shText();
 try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
 let cp=0;try{await navigator.clipboard.writeText(txt);cp=1}catch(e){}
 try{const q=encodeURIComponent(txt);if(q.length>6000){window.open('https://wa.me/','_blank','noopener');toast(cp?'الرسالة طويلة — اتنسخت، الصقها في واتساب':'الرسالة طويلة — استخدم زر المعاينة وانسخها')}else{window.open('https://wa.me/?text='+q,'_blank','noopener');toast(cp?'اتنسخت الرسالة وفتحنا واتساب':'فتحنا واتساب')}}catch(e){toast(cp?'اتنسخت الرسالة — الصقها في واتساب أو ماسنجر':'تعذّر تجهيز الرسالة')}}
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='shd'){shD=e.target.value||'';shSync()}});
 function todayV(){const c=S.cfg,T=T0();const A=TA();
 let dt=todayS();try{dt=new Date().toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
@@ -408,7 +408,7 @@ const tot=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length;
 let h=tf||ts||tk.length?`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`:'';
 h+=sec('🔴 يحتاج إجراء اليوم',CU,x=>caseHtml(x,1),'br||u')+sec('🟡 قريب من موعده',CS,x=>caseHtml(x,1),'br||s')+sec('💉 تحصينات متأخرة أو قريبة',VA,x=>vacCard(x.a,x.t,x.b,x.v),'an|vac|l')+sec('⚠️ تنبيهات قرابة',KN,x=>brCard(x,'قرابة قريبة محتملة',true),'')+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — اضغط لتسجيل تلقيح</span></button>`,'')+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,x=>`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu"> · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-T0()} يوم)</span></button>`,'');
 if(!tot)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده النهاردة':'مفيش حاجة مطلوبة النهاردة 👌'}</div>`;
-el.innerHTML=h}
+el.innerHTML=h;shFill()}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;
 return `<h3>كل الفترات</h3><div class="kp">${k('صافي الربح',money(d.net),d.net<0?'neg':'')}${k('إجمالي الإيراد',money(d.rev))}${k('إجمالي المصروفات',money(d.exp))}${k('تكلفة الكيلو (تقريبية)',money(d.cpk))}</div>
 <h3>السنة الحالية</h3><div class="kp">${k('الإيراد',money(d.ry))}${k('المصروفات',money(d.ey))}${k('صافي الربح',money(d.ny),d.ny<0?'neg':'')}${k('متوسط الربح الشهري',money(d.avgM),d.avgM<0?'neg':'')}</div>
@@ -618,8 +618,7 @@ catch(e){toast('مفيش اتصال كويس بالإنترنت دلوقتي —
 try{for(const k of(await caches.keys()).filter(k=>/^rf-v/.test(k))){const c=await caches.open(k);for(const[f,r]of got){await c.put(f,r.clone());if(f==='index.html')await c.put('./',r.clone())}}
 const reg=await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update().catch(()=>0),new Promise(r=>setTimeout(r,8000))])}catch(e){dg('update swap failed: '+((e&&e.message)||e))}
 location.reload()}
-function doAct(a,el){if(a==='shday'){shD=F(T0()+Number(el.dataset.d||0));return shSync()}
-if(a==='shpv'){const e=$('#shp');if(!e)return;e.hidden=!e.hidden;el.textContent=e.hidden?'👁 معاينة':'🙈 إخفاء المعاينة';return shFill()}
+function doAct(a,el){if(a==='shpv'){const e=$('#shp');if(!e)return;e.hidden=!e.hidden;el.textContent=e.hidden?'👁 معاينة':'🙈 إخفاء المعاينة';return shFill()}
 if(a==='shsend')return shareDay();
 if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabled)return;e.value=e.value?'':todayS();e.dispatchEvent(new Event('change',{bubbles:true}));return}
 if(a==='newbr'){openForm('br',null,{m:el.dataset.m});return}
