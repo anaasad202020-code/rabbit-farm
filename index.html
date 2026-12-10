@@ -120,7 +120,10 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 .cd.mg{border-inline-start:5px solid var(--ln);padding:12px;margin-bottom:12px}.cd.mg.sv-u{border-inline-start-color:var(--rc)}.cd.mg.sv-s{border-inline-start-color:var(--yc)}.cd.mg.sv-g{border-inline-start-color:var(--gc)}
 .acl{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.acl .ch.ln{margin-top:0;font-size:15px}
 .mc{border-inline-start-width:1px;background:var(--bg)}.mc .bt{font-weight:700;font-size:15px;line-height:1.5}.mc .mu{margin-top:3px}
-.mc.no{background:transparent}.mc.no .bt{font-weight:500}.mc .tg{margin:10px 0 0;font-size:12.5px;padding:3px 12px}
+.mc .tg,button.cd.mg .tg,button.cd .tg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:12px 0 0;padding:10px 16px;border:0;border-radius:12px;background:var(--pr);color:var(--pt);font-size:16.5px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.mc .tg:after,button.cd .tg:after{content:"‹";font-size:24px;line-height:1;margin-inline-start:2px}
+.mc:active .tg,button.cd:active .tg{filter:brightness(.85);transform:scale(.98)}
+.mc.no{background:transparent}.mc.no .bt{font-weight:500}
 button.cd.mg .tg{margin:10px 0 0}
 
 </style>
@@ -137,7 +140,7 @@ button.cd.mg .tg{margin:10px 0 0}
 <script id="app">
 (()=>{
 'use strict';
-const VER='61';
+const VER='62';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
