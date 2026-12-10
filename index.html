@@ -129,7 +129,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 <script id="app">
 (()=>{
 'use strict';
-const VER='53';
+const VER='55';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -367,7 +367,7 @@ const sv=SEVC[cs.sev],blk=x=>`<button class="mc k-${x.k}" data-open="br|${x.r.id
 return `<div class="cd mg"><div class="row${PL?' top':''}"><b>الأم ${esc(cs.m)}</b>${PL||`<span class="ch c-${sv[1]}">${sv[0]}</span>`}</div>${shown.map(blk).join('')}${PL?'':cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
 const brCard=({r,o},extra,pair,LN)=>`<button class="cd" data-open="br|${r.id}"><div class="row${LN&&LN.length?' top':''}"><b>${pair?esc(r.m)+' × '+esc(r.b):'الأم '+esc(r.m)}</b>${LN&&LN.length?pls(LN):`<span class="ch c-${o.st[1]}">${o.st[0]}</span>`}</div><div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div></button>`;
 const vacCard=(a,t,b,v,LN)=>{const ln=(lb,x,f)=>{const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0);return `<div class="vr">${it?`<span class="ch c-${PC[it.p]||'g'} ln" style="margin:0;flex:1">${fx(it.txt)}</span>`:`<span>${lb}${x.next?' · '+F(x.next):''}</span><span class="ch c-${x.st[1]}">${x.st[0]}</span>`}<button class="mini" data-vac="${t}|${a.id}|${f}">حصّنت اليوم</button></div>`};
-return `<div class="cd"><div class="row"><b>${esc(a.c)}</b><span class="mu">${t==='does'?'أم':'ذكر'}</span></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
+return `<div class="cd"><div class="row"><b>${t==='does'?'الأم رقم ':'الذكر رقم '}${esc(a.c)}</b></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
 const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح']];
 const gOf=a=>a==='p1'||a==='p1-s'?'p1':a==='p2'||a==='p2-s'?'p2':a==='birth'||a==='birth-s'?'birth':a==='wean'||a==='wean-s'||a==='wean-b'?'wean':/^inj/.test(a||'')?'inj':'';
 const caseG=cs=>{const g=new Set();for(const x of cs.cyc){const k=gOf(x.o.st[2]);if(k)g.add(k)}for(const f of cs.flags){const k=gOf(f.code);if(k)g.add(k)}return g};
