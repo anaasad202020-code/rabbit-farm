@@ -135,6 +135,12 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 .cd.mg .mu{margin-top:1px}.cd.mg .mu.sm{font-size:12px}
 .cd.mg .tg,.mc .tg,button.cd .tg{min-height:46px;margin:8px 0 0;font-size:15.5px;padding:8px 14px}
 .nc{width:26px;height:26px;font-size:13px}
+
+/* v66: each doe is its own sharply outlined card: 2px border in the urgency colour, tinted header band, shadow, bigger gap between cards */
+.cd.mg.sv-u{--bd:color-mix(in srgb,var(--rc) 80%,transparent);--hb:var(--rb)}.cd.mg.sv-s{--bd:color-mix(in srgb,var(--yc) 80%,transparent);--hb:var(--yb)}.cd.mg.sv-g{--bd:color-mix(in srgb,var(--gc) 80%,transparent);--hb:var(--gb)}
+.cd.mg[class*=sv-]{border:2px solid var(--bd);border-radius:16px;margin-bottom:18px;padding:0 12px 12px;box-shadow:0 4px 12px rgba(0,0,0,.3);overflow:hidden}
+.cd.mg[class*=sv-] .mh{margin:0 -12px 0;padding:10px 12px;background:var(--hb);border-bottom:2px solid var(--bd)}
+.cd.mg[class*=sv-] .mh+.mc{margin-top:10px}
 .mc.no{background:transparent}.mc.no .bt{font-weight:500}
 button.cd.mg .tg{margin:10px 0 0}
 
@@ -152,7 +158,7 @@ button.cd.mg .tg{margin:10px 0 0}
 <script id="app">
 (()=>{
 'use strict';
-const VER='65';
+const VER='66';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
