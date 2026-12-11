@@ -123,6 +123,18 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 .mc .tg,button.cd.mg .tg,button.cd .tg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:12px 0 0;padding:10px 16px;border:0;border-radius:12px;background:var(--pr);color:var(--pt);font-size:16.5px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .mc .tg:after,button.cd .tg:after{content:"‹";font-size:24px;line-height:1;margin-inline-start:2px}
 .mc:active .tg,button.cd:active .tg{filter:brightness(.85);transform:scale(.98)}
+
+/* v63: compact doe card — number beside the text, no box inside a box, one divider between actions, a normal-height button */
+.ch.ln.pn{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px}
+.cd.mg{padding:10px 12px;margin-bottom:10px}
+.cd.mg .mh{margin-bottom:0}
+.cd.mg .mc{border:0;border-top:1px solid var(--ln);border-radius:0;background:none;padding:10px 0 0;margin-top:10px}
+.cd.mg .mh+.mc{border-top:0;margin-top:6px;padding-top:0}
+.cd.mg .acl{margin-bottom:6px}.cd.mg .acl .ch.ln{margin:0;font-size:15px;line-height:1.5}
+.cd.mg .mc .bt{font-size:14.5px;font-weight:500;line-height:1.45}.cd.mg .mc.no .bt{font-weight:500}
+.cd.mg .mu{margin-top:1px}.cd.mg .mu.sm{font-size:12px}
+.cd.mg .tg,.mc .tg,button.cd .tg{min-height:46px;margin:8px 0 0;font-size:15.5px;padding:8px 14px}
+.nc{width:26px;height:26px;font-size:13px}
 .mc.no{background:transparent}.mc.no .bt{font-weight:500}
 button.cd.mg .tg{margin:10px 0 0}
 
@@ -140,7 +152,7 @@ button.cd.mg .tg{margin:10px 0 0}
 <script id="app">
 (()=>{
 'use strict';
-const VER='62';
+const VER='65';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -381,15 +393,14 @@ const MAXB=4,SEVC={u:['🔴 عاجل','r'],s:['🟡 قريب','y'],g:['🟢 جا
 /* a doe can have two live cycles at once (nursing litter + new pregnancy): we show her ONCE. Extra stale open cycles beyond MAXB stay as their own cards */
 function caseSplit(cs){const by=cs.cyc.slice().sort((a,b)=>b.r.d<a.r.d?-1:b.r.d>a.r.d?1:0),keep=new Set(by.slice(0,MAXB).map(x=>x.r.id));return{shown:cs.cyc.filter(x=>keep.has(x.r.id)),rest:cs.cyc.filter(x=>!keep.has(x.r.id))}}
 function caseHtml(cs,note,LN,n0){const{shown,rest}=caseSplit(cs);const hasN=!!(LN&&LN.length);
-if(shown.length===1&&!cs.flags.length&&!rest.length)return brCard({r:shown[0].r,o:shown[0].o},'',false,LN,n0);
 const sv=SEVC[cs.sev],gs=shown.map(x=>gOf(x.o.st[2])),{out,rest:lo}=assignL(gs,LN,n0);
 const bl=shown.map((x,k)=>({x,k,a:out[k],g:gs[k],mn:out[k].length?out[k][0][1]:1e9})).sort((p,q)=>p.mn-q.mn||p.k-q.k);
-const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${hasN?'':` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(x.r.b)}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${tgHtml(g)}</button>`;
+const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${hasN?'':` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(Core.cnum(x.r.b))}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${tgHtml(g)}</button>`;
 const cnt=hasN?` · ${LN.length} ${LN.length>2?'إجراءات':'إجراءان'.replace('إجراءان',LN.length===1?'إجراء':'إجراءين')}`:'';
-return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(cs.m)}</b><span class="ch c-${sv[1]}">${sv[0]}${cnt}</span></div>${bl.map(blk).join('')}${acl(lo)}${hasN?'':cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
-const brCard=({r,o},extra,pair,LN,n0)=>{const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[];return `<button class="cd${pair?'':' mg'}" data-open="br|${r.id}" data-fld="${pair?'':gOf(o.st[2])}"><div class="row mh"><b>${pair?esc(r.m)+' × '+esc(r.b):'الأم '+esc(r.m)}</b>${hasN?'':`<span class="ch c-${o.st[1]}">${o.st[0]}</span>`}</div>${pair?pls(LN,n0):acl(A)}${pair?'<div class="tg"><span>👆 مراجعة سجل التلقيح</span></div>':''}<div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div>${pair?'':tgHtml(gOf(o.st[2]))}</button>`};
+return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(Core.cnum(cs.m))}</b><span class="ch c-${sv[1]}">${sv[0]}${cnt}</span></div>${bl.map(blk).join('')}${acl(lo)}${hasN?'':cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
+const brCard=({r,o},extra,pair,LN,n0)=>{const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[];return `<button class="cd${pair?'':' mg'}" data-open="br|${r.id}" data-fld="${pair?'':gOf(o.st[2])}"><div class="row mh"><b>${pair?esc(Core.cnum(r.m))+' × '+esc(Core.cnum(r.b)):'الأم '+esc(Core.cnum(r.m))}</b>${hasN?'':`<span class="ch c-${o.st[1]}">${o.st[0]}</span>`}</div>${pair?pls(LN,n0):acl(A)}${pair?'<div class="tg"><span>👆 مراجعة سجل التلقيح</span></div>':''}<div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div>${pair?'':tgHtml(gOf(o.st[2]))}</button>`};
 const vacCard=(a,t,b,v,LN,n0)=>{let nk=n0;const ln=(lb,x,f)=>{const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0);return `<div class="vr">${it?`<div class="ch c-${PC[it.p]||'g'} ln pn" style="margin:0;flex:1"><span class="nc${String(nk).length>2?' s3':''}">${nk++}</span><span class="pt">${fx(it.txt)}</span></div>`:`<span>${lb}${x.next?' · '+F(x.next):''}</span><span class="ch c-${x.st[1]}">${x.st[0]}</span>`}<button class="mini" data-vac="${t}|${a.id}|${f}">حصّنت اليوم</button></div>`};
-return `<div class="cd"><div class="row"><b>${t==='does'?'الأم رقم ':'الذكر رقم '}${esc(a.c)}</b></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
+return `<div class="cd"><div class="row"><b>${t==='does'?'الأم رقم ':'الذكر رقم '}${esc(Core.cnum(a.c))}</b></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
 const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح']];
 const gOf=a=>a==='p1'||a==='p1-s'?'p1':a==='p2'||a==='p2-s'?'p2':a==='birth'||a==='birth-s'?'birth':a==='wean'||a==='wean-s'||a==='wean-b'?'wean':/^inj/.test(a||'')?'inj':'';
 const caseG=cs=>{const g=new Set();for(const x of cs.cyc){const k=gOf(x.o.st[2]);if(k)g.add(k)}for(const f of cs.flags){const k=gOf(f.code);if(k)g.add(k)}return g};
@@ -483,7 +494,7 @@ if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin
 const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
 h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
 return h}
-const mateCard=(x,LN,old,n0)=>LN.length?`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row top"><b>الأم ${esc(x.a.c)}</b>${pls(LN,n0)}</div><div class="mu">اضغط لتسجيل تلقيح</div></button>`:`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(x.a.c)}</b><span class="mu">${old}</span></button>`;
+const mateCard=(x,LN,old,n0)=>LN.length?`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row top"><b>الأم ${esc(Core.cnum(x.a.c))}</b>${pls(LN,n0)}</div><div class="mu">اضغط لتسجيل تلقيح</div></button>`:`<button class="cd" data-act="newbr" data-m="${esc(x.a.c)}"><b>الأم ${esc(Core.cnum(x.a.c))}</b><span class="mu">${old}</span></button>`;
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
 const L0=todayL(ts,tf,tk),{CU,CS,VA,KN,RD,AG,SM}=L0;
 const SR=Core.viewRows(L0,TS(),shOpts()),gx=(ty,code,f)=>SR.filter(i=>i.ty===ty&&i.code===Core.cnum(code)&&(!f||f(i)));
