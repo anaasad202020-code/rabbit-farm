@@ -165,7 +165,7 @@ button.cd.mg .tg{margin:10px 0 0}
 <script id="app">
 (()=>{
 'use strict';
-const VER='74';
+const VER='76';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -520,7 +520,7 @@ let cn0=1;const sec=(ti,L,fn,g,lf)=>{let n=cn0;const P=L.map(x=>{const s=n;n+=lf
 const lC=x=>gx('d',x.m,i=>i.ord<6),lV=x=>gx(x.t==='does'?'d':'b',x.a.c,i=>i.ord===6),lK=x=>gx('k'+Core.cnum(x.r.b),x.r.m,i=>i.ord===7),lM=o=>x=>gx('d',x.a.c,i=>i.ord===o);
 const tot=itemsN(ts,tf,tk),any=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length;
 let h=`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`;
-h+=sec('🔴 يحتاج إجراء اليوم',CU,(x,s)=>caseHtml(fullCs(x),1,lC(x),s),'br||u',lC)+sec('🟡 قريب من موعده',CS,(x,s)=>caseHtml(fullCs(x),1,lC(x),s),'br||s',lC)+sec('💉 تحصينات متأخرة أو قريبة',VA,(x,s)=>vacCard(x.a,x.t,x.b,x.v,lV(x),s),'an|vac|l',lV)+sec('⚠️ تنبيهات قرابة',KN,(x,s)=>brCard(x,'قرابة قريبة محتملة',true,lK(x),s),'',lK)+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,(x,s)=>mateCard(x,lM(8)(x),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(8))+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,(x,s)=>mateCard(x,lM(9)(x),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(9))+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,(x,s)=>mateCard(x,lM(10)(x),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`,s,'gs'),'',lM(10));
+h+=sec('🔴 يحتاج إجراء اليوم',CU,(x,s)=>caseHtml(x,1,lC(x),s),'br||u',lC)+sec('🟡 قريب من موعده',CS,(x,s)=>caseHtml(x,1,lC(x),s),'br||s',lC)+sec('💉 تحصينات متأخرة أو قريبة',VA,(x,s)=>vacCard(x.a,x.t,x.b,x.v,lV(x),s),'an|vac|l',lV)+sec('⚠️ تنبيهات قرابة',KN,(x,s)=>brCard(x,'قرابة قريبة محتملة',true,lK(x),s),'',lK)+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,(x,s)=>mateCard(x,lM(8)(x),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(8))+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,(x,s)=>mateCard(x,lM(9)(x),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(9))+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,(x,s)=>mateCard(x,lM(10)(x),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`,s,'gs'),'',lM(10));
 if(!any)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
 el.innerHTML=h;shFill()}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;
@@ -565,7 +565,7 @@ const CS=Core.cases(view(),c,T),liveIds=new Set(),out=[];
 for(const cs of CS.values())for(const x of cs.cyc)liveIds.add(x.r.id);
 for(const r of R)if(!liveIds.has(r.id)){const it=one(r);if(it.stc!=='done'&&it.stc!=='empty')out.push(it)}
 for(const cs of CS.values()){const{shown,rest}=caseSplit(cs);for(const x of rest)out.push(one(x.r));
-out.push({tb:'br',id:'m:'+cs.m,h:caseHtml(cs,0),a:{st:[...new Set(shown.map(x=>gst(x.o.st[2])).concat(cs.flags.map(f=>f.code)))],yr:[...new Set(shown.map(x=>(x.r.d||'').slice(0,4)))],bk:[...new Set(shown.map(x=>x.r.b))],ds:shown.map(x=>x.r.d)},f:{u:'u',s:'s',g:'g'}[cs.sev],ids:cs.m+' '+shown.map(x=>x.r.b).join(' '),prim:cs.m,numAll:false,s2:'',s3:'',d:shown.reduce((a,x)=>x.r.d>a?x.r.d:a,''),rest:shown.map(x=>[x.r.d,x.r.tm,x.r.bd,x.r.nt,x.o.st[0],x.t,x.n,Core.matingAge(x.r,T)].filter(Boolean).join(' ')).join(' ')+' '+cs.flags.map(f=>f.t).join(' ')})}
+out.push({tb:'br',id:'m:'+cs.m,cs,h:caseHtml(cs,0),a:{st:[...new Set(shown.map(x=>gst(x.o.st[2])).concat(cs.flags.map(f=>f.code)))],yr:[...new Set(shown.map(x=>(x.r.d||'').slice(0,4)))],bk:[...new Set(shown.map(x=>x.r.b))],ds:shown.map(x=>x.r.d)},f:{u:'u',s:'s',g:'g'}[cs.sev],ids:cs.m+' '+shown.map(x=>x.r.b).join(' '),prim:cs.m,numAll:false,s2:'',s3:'',d:shown.reduce((a,x)=>x.r.d>a?x.r.d:a,''),rest:shown.map(x=>[x.r.d,x.r.tm,x.r.bd,x.r.nt,x.o.st[0],x.t,x.n,Core.matingAge(x.r,T)].filter(Boolean).join(' ')).join(' ')+' '+cs.flags.map(f=>f.t).join(' ')})}
 return out.sort((a,b)=>String(Core.cnum(a.prim)).localeCompare(String(Core.cnum(b.prim)),'ar',{numeric:true})||(a.d<b.d?-1:a.d>b.d?1:0))}
 if(t==='does'||t==='bucks'){const CSM=t==='does'?Core.cases(view(),c,T):null,X=ST()[t==='does'?'M':'B'],NW=t==='does'?Core.doeNow(view(),c,T):Core.buckNow(view(),c,Date.now()),TG=t==='does'?Core.doeTags(view(),c,T):null;return R.slice().sort((a,b)=>a.c.localeCompare(b.c,'ar',{numeric:true})).map(a=>{const x=X[a.c]||Core.empty(c);const it=mk(a.id,a.c+(a.sl?' · '+a.sl:''),`${x.n} تلقيح · نجاح ${pc(x.sr)} · فطام ${pc(x.wp)}`+(act(a)?'':' · '+a.s),x.rate[0],x.rate[1],(act(a)?'a':'')+(x.rate[1]==='o'?'w':''),!act(a),{ids:a.c,prim:a.c,rest:[a.sl,a.s,a.src,a.nt,x.rate[0],(NW.get(a.c)||{}).text,(NW.get(a.c)||{}).next].filter(Boolean).join(' '),s2:(NW.get(a.c)||{}).text,s3:(NW.get(a.c)||{}).next,ls:(NW.get(a.c)||{}).lines,a:{ls:a.s||(t==='does'?'نشطة':'نشط'),rp:TG?TG.get(a.c)||[]:null,av:TG?'':(()=>{const w=NW.get(a.c)||{};return w.kind==='x'?'':w.never?'new':w.kind==='g'?'avail':w.kind==='y'?'rest':''})(),rt:x.rate[1],sl:a.sl||'',src:a.src||''}});it.h=herdH(t,a,x,NW.get(a.c)||{},CSM,!act(a));return it})}
 if(t==='sales')return sortD(R,'d').map(s=>mk(s.id,`${s.n} أرنب · ${money(saleTotal(s))}`,[s.d,s.cu,R2(s.w)+' كجم',s.n?'متوسط '+R2(s.w/s.n)+' كجم':''].filter(Boolean).join(' · '),undefined,undefined,undefined,undefined,{ids:(s.cu||'')+' '+(s.bt||''),prim:s.cu||'',rest:[s.d,s.cu,s.n,s.w,s.p,s.nt,money(saleTotal(s))].filter(v=>v!=null&&v!=='').join(' '),numAll:true}));
@@ -582,6 +582,9 @@ function fillList(){const t=curT();if(!t)return;let it=getIt(t);const tk=Core.se
 if(tk.length){it=it.filter(x=>Core.searchOk(x,tk));it=Core.searchRank(it,tk)}if(flt)it=it.filter(x=>x.f&&x.f.includes(flt));
 for(const k in fm){const v=fm[k];if(!v||k==='df'||k==='dt')continue;it=it.filter(x=>{const m=x.a&&x.a[k];return Array.isArray(m)?m.includes(v):m===v})}
 if(fm.df||fm.dt){const a=fm.df||'',b=fm.dt||'~';it=it.filter(x=>x.a&&x.a.ds&&x.a.ds.some(d=>d>=a&&d<=b))}
+if(t==='br'&&(flt||fm.st||fm.yr||fm.bk||fm.df||fm.dt)){const a=fm.df||'',b=fm.dt||'~',fs=flt?({u:'u',s:'s',g:'g'})[flt]:'';
+it=it.map(x=>{if(!x.cs)return x;const cyc=x.cs.cyc.filter(y=>(!fm.st||gst(y.o.st[2])===fm.st)&&(!fm.yr||(y.r.d||'').slice(0,4)===fm.yr)&&(!fm.bk||y.r.b===fm.bk)&&((!fm.df&&!fm.dt)||(y.r.d>=a&&y.r.d<=b))&&(!fs||sevK(y.o.st[1])===fs)),flags=fm.st||fm.yr||fm.bk||fm.df||fm.dt?x.cs.flags.filter(f=>(!fm.st||f.code===fm.st)&&!fm.yr&&!fm.bk&&!fm.df&&!fm.dt):x.cs.flags;
+if(!cyc.length&&!flags.length)return x;return{...x,h:caseHtml({...x.cs,cyc,flags,sev:fs||x.cs.sev},0)}})}
 const n=it.length,sh=it.slice(0,pg*30),base=t==='vac'?rows('does').length+rows('bucks').length:rows(t).length;
 $('#lst').innerHTML=(tk.length||flt||nFm()?`<div class="rc">${nf(n)} نتيجة</div>`:'')+(n?sh.map(cardHtml).join(''):`<div class="empty">${base?'مفيش نتائج مطابقة':'لسه مفيش بيانات — اضغط ＋ للإضافة'}</div>`)+(n>sh.length?`<button class="lnk" data-more="1">عرض المزيد (${n-sh.length})</button>`:'')}
 /* ---------- القطيع ← المواليد: every doe whose kits are inside an age range (days since birth) ---------- */
