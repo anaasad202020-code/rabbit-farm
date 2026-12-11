@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c6a53"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rabbit Farm">
 <title>Rabbit Farm</title>
@@ -165,7 +165,7 @@ button.cd.mg .tg{margin:10px 0 0}
 <script id="app">
 (()=>{
 'use strict';
-const VER='71';
+const VER='72';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -408,9 +408,9 @@ function caseSplit(cs){const by=cs.cyc.slice().sort((a,b)=>b.r.d<a.r.d?-1:b.r.d>
 function caseHtml(cs,note,LN,n0){const{shown,rest}=caseSplit(cs);const hasN=!!(LN&&LN.length);
 const sv=SEVC[cs.sev],gs=shown.map(x=>gOf(x.o.st[2])),{out,rest:lo}=assignL(gs,LN,n0);
 const bl=shown.map((x,k)=>({x,k,a:out[k],g:gs[k],mn:out[k].length?out[k][0][1]:1e9})).sort((p,q)=>p.mn-q.mn||p.k-q.k);
-const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${hasN?'':` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(Core.cnum(x.r.b))}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${tgHtml(g)}</button>`;
+const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(Core.cnum(x.r.b))}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${tgHtml(g)}</button>`;
 const cnt=hasN?` · ${LN.length} ${LN.length>2?'إجراءات':'إجراءان'.replace('إجراءان',LN.length===1?'إجراء':'إجراءين')}`:'';
-return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(Core.cnum(cs.m))}</b><span class="ch c-${sv[1]}">${sv[0]}${cnt}</span></div>${bl.map(blk).join('')}${acl(lo)}${hasN?'':cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
+return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(Core.cnum(cs.m))}</b><span class="ch c-${sv[1]}">${sv[0]}${cnt}</span></div>${bl.map(blk).join('')}${acl(lo)}${cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
 const SVH={u:['🔴','r'],s:['🟡','y'],g:['🟢','g']};
 const brCard=({r,o},extra,pair,LN,n0)=>{const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[],sv=sevK(o.st[1]);return `<button type="button" class="cd mg sv-${sv}" data-open="br|${r.id}" data-fld=""><div class="row mh"><b>الأم ${esc(Core.cnum(r.m))} × الذكر ${esc(Core.cnum(r.b))}</b><span class="ch c-${SVH[sv][1]}">⚠️ قرابة${hasN?'':' · '+esc(o.st[0])}</span></div><div class="mb">${acl(A,1)}<div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div><div class="tg"><span>👆 مراجعة سجل التلقيح</span></div></div></button>`};
 const vacCard=(a,t,b,v,LN,n0)=>{let nk=n0;const sk=[b,v].map(x=>x.st[1]),sv=sk.includes('r')?'u':sk.includes('y')?'s':'g',SVT={u:'🔴 متأخر',s:'🟡 قريب',g:'🟢 لسه بدري'};
@@ -429,6 +429,7 @@ const TS=()=>SDV()?D(SDV()):T0();
 const dayWord=()=>{const n=TS()-T0();return n<=0?'اليوم':n===1?'بكره':'يوم '+F(TS())};
 const dropT=()=>{for(const k of Object.keys(C))if(/^(al|ms)/.test(k))delete C[k]};
 const mateSoon=()=>memo('ms'+todayS()+'|'+SDV(),()=>{const c=S.cfg,T=TS(),W=Math.max(0,+c.AlertWindow||0);if(!W)return[];return Core.doeAvail(view(),c,T+W).ok.filter(x=>x.since>T&&(x.kind==='birth'||(x.kind==='first'&&x.a.bd))).map(x=>({a:x.a,from:x.since,why:x.kind==='first'?'التلقيح الأول':'بعد الولادة'}))});
+const cmpC=(a,b)=>String(Core.cnum(a)).localeCompare(String(Core.cnum(b)),'ar',{numeric:true});
 function todayL(ts,tf,tk){const A=TA(),qok=code=>!tk||!tk.length||Core.searchOk({ids:String(code)},tk);
 const fc=L=>L.filter(cs=>qok(cs.m)).map(cs=>caseFilt(cs,ts,tf)).filter(Boolean),allC=A.cu.concat(A.cs),cg=!tf||gOf2(tf);
 const CU=!cg?[]:!ts?fc(A.cu):ts==='u'?fc(allC):[],CS=!cg?[]:!ts?fc(A.cs):ts==='s'?fc(allC):[];
@@ -438,7 +439,9 @@ const VA=(!tf||tf==='vac')&&vp!==-1?A.vacs.filter(x=>qok(x.a.c)&&(vp==null||(vp=
 const KN=(!tf||tf==='kin')&&(!ts||ts==='kin'||ts==='u'||ts==='s')?A.kins.filter(x=>qok(x.r.m)&&(!ts||ts==='kin'||sevK(x.o.st[1])===ts)):[];
 const mt=!tf||tf==='mate',mNow=mt&&(!ts||ts==='u'),mSoon=mt&&(!ts||ts==='s');
 const RD=mNow?A.ready.filter(x=>qok(x.a.c)):[],AG=mNow?A.again.filter(x=>qok(x.a.c)):[],SM=mSoon?mateSoon().filter(x=>qok(x.a.c)):[];
-return{CU,CS,VA,KN,RD,AG,SM,vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length}}
+/* v72: every list small to large by animal number */
+const byM=(L,f)=>L.slice().sort((x,y)=>cmpC(f(x),f(y)));
+return{CU:byM(CU,x=>x.m),CS:byM(CS,x=>x.m),VA:VA.slice().sort((x,y)=>(x.t==='does'?0:1)-(y.t==='does'?0:1)||cmpC(x.a.c,y.a.c)),KN:byM(KN,x=>x.r.m),RD:byM(RD,x=>x.a.c),AG:byM(AG,x=>x.a.c),SM:byM(SM,x=>x.a.c),vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length}}
 /* v46: ONE number for everything: how many numbered tasks the share message holds for (top box, action chip, search). The top boxes, the action chips and «المعروض» all use it, and they are re-counted on every tap (no refresh needed) */
 const itemsN=(a,g,tk)=>Core.viewItems(todayL(a,g,tk),TS(),{}).length;
 function updCounts(){document.querySelectorAll('#kp3 [data-ts]').forEach(b=>{const x=b.querySelector('b');if(x)x.textContent=itemsN(b.dataset.ts,tf,null)});document.querySelectorAll('#tfb [data-tf]').forEach(b=>{const g=b.dataset.tf,n=itemsN(ts,g,null),f=TF.find(y=>y[0]===g);b.innerHTML=esc(f?f[1]:'')+(n?'<small>'+n+'</small>':'')})}
@@ -510,14 +513,14 @@ const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
 h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
 return h}
 const mateCard=(x,LN,old,n0,sv)=>{const soon=sv==='gs';sv='g';const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[];return `<button type="button" class="cd mg sv-${sv}" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row mh"><b>الأم ${esc(Core.cnum(x.a.c))}</b><span class="ch c-${SVH[sv][1]}">${soon?'🟢 هتجهز قريب':'🟢 جاهزة للتلقيح'}</span></div><div class="mb">${acl(A)}${old&&!hasN?`<div class="mu">${old.replace(/^\s*·\s*/,'').replace(/ — اضغط لتسجيل تلقيح$/,'')}</div>`:''}<div class="tg"><span>🐰 تسجيل تلقيح</span></div></div></button>`};
-function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
+function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),fullCs=x=>A.cases.find(y=>y.m===x.m)||x,tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
 const L0=todayL(ts,tf,tk),{CU,CS,VA,KN,RD,AG,SM}=L0;
 const SR=Core.viewRows(L0,TS(),shOpts()),gx=(ty,code,f)=>SR.filter(i=>i.ty===ty&&i.code===Core.cnum(code)&&(!f||f(i)));
 let cn0=1;const sec=(ti,L,fn,g,lf)=>{let n=cn0;const P=L.map(x=>{const s=n;n+=lf(x).length;return[x,s]});cn0=n;return L.length?`<h3>${ti} <small>${L.length}</small></h3>${P.slice(0,tl).map(([x,s])=>fn(x,s)).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}${g&&L.length>20&&!tf&&!ts&&!tk.length?`<button class="lnk" data-go="${g}">فتحها في «التناسل»</button>`:''}`:''};
 const lC=x=>gx('d',x.m,i=>i.ord<6),lV=x=>gx(x.t==='does'?'d':'b',x.a.c,i=>i.ord===6),lK=x=>gx('k'+Core.cnum(x.r.b),x.r.m,i=>i.ord===7),lM=o=>x=>gx('d',x.a.c,i=>i.ord===o);
 const tot=itemsN(ts,tf,tk),any=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length;
 let h=`<div class="rc">${tot?'المعروض: '+tot+' بند':''}</div>`;
-h+=sec('🔴 يحتاج إجراء اليوم',CU,(x,s)=>caseHtml(x,1,lC(x),s),'br||u',lC)+sec('🟡 قريب من موعده',CS,(x,s)=>caseHtml(x,1,lC(x),s),'br||s',lC)+sec('💉 تحصينات متأخرة أو قريبة',VA,(x,s)=>vacCard(x.a,x.t,x.b,x.v,lV(x),s),'an|vac|l',lV)+sec('⚠️ تنبيهات قرابة',KN,(x,s)=>brCard(x,'قرابة قريبة محتملة',true,lK(x),s),'',lK)+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,(x,s)=>mateCard(x,lM(8)(x),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(8))+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,(x,s)=>mateCard(x,lM(9)(x),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(9))+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,(x,s)=>mateCard(x,lM(10)(x),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`,s,'gs'),'',lM(10));
+h+=sec('🔴 يحتاج إجراء اليوم',CU,(x,s)=>caseHtml(fullCs(x),1,lC(x),s),'br||u',lC)+sec('🟡 قريب من موعده',CS,(x,s)=>caseHtml(fullCs(x),1,lC(x),s),'br||s',lC)+sec('💉 تحصينات متأخرة أو قريبة',VA,(x,s)=>vacCard(x.a,x.t,x.b,x.v,lV(x),s),'an|vac|l',lV)+sec('⚠️ تنبيهات قرابة',KN,(x,s)=>brCard(x,'قرابة قريبة محتملة',true,lK(x),s),'',lK)+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,(x,s)=>mateCard(x,lM(8)(x),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(8))+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,(x,s)=>mateCard(x,lM(9)(x),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(9))+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,(x,s)=>mateCard(x,lM(10)(x),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`,s,'gs'),'',lM(10));
 if(!any)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
 el.innerHTML=h;shFill()}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;
@@ -547,14 +550,15 @@ let ICk='',IC=new WeakMap();const gst=c=>/^inj/.test(c||'')?'inj':c||'';
 function items(t){const c=S.cfg,T=T0(),R=rows(t);const mk=(id,title,sb,ch,k,f,dim,x)=>({tb:t,id,title,sub:sb,c:ch,k,f:f||'',dim,ids:x.ids,prim:x.prim,rest:x.rest||'',numAll:!!x.numAll,s2:x.s2||'',s3:x.s3||'',ls:x.ls,a:x.a||null});
 if(t==='br'){const FM={r:'u',b:'u',y:'s',g:'g',ok:'x',n:'g',o:'g'};
 const ck=T+JSON.stringify(c);if(ck!==ICk){ICk=ck;IC=new WeakMap()}
-const one=r=>{let hit=IC.get(r);if(hit)return hit;const o=calc(r,c,T),k=o.st?o.st[1]:'',sb=[r.d+(r.tm?' '+r.tm:''),r.bd?'ولادة '+r.bd:o.exp?'ولادة متوقعة '+F(o.exp):'',r.al!=null?r.al+' حي':''].filter(Boolean).join(' · '),it=mk(r.id,r.m+' × '+r.b,sb,o.st&&o.st[0],k,r.r1==='فاضي'?'x':FM[k],undefined,{ids:r.m+' '+r.b,prim:r.m,rest:[r.d,r.tm,r.bd,r.nt,o.st&&o.st[0],Core.matingAge(r,T)].filter(Boolean).join(' '),s2:Core.matingAge(r,T),a:{st:[o.st?gst(o.st[2]):''],yr:[(r.d||'').slice(0,4)],bk:[r.b],ds:[r.d]}});it.d=r.d;IC.set(r,it);return it};
+const one=r=>{let hit=IC.get(r);if(hit)return hit;const o=calc(r,c,T),k=o.st?o.st[1]:'',sb=[r.d+(r.tm?' '+r.tm:''),r.bd?'ولادة '+r.bd:o.exp?'ولادة متوقعة '+F(o.exp):'',r.al!=null?r.al+' حي':''].filter(Boolean).join(' · '),it=mk(r.id,r.m+' × '+r.b,sb,o.st&&o.st[0],k,r.r1==='فاضي'?'x':FM[k],undefined,{ids:r.m+' '+r.b,prim:r.m,rest:[r.d,r.tm,r.bd,r.nt,o.st&&o.st[0],Core.matingAge(r,T)].filter(Boolean).join(' '),s2:Core.matingAge(r,T),a:{st:[o.st?gst(o.st[2]):''],yr:[(r.d||'').slice(0,4)],bk:[r.b],ds:[r.d]}});it.d=r.d;
+/* v72: a single record gets the SAME mother card as everywhere else (title, status chip, details) */
+const kc=k==='r'||k==='b'?'r':k==='y'?'y':'g';it.h=`<div class="cd mg sv-${kc==='r'?'u':kc==='y'?'s':'g'}"><div class="row mh"><b>الأم ${esc(Core.cnum(r.m))}</b><span class="ch c-${k}">${esc(o.st?o.st[0]:'')}</span></div><button class="mc k-${kc}" data-open="br|${r.id}" data-fld=""><div class="mu sm">تلقيح ${fx(r.d)}${r.tm?' '+esc(r.tm):''} × ذكر ${esc(Core.cnum(r.b))}${r.bd?' · ولادة '+fx(r.bd):o.exp?' · ولادة متوقعة '+fx(F(o.exp)):''}${r.al!=null?' · '+esc(r.al)+' حي':''}</div><div class="mu sm">${esc(Core.matingAge(r,T))}</div></button></div>`;IC.set(r,it);return it};
 const CS=Core.cases(view(),c,T),liveIds=new Set(),out=[];
 for(const cs of CS.values())for(const x of cs.cyc)liveIds.add(x.r.id);
 for(const r of R)if(!liveIds.has(r.id))out.push(one(r));
 for(const cs of CS.values()){const{shown,rest}=caseSplit(cs);for(const x of rest)out.push(one(x.r));
-if(shown.length===1&&!cs.flags.length){out.push(one(shown[0].r));continue}
 out.push({tb:'br',id:'m:'+cs.m,h:caseHtml(cs,0),a:{st:[...new Set(shown.map(x=>gst(x.o.st[2])).concat(cs.flags.map(f=>f.code)))],yr:[...new Set(shown.map(x=>(x.r.d||'').slice(0,4)))],bk:[...new Set(shown.map(x=>x.r.b))],ds:shown.map(x=>x.r.d)},f:{u:'u',s:'s',g:'g'}[cs.sev],ids:cs.m+' '+shown.map(x=>x.r.b).join(' '),prim:cs.m,numAll:false,s2:'',s3:'',d:shown.reduce((a,x)=>x.r.d>a?x.r.d:a,''),rest:shown.map(x=>[x.r.d,x.r.tm,x.r.bd,x.r.nt,x.o.st[0],x.t,x.n,Core.matingAge(x.r,T)].filter(Boolean).join(' ')).join(' ')+' '+cs.flags.map(f=>f.t).join(' ')})}
-return out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
+return out.sort((a,b)=>String(Core.cnum(a.prim)).localeCompare(String(Core.cnum(b.prim)),'ar',{numeric:true})||(a.d<b.d?-1:a.d>b.d?1:0))}
 if(t==='does'||t==='bucks'){const X=ST()[t==='does'?'M':'B'],NW=t==='does'?Core.doeNow(view(),c,T):Core.buckNow(view(),c,Date.now()),TG=t==='does'?Core.doeTags(view(),c,T):null;return R.slice().sort((a,b)=>a.c.localeCompare(b.c,'ar',{numeric:true})).map(a=>{const x=X[a.c]||Core.empty(c);return mk(a.id,a.c+(a.sl?' · '+a.sl:''),`${x.n} تلقيح · نجاح ${pc(x.sr)} · فطام ${pc(x.wp)}`+(act(a)?'':' · '+a.s),x.rate[0],x.rate[1],(act(a)?'a':'')+(x.rate[1]==='o'?'w':''),!act(a),{ids:a.c,prim:a.c,rest:[a.sl,a.s,a.src,a.nt,x.rate[0],(NW.get(a.c)||{}).text,(NW.get(a.c)||{}).next].filter(Boolean).join(' '),s2:(NW.get(a.c)||{}).text,s3:(NW.get(a.c)||{}).next,ls:(NW.get(a.c)||{}).lines,a:{ls:a.s||(t==='does'?'نشطة':'نشط'),rp:TG?TG.get(a.c)||[]:null,av:TG?'':(()=>{const w=NW.get(a.c)||{};return w.kind==='x'?'':w.never?'new':w.kind==='g'?'avail':w.kind==='y'?'rest':''})(),rt:x.rate[1],sl:a.sl||'',src:a.src||''}})})}
 if(t==='sales')return sortD(R,'d').map(s=>mk(s.id,`${s.n} أرنب · ${money(saleTotal(s))}`,[s.d,s.cu,R2(s.w)+' كجم',s.n?'متوسط '+R2(s.w/s.n)+' كجم':''].filter(Boolean).join(' · '),undefined,undefined,undefined,undefined,{ids:(s.cu||'')+' '+(s.bt||''),prim:s.cu||'',rest:[s.d,s.cu,s.n,s.w,s.p,s.nt,money(saleTotal(s))].filter(v=>v!=null&&v!=='').join(' '),numAll:true}));
 if(t==='exp')return sortD(R,'d').map(e=>mk(e.id,`${e.ty} · ${money(e.a)}`,[e.d,e.dt].filter(Boolean).join(' · '),undefined,undefined,undefined,undefined,{ids:e.ty||'',prim:e.ty||'',rest:[e.d,e.dt,e.a,e.nt,money(e.a)].filter(v=>v!=null&&v!=='').join(' '),numAll:true}));

@@ -203,7 +203,7 @@ const has2=new Set((L.CU||[]).concat(L.CS||[]).filter(cs=>cs.flags.some(f=>f.cod
 for(const cs of(L.CU||[]).concat(L.CS||[])){const pr=cs.sev==='u'?0:1;
 for(const x of cs.cyc){const a=x.o.st[2];if(!a||!/^(p1|p2|birth|wean|inj)/.test(a))continue;
 if(has2.has(String(cs.m))&&(a==='wean'||a==='wean-s'))continue;
-const r=A_(cs.m,x);if(!r)continue;const urgent=x.k==='r'||x.k==='b';add(urgent?0:1,OR[r[0]],cs.m,r[1])}
+const r=A_(cs.m,x);if(!r)continue;const urgent=x.k==='r'||x.k==='b';add(pr,OR[r[0]],cs.m,r[1])}
 for(const f of cs.flags){if(f.code!=='wean-b')continue;
 add(0,OR['wean-b'],cs.m,'فطام خلفة '+mom(cs.m)+' دلوقتي (ولادتها الجاية '+(f.left>0?'بعد '+dys(f.left):f.left===0?TW:'فاتت '+by(-f.left))+')')}}
 const vp=L.vp==null?null:L.vp;
@@ -216,7 +216,9 @@ for(const x of(L.RD||[]))add(3,OR.rd,x.a.c,'تلقيح '+mom(x.a.c)+' (جاهز�
 for(const x of(L.AG||[]))add(3,OR.ag,x.a.c,'تلقيح '+mom(x.a.c)+' من جديد'+(x.why?' ('+x.why+')':''));
 for(const x of(L.SM||[]))add(4,OR.sm,x.a.c,'تجهيز '+mom(x.a.c)+' للتلقيح (هتبقى جاهزة بعد '+dys(x.from-T)+')');
 const cmp=(a,b)=>String(a).localeCompare(String(b),'ar',{numeric:true});
-if(!o.count)items.sort((a,b)=>a.p-b.p||a.ord-b.ord||cmp(a.code,b.code)||cmp(a.txt,b.txt));
+const sect=x=>x.ord===6?2:x.ord===7?3:x.ord>=8?x.ord-4:x.p,isB=x=>x.ty==='b'?1:0;
+/* v72: same order as the cards on screen: section (urgent, soon, vaccines, kinship, mating), then animal number small to large, then the kind of action */
+if(!o.count)items.sort((a,b)=>sect(a)-sect(b)||isB(a)-isB(b)||cmp(a.code,b.code)||a.ord-b.ord||cmp(a.txt,b.txt));
 return items}
 /* v46: how many tasks the message holds — the numbers on the top boxes, the action chips and «المعروض» all come from this, so they always equal the numbered lines */
 function viewRows(L,T,o){return viewBuild(L,T,o||{})}
