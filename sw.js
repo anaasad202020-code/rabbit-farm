@@ -1,4 +1,5 @@
 importScripts('core.js');
+/* v98 — «📎 شير ملف»: the tasks as one self-contained .html file (worker.html with the tasks inside). Chrome opens it and «إرسال النتيجة» opens the share sheet directly (intent share restored for real Chrome only; never in Messenger/Facebook WebViews). */
 /* v97 — worker page: in-app browsers (Messenger/Facebook WebView) are now detected by the Android "wv" token as well as by app names; the send button never navigates the page to an intent: link (that caused ERR_UNKNOWN_URL_SCHEME); a banner + «نسخ اللينك» button is shown inside such browsers. */
 /* v96 — worker page: Messenger/Facebook in-app browsers don't understand Android intent links, so they are not used there (copy-first panel instead). */
 /* v95 — a save blocked by another open copy of the app now says so (instead of a scary error) and retries quietly; the diagnostic report counts open copies. */
@@ -39,7 +40,7 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v97',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
+const V='rf-v98',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);

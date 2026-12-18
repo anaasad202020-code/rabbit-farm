@@ -611,7 +611,7 @@ function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.f
 const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم',group:1}};
 function shText(){return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),TS(),shOpts())}
 function shareCard(){const sv=SDV(),n=TS()-T0(),isT=n<=0,isB=n===1,mn=todayS();
-return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">🖼 شير صورة</button><button type="button" class="btn" data-act="shlink">🔗 شير لينك</button></div></div>`}
+return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">🖼 شير صورة</button><button type="button" class="btn" data-act="shfile">📎 شير ملف</button><button type="button" class="btn" data-act="shlink">🔗 شير لينك</button></div></div>`}
 /* the preview button: drop every cached alert list, rebuild the whole today screen (top boxes, action chips, list) from the current filters, then show the message — no pull-to-refresh needed */
 const F2=n=>new Date(n*864e5).toISOString().slice(0,10);
 function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;render();if(keep)keepY(y);else{keepY(y);const e=$('#shi');if(e&&!e.hidden){try{e.scrollIntoView({block:'nearest'})}catch(x){}}}}
@@ -689,6 +689,20 @@ try{if(navigator.share){await navigator.share({title:'المهام المطلو�
 let cp=0;try{await navigator.clipboard.writeText(tx+'\n'+url);cp=1}catch(e){}
 if(cp)toast('اتنسخ اللينك — الصقه في أي تطبيق وابعته');else{window.open('https://wa.me/?text='+encodeURIComponent(tx+'\n'+url),'_blank','noopener')}}
 catch(e){dg('tasks link failed: '+((e&&e.message)||e));toast('تعذّر تجهيز اللينك')}}
+/* v97: the same tasks as ONE self-contained .html FILE (worker.html with the tasks written inside). It is a real file, so Messenger/WhatsApp/Telegram all attach it, and tapping it opens it in Chrome where «إرسال النتيجة» opens the phone's share sheet directly. */
+async function workerHtml(){let r=null;try{r=await fetch('worker.html',{cache:'no-cache'});if(!r.ok)r=null}catch(e){r=null}
+if(!r){try{r=await fetch('worker.html');if(!r.ok)r=null}catch(e){r=null}}
+return r?await r.text():null}
+async function shareTasksFile(){dropT();
+try{const data=tasksData();if(!data)return;const html=await workerHtml();
+if(!html||html.indexOf('W=null,')<0){toast('ملف العامل (worker.html) مش موجود جنب index.html — ارفعه على GitHub');return}
+const js=JSON.stringify(data).split('<').join('\\u003c').split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
+const out=html.replace('W=null,',()=>'W='+js+',');
+const name='rabbit-tasks-'+data.date+'.html',f=new File([out],name,{type:'text/html'}),tx='افتح الملف ونفّذ المهام ثم دوس «إرسال النتيجة»';
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'المهام المطلوبة',text:tx});return}}catch(e){if(e&&e.name==='AbortError')return}
+const u=URL.createObjectURL(new Blob([out],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+toast('اتحفظ الملف '+name+' — ابعته من تطبيق الملفات')}
+catch(e){dg('tasks file failed: '+((e&&e.message)||e));toast('تعذّر تجهيز الملف')}}
 /* ---- import ---- */
 const IMPK='rf_imp',jst=o=>JSON.stringify(o,Object.keys(o||{}).sort());
 const impLogGet=()=>{try{const a=JSON.parse(localStorage.getItem(IMPK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
@@ -1031,7 +1045,7 @@ if(a==='trx'){TRTXT='';TR.length=0;try{localStorage.removeItem('rf_trc')}catch(e
 if(a==='trc'||a==='trs'){const t=TRTXT;if(a==='trs'&&navigator.share){navigator.share({title:'تقرير تشخيص Rabbit Farm',text:t}).catch(()=>0);return}
 let ok=false;try{const x=$('#trtx');if(x){x.removeAttribute('readonly');x.focus();x.select();x.setSelectionRange(0,t.length+1);ok=document.execCommand('copy');x.setAttribute('readonly','')}}catch(e){}
 if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}toast(ok?'اتنسخ التقرير — الصقه في المحادثة':'اضغط مطوّلاً على النص واختار نسخ');return}
-if(a==='shlink')return shareTasksLink();if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
+if(a==='shlink')return shareTasksLink();if(a==='shfile')return shareTasksFile();if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
 if(a==='shpv'){shOpen=true;return refreshToday()}
 if(a==='shhd'){shOpen=false;return refreshToday(1)}

@@ -85,6 +85,7 @@ function cpl(el){var t=document.createElement('textarea'),ok=false;t.value=locat
 function send(){var f=check(),m,b=g('bn');if(f>=0){draw();b.hidden=false;b.textContent='فيه بيانات ناقصة — راجع الكروت الحمراء';var el=g('c'+f);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});return}
 b.hidden=true;m=build();try{navigator.clipboard&&navigator.clipboard.writeText(m).catch(function(){})}catch(e){}
 if(navigator.share){navigator.share({title:'نتيجة المهام',text:m}).catch(function(e){if(!e||e.name!=='AbortError')fb(m)});return}
+if(/Android/i.test(UA)&&!NOINT){try{location.href='intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(m)+';end'}catch(x){}setTimeout(function(){fb(m)},1500);return}
 fb(m)}
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
 if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
