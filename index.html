@@ -168,7 +168,7 @@ button.cd.mg .tg{margin:10px 0 0}
 <script src="core.js"></script>
 
 <script id="sfx">
-/* v82 — sound for the share buttons. v81 — release sound + chime after the page is back (sound only, never touches the refresh). v80 — nothing runs at the moment of refresh. v79 — softer open/tab/refresh sounds, date-picker sounds; the phone's own pull-to-refresh is untouched (sounds only listen). v77 — app sounds: tiny synthesized UI sounds (Web Audio, no audio files). Settings -> الأصوات to turn off / change level. */
+/* v103 — removed the paste hint text in the import sheet; the share button is now just «شير المهام». v82 — sound for the share buttons. v81 — release sound + chime after the page is back (sound only, never touches the refresh). v80 — nothing runs at the moment of refresh. v79 — softer open/tab/refresh sounds, date-picker sounds; the phone's own pull-to-refresh is untouched (sounds only listen). v77 — app sounds: tiny synthesized UI sounds (Web Audio, no audio files). Settings -> الأصوات to turn off / change level. */
 (function(){
 'use strict';
 var KEY='rf_sfx',ctx=null,out=null,nz=null,last={},cfg={on:1,v:2},VOL={1:.45,2:.8,3:1.25};
@@ -297,7 +297,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='102';
+const VER='104';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -611,7 +611,7 @@ function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.f
 const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم',group:1}};
 function shText(){return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),TS(),shOpts())}
 function shareCard(){const sv=SDV(),n=TS()-T0(),isT=n<=0,isB=n===1,mn=todayS();
-return `<div class="cd" id="shc"><b>📤 شير المهام</b> <small style="color:#8a9a91;font-weight:400">(نسخة ${VER})</small><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">🖼 شير صورة</button><button type="button" class="btn" data-act="shfile">📤 شير المهام (ملف + لينك)</button></div></div>`}
+return `<div class="cd" id="shc"><b>📤 شير المهام</b> <small style="color:#8a9a91;font-weight:400">(نسخة ${VER})</small><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">🖼 شير صورة</button><button type="button" class="btn" data-act="shfile">📤 شير المهام</button></div></div>`}
 /* the preview button: drop every cached alert list, rebuild the whole today screen (top boxes, action chips, list) from the current filters, then show the message — no pull-to-refresh needed */
 const F2=n=>new Date(n*864e5).toISOString().slice(0,10);
 function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;render();if(keep)keepY(y);else{keepY(y);const e=$('#shi');if(e&&!e.hidden){try{e.scrollIntoView({block:'nearest'})}catch(x){}}}}
@@ -687,7 +687,7 @@ if(window.CompressionStream){try{b=new Uint8Array(await new Response(new Blob([r
 return workerBase()+'#'+k+'='+b64u(b)}
 async function shareTasksLink(){dropT();
 try{if(!/^https?:$/.test(location.protocol)){toast('اللينك محتاج التطبيق يكون مفتوح من رابط على الإنترنت (مش من ملف على الجوال)');return}
-if(navigator.onLine!==false&&!(await workerOk())){toast('صفحة العامل (worker.html) مش موجودة على الموقع — ارفعها على GitHub جنب index.html');return}
+if(navigator.onLine!==false&&!(await workerOk())){toast('صفحة تنفيذ المهام (worker.html) مش موجودة على الموقع — ارفعها على GitHub جنب index.html');return}
 const data=tasksData();if(!data)return;const url=await tasksLink(data),tx='افتح اللينك ونفّذ المهام ثم دوس «إرسال النتيجة»';
 try{if(navigator.share){await navigator.share({title:'المهام المطلوبة',text:tx,url});return}}catch(e){if(e&&e.name==='AbortError')return}
 let cp=0;try{await navigator.clipboard.writeText(tx+'\n'+url);cp=1}catch(e){}
@@ -699,7 +699,7 @@ if(!r){try{r=await fetch('worker.html');if(!r.ok)r=null}catch(e){r=null}}
 return r?await r.text():null}
 async function shareTasksFile(){dropT();
 try{const data=tasksData();if(!data)return;const html=await workerHtml();
-if(!html||html.indexOf('W=null,')<0){toast('ملف العامل (worker.html) مش موجود جنب index.html — ارفعه على GitHub');return}
+if(!html||html.indexOf('W=null,')<0){toast('ملف تنفيذ المهام (worker.html) مش موجود جنب index.html — ارفعه على GitHub');return}
 const js=JSON.stringify(data).split('<').join('\\u003c').split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
 const out=html.replace('W=null,',()=>'W='+js+',');
 let lk='';try{if(/^https?:$/.test(location.protocol)){lk=await tasksLink(data);}}catch(e){lk=''}
@@ -725,7 +725,7 @@ row.st='ok';row.op={t,old:old||null,rec:nw,isNew:!!isNew,lb:row.lb};if(!off.has(
 const rec=()=>{const r=it.rid?cur(it.rid):null;return r};
 const chk=r=>!r?'سجل التلقيح ده مش موجود في التطبيق':Core.cnum(r.m)!==String(it.code)?'الأم في السجل مش مطابقة لرقم المهمة':'';
 if(it.r==='X'){row.rs='لسه — هتفضل في مهام اليوم';return}
-if(ACK.test(it.a)){row.rs=it.r==='Y'?'تأكيد من العامل — مفيش بيانات تتسجل':'';return}
+if(ACK.test(it.a)){row.rs=it.r==='Y'?'تأكيد تنفيذ — مفيش بيانات تتسجل':'';return}
 if(it.a==='birth'){if(it.r!=='B')return fail('نتيجة غير متوقعة');const m=/^(\d+)N(\d+)$/.exec(it.v)||[],al=o.al!=null?nrm(o.al):nrm(m[1]),dd=o.dd!=null?nrm(o.dd):nrm(m[2]);
 row.ed='birth';row.al=al;row.dd=dd;row.rs='ولدت '+al+(dd?' (نافق '+dd+')':'');const r=rec(),e=chk(r);if(e)return fail(e);
 if(r.bd)return dup('الولادة متسجلة قبل كده ('+F(D(r.bd))+')');if(!al&&!dd)return fail('عدد المواليد ما اتحددش — اكتب العدد الصح');if(!al)row.w.push('مفيش مواليد أحياء');
@@ -750,7 +750,7 @@ row.rs='إجراء غير معروف — اتجاهل'});return out}
 function impOpen(pre){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}
 IM={txt:pre||'',date:'',ov:{},off:new Set(),pk:'',res:null};FS={imp:1,y:scrollY};
 $('#sht').textContent='📥 استيراد النتائج';
-$('#shb').innerHTML='<div class="mu">انسخ رسالة العامل كاملة (فيها سطر الكود اللي بيبدأ بـ RF2) والصقها هنا. هتشوف معاينة قبل ما يتسجّل أي حاجة.</div><textarea id="imt" class="imt" rows="4" placeholder="الصق الرسالة هنا…">'+esc(IM.txt)+'</textarea><div class="acts"><button type="button" class="btn s" data-act="impp">📋 لصق من الحافظة</button></div><div id="imv"></div>';
+$('#shb').innerHTML='<textarea id="imt" class="imt" rows="4" placeholder="الصق الرسالة هنا…">'+esc(IM.txt)+'</textarea><div class="acts"><button type="button" class="btn s" data-act="impp">📋 لصق من الحافظة</button></div><div id="imv"></div>';
 showSheet();impRender();
 try{if(navigator.permissions&&navigator.clipboard&&navigator.clipboard.readText)navigator.permissions.query({name:'clipboard-read'}).then(p=>{if(p.state==='granted'&&IM&&!IM.txt)impPaste(1)}).catch(()=>{})}catch(e){}}
 async function impPaste(q){try{const t=await navigator.clipboard.readText();if(!t||!IM){if(!q)toast('الحافظة فاضية');return}
@@ -764,7 +764,7 @@ const P=Core.impDec(IM.txt);if(P.err){box.innerHTML=h+`<div class="cd"><div clas
 const td=todayS();if(IM.pk!==P.key){IM.pk=P.key;IM.date=P.date>td?td:P.date;IM.ov={};IM.off=new Set()}
 if(!IM.date||IM.date>td)IM.date=td;
 const dupKey=lg.find(x=>x.key===P.key),plan=impPlan(P,IM.date,IM.ov,IM.off),n=plan.filter(r=>r.on).length,cnt=s=>plan.filter(r=>r.st===s).length;
-h+=`<div class="cd"><b>نتيجة مهام يوم ${esc(F(D(P.date)))}</b><div class="shq"><span class="mu">تاريخ التنفيذ</span><input type="date" id="imd" max="${td}" value="${IM.date}"></div>${P.date!==IM.date?'<div class="mu">اتحدد تاريخ التنفيذ تلقائيًا (مش ممكن يبقى في المستقبل) — عدّله لو العامل نفّذ في يوم تاني.</div>':''}</div>`;
+h+=`<div class="cd"><b>نتيجة مهام يوم ${esc(F(D(P.date)))}</b><div class="shq"><span class="mu">تاريخ التنفيذ</span><input type="date" id="imd" max="${td}" value="${IM.date}"></div>${P.date!==IM.date?'<div class="mu">اتحدد تاريخ التنفيذ تلقائيًا (مش ممكن يبقى في المستقبل) — عدّله لو المهام اتنفّذت في يوم تاني.</div>':''}</div>`;
 if(dupKey)h+=`<div class="cd"><div class="ime">⚠ الرسالة دي اتستوردت قبل كده (${esc(new Date(dupKey.at).toLocaleString('ar-EG-u-nu-latn'))}). لو عايز تعيدها، اعمل «تراجع» للاستيراد القديم الأول.</div></div>`;
 h+=`<div class="ims"><span>✅ هيتسجّل ${n}</span><span>⏳ بدون تغيير ${cnt('noop')+cnt('dup')}</span><span>⛔ مش هينفع ${cnt('err')}</span></div>`;
 for(const r of plan){

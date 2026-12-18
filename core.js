@@ -251,12 +251,12 @@ function viewTasks(L,T,o){return viewBuild(L,T,{...(o||{})})}
 function impDec(txt){const s=String(txt==null?'':txt),i=s.indexOf('RF2|');
 if(i<0)return{err:'مفيش كود نتيجة في الرسالة — انسخ الرسالة كاملة (لازم السطر الأخير اللي بيبدأ بـ RF2)'};
 const m=s.slice(i).replace(/\s+/g,'').match(/^RF2\|(\d{6})\|([A-Za-z0-9%._~!*'()\-;=\/]*)\|([a-z0-9]{7})/);
-if(!m)return{err:'كود النتيجة ناقص أو مقطوع — اطلب من العامل يبعت الرسالة تاني'};
+if(!m)return{err:'كود النتيجة ناقص أو مقطوع — اطلب إعادة إرسال نتيجة تنفيذ المهام'};
 if(impHash(m[1]+'|'+m[2])!==m[3])return{err:'كود النتيجة اتغيّر أو اتقطع في النص — انسخ الرسالة كاملة أو اطلب إعادة الإرسال'};
 const dd='20'+m[1].slice(0,2)+'-'+m[1].slice(2,4)+'-'+m[1].slice(4,6);if(D(dd)==null)return{err:'تاريخ النتيجة غير صالح'};
 const items=[];try{for(const t of m[2].split(';')){if(!t)continue;const q=t.indexOf('=');if(q<1)throw 0;
 const id=t.slice(0,q).split('/').map(decodeURIComponent),rs=decodeURIComponent(t.slice(q+1));
-if(id.length<3||!rs)throw 0;items.push({a:id[0],code:id[1],rid:id[2],x:id[3]||'',r:rs[0],v:rs.slice(1)})}}catch(e){return{err:'كود النتيجة غير مفهوم — اطلب من العامل يبعت تاني'}}
+if(id.length<3||!rs)throw 0;items.push({a:id[0],code:id[1],rid:id[2],x:id[3]||'',r:rs[0],v:rs.slice(1)})}}catch(e){return{err:'كود النتيجة غير مفهوم — اطلب إعادة إرسال نتيجة تنفيذ المهام'}}
 if(!items.length)return{err:'مفيش نتائج في الكود'};
 return{date:dd,key:m[1]+'|'+m[3],items}}
 function impEnc(date,items){const d=date.slice(2,4)+date.slice(5,7)+date.slice(8,10),e=encodeURIComponent,
