@@ -1,4 +1,5 @@
 importScripts('core.js');
+/* v91 — safety: a blank/empty downloaded index.html or core.js is never saved over the working copy. */
 /* v89 — share: only «شير صورة» and «شير لينك»; link base fixed + worker.html check; worker send opens the phone's share sheet. */
 /* v86 — removed the explanatory texts under the share buttons and in the import card. */
 /* v85 — «شير لينك»: the tasks as a link to worker.html (opens in a real browser, so the phone's share menu works); the offline file's send panel now puts «نسخ الرسالة» first because WhatsApp's built-in viewer blocks sharing and links. */
@@ -32,18 +33,18 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v89',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
+const V='rf-v91',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);
-await Promise.all(FILES.map(async f=>{try{const r=await fetch(new Request(f,{cache:'reload'}));if(r.ok)await c.put(f,r);else if(CORE.includes(f))throw new Error(f+' '+r.status)}catch(err){if(CORE.includes(f))throw err}}));
+await Promise.all(FILES.map(async f=>{try{const r=await fetch(new Request(f,{cache:'reload'}));if(r.ok&&(!CORE.includes(f)||(await r.clone().text()).length>2000))await c.put(f,r);else if(CORE.includes(f))throw new Error(f+' '+r.status)}catch(err){if(CORE.includes(f))throw err}}));
 await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==FONTS).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 /* quiet background check (at most every 10 min, only when the app is opened): if the server has a different index.html/core.js, both are replaced together, then the app is told */
 let lastCheck=0;
 async function refresh(force){const now=Date.now();if(!force&&now-lastCheck<6e5)return;lastCheck=now;
 try{const c=await caches.open(V),sig=tmo(20000);
-const fresh=await Promise.all(CORE.map(f=>fetch(new Request(f,{cache:'no-cache',signal:sig}))));if(!fresh.every(x=>x.ok))return;
+const fresh=await Promise.all(CORE.map(f=>fetch(new Request(f,{cache:'no-cache',signal:sig}))));if(!fresh.every(x=>x.ok))return;for(const x of fresh)if((await x.clone().text()).length<2000)return;
 const old=await Promise.all(CORE.map(f=>c.match(f)));let same=true;
 for(let i=0;i<CORE.length;i++)if(!old[i]||(await old[i].clone().text())!==(await fresh[i].clone().text()))same=false;
 if(same)return;
