@@ -1,0 +1,72 @@
+importScripts('core.js');
+/* v89 — share: only «شير صورة» and «شير لينك»; link base fixed + worker.html check; worker send opens the phone's share sheet. */
+/* v86 — removed the explanatory texts under the share buttons and in the import card. */
+/* v85 — «شير لينك»: the tasks as a link to worker.html (opens in a real browser, so the phone's share menu works); the offline file's send panel now puts «نسخ الرسالة» first because WhatsApp's built-in viewer blocks sharing and links. */
+/* v84 — the offline tasks file now sends from any app/browser (WhatsApp, Messenger…): when the phone's share sheet isn't available it opens a panel with share / WhatsApp / Messenger / Telegram / SMS / copy. */
+/* v83 — share as an offline interactive tasks file (and picture), both grouped in sections by action; new «استيراد النتائج» (paste the worker's reply → preview → confirm → undo). */
+/* v82 — share buttons (شير / مشاركة التطبيق) now make a sound. */
+/* v81 — pull-to-refresh: release sound + a chime after the page is back; sounds only listen, the refresh itself is exactly as in v76. */
+/* v80 — pull-to-refresh: sounds only play a tick while pulling; nothing runs when you let go or while the page refreshes. */
+/* v79 — softer sounds for tabs / opening actions / refresh and sounds for date pickers; pull-to-refresh is exactly as in v76 (sounds only listen, they never touch it). */
+/* v77 — app sounds: soft synthesized sounds for taps, tab switches, filters, forms, save/delete, errors and pull-to-refresh; on/off + level in Settings → الأصوات (no audio files, works offline). */
+/* v75 — filters are respected everywhere: a mother card (today screen and breeding list) shows only the cycles/actions that match the active filter, not her other cycles. */
+/* v60 — every card/sub-card now carries a label saying what tapping it is for (تسجيل الفطام / الولادة / الجسة الأولى / الجسة التانية / الحقن / مراجعة السجل) with the same number as its red line. */
+/* v59 — opening an action from the today list scrolls the form straight to its field (test 1/2 result, birth, weaning, injections); after saving you return to the same screen and scroll spot. */
+/* v58 — each ACTION (not each card) gets its own running number 1, 2, 3… in a light filled circle, so a doe with two actions gets two numbers; numbers continue across sections and match «المعروض». */
+/* v56 — share card: the help text is removed, and the preview always starts closed when the app opens (you tap «معاينة وتحديث» to open it). */
+/* v55 — vaccination cards: header now reads «الأم رقم N» / «الذكر رقم N» on the right (the small «أم/ذكر» label on the left is gone). */
+/* v53 — in the cards the mother code stays at the start (right) and the share wording sits beside it on the same row. */
+/* v52 — the cards under «الإجراء المطلوب» now use exactly the same wording as the numbered lines of the share message. */
+/* v51 — the share is now ONE high-resolution picture (no splitting into several). */
+/* v50 — share message is now sent as clear picture(s) with every task number inside a light filled circle (any count); the preview shows the same pictures; text share stays as a fallback. */
+/* v49 — share message: task numbers are now written inside a circle (❶ ❷ ❸ … filled, up to 50) instead of «1)». */
+/* v48 — the new day (after midnight) now refreshes the whole today screen by itself, also when a form was open at midnight or the app was in the background. */
+/* v47 — «الكل» under a top box now equals the union of all action chips under it (does that will be ready to mate soon, soon/late vaccines, kinship were missing from «الكل» + the counts). */
+/* v46 — one number everywhere: the top boxes, the action chips and «المعروض» now count the numbered tasks of the share message, and they re-count on every tap (before, they counted does and were not refreshed after tapping a filter). */
+/* v45 — share: the «معاينة» button now rebuilds the whole today screen from the two filters (no pull-to-refresh needed) and shows the message; added a date choice (today / tomorrow / any later date) that drives the screen and the share. */
+/* v44 — share button now sends exactly what the today screen shows (top box + action chip + search), as a numbered plain list: «1) <what to do> للأم رقم N». The day picker was removed (the share always follows the screen). */
+/* v43 — Settings: added a «forced update» button (drops the saved app copy only after a fresh download succeeds; data untouched) and a «caches» line in the technical info so a stuck old version can be spotted. */
+/* v42 — share message: codes written as «الأم 24» (no English letters); bucks appear only under their vaccination groups, never in mother tasks. */
+/* v41 — share message redesigned: mothers only (no bucks, no buck codes), codes packed 6 per line with • separators, late ones in their own line, counts per group; WhatsApp fallback guarded for very long messages. */
+/* v40 — one-tap share on the today tab: pick today / tomorrow / any date and send everything required that day (per doe / buck, grouped by action) as one message through the phone's share sheet (WhatsApp, Messenger...). */
+/* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
+/* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
+   and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
+const V='rf-v89',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
+const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+/* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
+self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);
+await Promise.all(FILES.map(async f=>{try{const r=await fetch(new Request(f,{cache:'reload'}));if(r.ok)await c.put(f,r);else if(CORE.includes(f))throw new Error(f+' '+r.status)}catch(err){if(CORE.includes(f))throw err}}));
+await self.skipWaiting()})())});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==FONTS).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+/* quiet background check (at most every 10 min, only when the app is opened): if the server has a different index.html/core.js, both are replaced together, then the app is told */
+let lastCheck=0;
+async function refresh(force){const now=Date.now();if(!force&&now-lastCheck<6e5)return;lastCheck=now;
+try{const c=await caches.open(V),sig=tmo(20000);
+const fresh=await Promise.all(CORE.map(f=>fetch(new Request(f,{cache:'no-cache',signal:sig}))));if(!fresh.every(x=>x.ok))return;
+const old=await Promise.all(CORE.map(f=>c.match(f)));let same=true;
+for(let i=0;i<CORE.length;i++)if(!old[i]||(await old[i].clone().text())!==(await fresh[i].clone().text()))same=false;
+if(same)return;
+for(let i=0;i<CORE.length;i++)await c.put(CORE[i],fresh[i].clone());await c.put('./',fresh[0].clone());
+for(const w of await self.clients.matchAll({includeUncontrolled:true}))w.postMessage({t:'rf-updated'})}
+catch(err){lastCheck=0}}
+async function local(r){/* the update button marks its downloads with x-rf-fresh: those must really go to the internet, never to the saved copy. (A normal browser reload is NOT such a request: it still opens from the saved copy.) */
+if(r.headers.get('x-rf-fresh')){try{return await fetch(r)}catch(err){return Response.error()}}
+const m=await caches.match(r,{ignoreSearch:true});if(m)return m;
+try{return await fetch(r)}catch(err){if(r.mode==='navigate'){const i=await caches.match('index.html');if(i)return i}return Response.error()}}
+async function font(r){const c=await caches.open(FONTS),m=await c.match(r);if(m)return m;
+try{const x=await fetch(r);if(x.ok||x.type==='opaque')c.put(r,x.clone());return x}catch(err){return Response.error()}}
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
+if(u.origin===location.origin){if(r.mode==='navigate')e.waitUntil(refresh(r.cache==='reload'||r.cache==='no-cache'));e.respondWith(local(r))}
+else if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith(font(r))});
+function docs(){return new Promise((ok,no)=>{const q=indexedDB.open('rabbitfarm',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv',{keyPath:'id'});q.onerror=()=>no(q.error);q.onsuccess=()=>{const g=q.result.transaction('kv').objectStore('kv').getAll();g.onsuccess=()=>ok(g.result);g.onerror=()=>no(g.error)}})}
+async function check(){const L=(await docs()).sort((a,b)=>(a.n||0)-(b.n||0)),S={does:[],bucks:[],br:[]};let c={...Core.DEF};
+for(const d of L){if(d.id==='cfg')c={...Core.DEF,...d.cfg};else if(S[d.k]&&Array.isArray(d.rows))S[d.k]=S[d.k].concat(d.rows)}
+const nt=Core.dueNote(Core.alerts(S,c,Core.D(Core.todayS())));
+/* keep the shade in step with the data: nothing due -> take an old notification down; same text already showing -> don't show it twice */
+const cur=await self.registration.getNotifications({tag:'rf-daily'}).catch(()=>[]);
+if(!nt.body){cur.forEach(n=>n.close());return}
+if(cur.some(n=>n.body===nt.body))return;
+return self.registration.showNotification(nt.title,{body:nt.body,tag:'rf-daily',icon:'icon-192.png',badge:'badge-96.png',vibrate:[200,100,200],lang:'ar',dir:'rtl'})}
+self.addEventListener('periodicsync',e=>{if(e.tag==='rf-daily')e.waitUntil(check().catch(()=>0))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});
