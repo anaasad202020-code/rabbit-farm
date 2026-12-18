@@ -41,6 +41,11 @@ input,select{width:100%;min-height:44px;border:1px solid var(--ln);border-radius
 .btn.s{background:transparent;color:var(--pr);border:1px solid var(--ln)}.btn.d{background:var(--rc);color:#fff}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .btn{flex:1}
 .shq{display:flex;gap:8px;align-items:center;margin:10px 0}.shq .btn{flex:none;padding:10px 14px}.shq input{flex:1;min-width:0;min-height:46px;border:1px solid var(--ln);border-radius:12px;padding:0 10px;font:inherit;background:var(--sf);color:inherit}.shq .btn.on{background:var(--pr);color:var(--pt)}pre.shp{white-space:pre-wrap;word-break:break-word;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;font:inherit;line-height:1.7;max-height:50vh;overflow:auto;margin:8px 0}
+.btn:disabled{opacity:.5;cursor:default}.imt{width:100%;min-height:90px;border:1px solid var(--ln);border-radius:12px;padding:10px;font:inherit;background:var(--sf);color:inherit;margin-top:8px}
+.imr{display:flex;gap:8px;align-items:flex-start;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;margin:6px 0}.imr.err{border-color:var(--rc);background:var(--rb)}.imr.noop,.imr.dup{opacity:.75}
+.imk{flex:0 0 26px;text-align:center}.imk input{width:22px;height:22px}.imb{flex:1;min-width:0}.imw{color:var(--yc);font-size:13.5px;margin-top:3px}.ime{color:var(--rc);font-size:13.5px;margin-top:3px}
+.imi{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.imi input,.imi select{min-height:40px;width:84px;border:1px solid var(--ln);border-radius:10px;padding:0 8px;font:inherit;background:var(--sf);color:inherit}.imi select{width:auto;min-width:110px}
+.ims{display:flex;gap:6px;flex-wrap:wrap;font-size:13.5px;margin:8px 0}.ims span{background:var(--nb);color:var(--nc);border-radius:99px;padding:3px 10px}
 .fab{position:fixed;inset-inline-end:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--pr);color:var(--pt);font-size:30px;line-height:1;z-index:4;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .lnk{display:block;width:100%;background:none;border:0;color:var(--pr);font:inherit;font-weight:700;padding:12px}
 .empty{text-align:center;color:var(--mu);padding:32px 12px}
@@ -237,7 +242,7 @@ function kind(e){
  if('ddv' in d)return 'pick';
  if('act' in d){var a=d.act;
   if(a==='sfx'||a==='sfxv'||a==='svc')return null;
-  if(a==='shsend'||a==='shr')return 'send';
+  if(a==='shsend'||a==='shr'||a==='shfile')return 'send';
   if(a==='newbr')return 'open';
   if(a==='shpv'||a==='upd'||a==='fupd'||a==='reload'||a==='retry'||a==='rerender')return 'refresh';
   if(a==='sdt')return 'chip';
@@ -292,7 +297,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='82';
+const VER='83';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -577,10 +582,10 @@ const TA=()=>memo('al'+todayS()+'|'+SDV(),()=>alerts(view(),S.cfg,TS()));
 /* one-tap share of a day's tasks (WhatsApp / Messenger / anything the phone offers) */
 const TSL={u:'عاجل',s:'قريب',late:'تحصين متأخر',kin:'قرابة'};
 function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.find(x=>x[0]===tf);if(f)p.push(f[1])}if(tq.trim())p.push('بحث عن '+tq.trim());return p.length?'المعروض: '+p.join(' • '):''}
-const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم'}};
+const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم',group:1}};
 function shText(){return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),TS(),shOpts())}
 function shareCard(){const sv=SDV(),n=TS()-T0(),isT=n<=0,isB=n===1,mn=todayS();
-return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">📤 شير</button></div></div>`}
+return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">🖼 شير صورة</button><button type="button" class="btn" data-act="shfile">📎 شير ملف تفاعلي</button></div><div class="mu">«ملف تفاعلي»: بيتفتح عند العامل من غير إنترنت، وبعد ما يخلّص يبعتلك النتيجة كرسالة — انسخها واستوردها من «استيراد النتائج» تحت.</div></div>`}
 /* the preview button: drop every cached alert list, rebuild the whole today screen (top boxes, action chips, list) from the current filters, then show the message — no pull-to-refresh needed */
 const F2=n=>new Date(n*864e5).toISOString().slice(0,10);
 function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;render();if(keep)keepY(y);else{keepY(y);const e=$('#shi');if(e&&!e.hidden){try{e.scrollIntoView({block:'nearest'})}catch(x){}}}}
@@ -593,7 +598,9 @@ const W=1080,P=48,R=40,G=24,FS=40,LH=60,FF='Tajawal,"Noto Sans Arabic",system-ui
 const cv=document.createElement('canvas'),cx=cv.getContext('2d');
 cx.direction='rtl';cx.font='500 '+FS+'px '+FF;
 const mw=W-2*P-2*R-G;
-const rows=d.items.length?d.items.map((t,i)=>{const ls=shWrap(cx,String(t).replace(/\*/g,''),mw);return{n:i+1,ls,h:Math.max(2*R,ls.length*LH)+36}}):[{n:0,ls:['✅ مفيش إجراءات مطلوبة'],h:2*R+36}];
+const rows=d.items.length?d.items.flatMap((t,i)=>{const ls=shWrap(cx,String(t).replace(/\*/g,''),mw),r=[];
+if(d.gs&&(i===0||d.gs[i]!==d.gs[i-1])){let k=0;for(let j=i;j<d.items.length&&d.gs[j]===d.gs[i];j++)k++;r.push({hd:d.gs[i],c:k,h:100,ls:[],n:0})}
+r.push({n:i+1,ls,h:Math.max(2*R,ls.length*LH)+36});return r}):[{n:0,ls:['✅ مفيش إجراءات مطلوبة'],h:2*R+36}];
 const H1=70+Math.round(1.4*60)+(d.label?60:0)+(d.items.length?70:0)+40,FT=110;
 const bh=rows.reduce((a,r)=>a+r.h,0),Hl=H1+bh+FT;
 /* ONE picture, as sharp as the phone's canvas allows: up to 2x (2160 px wide); a very long list is scaled down just enough to stay under the ~16M pixel canvas limit */
@@ -610,6 +617,7 @@ if(d.label){cx.fillText('🔎 '+d.label,W-P,y+30);y+=60}
 if(d.items.length){cx.font='700 44px '+FF;cx.fillText('المطلوب: '+d.items.length+' إجراء',W-P,y+30)}}
 let y=H1;
 for(const r of rows){
+if(r.hd){cx.fillStyle='#e3f0e9';cx.fillRect(0,y,W,r.h);cx.fillStyle='#0c6a53';cx.textAlign='right';cx.font='700 44px '+FF;cx.fillText(r.hd+'  ('+r.c+')',W-P,y+r.h/2+2);y+=r.h;continue}
 const n=r.ls.length,fy=y+(r.h-n*LH)/2+LH/2;
 if(r.n){const cxx=W-P-R;cx.fillStyle='#bfe6d0';cx.beginPath();cx.arc(cxx,fy,R,0,Math.PI*2);cx.fill();
 const s=String(r.n);cx.fillStyle='#08392d';cx.textAlign='center';cx.font='700 '+(s.length<=2?42:s.length===3?34:28)+'px '+FF;cx.fillText(s,cxx,fy+2)}
@@ -631,10 +639,199 @@ if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({fi
 try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
 let cp=0;try{await navigator.clipboard.writeText(txt);cp=1}catch(e){}
 try{const q=encodeURIComponent(txt);if(q.length>6000){window.open('https://wa.me/','_blank','noopener');toast(cp?'الرسالة طويلة — اتنسخت، الصقها في واتساب':'الرسالة طويلة — استخدم زر المعاينة وانسخها')}else{window.open('https://wa.me/?text='+q,'_blank','noopener');toast(cp?'اتنسخت الرسالة وفتحنا واتساب':'فتحنا واتساب')}}catch(e){toast(cp?'اتنسخت الرسالة — الصقها في واتساب أو ماسنجر':'تعذّر تجهيز الرسالة')}}
+/* ===== v83: tasks file for the worker (works offline) + results import with preview and undo ===== */
+const WK_LBL={birth:'متابعة ولادة','birth-s':'تجهيز الولادة',wean:'فطام خلفة','wean-b':'فطام خلفة','wean-s':'تجهيز فطام خلفة',p1:'الجسة الأولى','p1-s':'تجهيز الجسة الأولى',p2:'الجسة التانية','p2-s':'تجهيز الجسة التانية',inj:'حقنة المضاد الحيوي والفيتامينات','inj-ab':'حقنة المضاد الحيوي','inj-vt':'حقنة الفيتامينات',vac:'تحصين',kin:'مراجعة القرابة',rd:'تلقيح',ag:'تلقيح من جديد',sm:'تجهيز للتلقيح'};
+const WK_TPL=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المهام المطلوبة - Rabbit Farm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tajawal,system-ui,Tahoma,sans-serif;background:#f0f4f1;color:#14241c;padding-bottom:96px}
+header{background:#0c6a53;color:#fff;padding:16px 16px 14px}header h1{margin:0 0 6px;font-size:23px}header p{margin:3px 0;font-size:16px;opacity:.95}header .pr{font-weight:700;font-size:18px;opacity:1;margin-top:6px}
+.gh{margin:16px 12px 4px;padding:8px 12px;background:#e3f0e9;color:#0c6a53;border-radius:10px;font-weight:700;font-size:17px;display:flex;justify-content:space-between}
+.c{background:#fff;border:1px solid #d9e2dc;border-radius:14px;margin:8px 12px;padding:12px}
+.c.ok{border-right:6px solid #1f7a3f}.c.no{border-right:6px solid #b4520f}.c.bad{border:2px solid #b42626;background:#fbe8e8}
+.hd{display:flex;gap:10px;align-items:flex-start}.nm{flex:0 0 36px;height:36px;border-radius:50%;background:#bfe6d0;color:#08392d;font-weight:700;display:flex;align-items:center;justify-content:center}
+.t{font-size:17px;line-height:1.5;font-weight:500}.bs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,select{font:inherit}.bs button{flex:1;min-width:90px;border:2px solid #c9d6cf;background:#fff;color:#14241c;border-radius:12px;padding:11px 10px;font-size:16px}
+.bs button.on{background:#0c6a53;color:#fff;border-color:#0c6a53}.bs button.w.on{background:#b4520f;border-color:#b4520f}
+.rw{display:flex;align-items:center;gap:10px;margin-top:10px}.lb{min-width:92px;font-size:15px;color:#5f7066}
+.sp{display:flex;align-items:center;gap:10px;flex:1}.sp b{min-width:34px;text-align:center;font-size:22px}.sp button{flex:0 0 46px;height:46px;border:2px solid #c9d6cf;background:#fff;border-radius:12px;font-size:24px;line-height:1}
+select,input.bi{flex:1;min-height:46px;border:2px solid #c9d6cf;border-radius:12px;padding:0 10px;background:#fff;font-size:16px}
+.er{color:#b42626;font-weight:700;margin-top:8px}.m{text-align:center;color:#5f7066;font-size:14px;margin:14px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
+footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#fff;font-size:19px;font-weight:700;padding:15px}footer button:disabled{background:#9aa9a1}
+#bn{margin:10px 12px;background:#fbe8e8;color:#b42626;border-radius:12px;padding:10px;font-weight:700}
+</style></head><body>
+<header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
+<div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت</div>
+<footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
+<script>
+var W=__DATA__,nl=String.fromCharCode(10),S={},E={},K='rf_w2_'+W.date+'_'+W.tasks.length;
+function hs(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return('0000000'+(h>>>0).toString(36)).slice(-7)}
+K+='_'+hs(W.tasks.map(function(t){return t.a+t.code+t.rid}).join('|'));
+try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){S={}}
+function sv(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function g(i){return document.getElementById(i)}
+function esc(s){return String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;')}
+function bt(i,v,l,c){var on=S[i]&&S[i].st===v;return '<button data-a="st" data-i="'+i+'" data-v="'+v+'" class="'+(c||'')+(on?' on':'')+'">'+l+'</button>'}
+function sp(i,f,l){var x=S[i][f]||0;return '<div class="rw"><span class="lb">'+l+'</span><div class="sp"><button data-a="sp" data-i="'+i+'" data-f="'+f+'" data-d="-1">−</button><b>'+x+'</b><button data-a="sp" data-i="'+i+'" data-f="'+f+'" data-d="1">+</button></div></div>'}
+function bk(i){var s=S[i].b||'',o,j,b;if(!W.bucks.length)return '<div class="rw"><span class="lb">رقم الذكر</span><input class="bi" data-a="bs" data-i="'+i+'" value="'+esc(s)+'"></div>';
+o='<option value="">— اختار الذكر —</option>';for(j=0;j<W.bucks.length;j++){b=W.bucks[j];o+='<option value="'+esc(b)+'"'+(b===s?' selected':'')+'>الذكر رقم '+esc(b)+'</option>'}
+return '<div class="rw"><span class="lb">الذكر</span><select data-a="bs" data-i="'+i+'">'+o+'</select></div>'}
+function draw(){var h='',i,t,s,b,x,n=0,last='';
+for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i]||{};b='';x='';if(s.st)n++;
+if(t.g!==last){last=t.g;var cn=0,j;for(j=0;j<W.tasks.length;j++)if(W.tasks[j].g===last)cn++;h+='<div class="gh"><span>'+esc(last)+'</span><span>'+cn+'</span></div>'}
+if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st==='B')x=sp(i,'a','أحياء')+sp(i,'d','نافق')}
+else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه','w');if(s.st==='W')x=sp(i,'c','عدد المفطومين')}
+else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
+else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
+else if(t.k==='mate'){b=bt(i,'T','✅ تم التلقيح')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i)}
+else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
+h+='<div class="c'+(s.st?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
+g('app').innerHTML=h;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
+function res(i){var t=W.tasks[i],s=S[i];if(!s||!s.st)return null;
+if(s.st==='X')return{r:'X',tx:'لسه ⏳'};
+if(t.k==='birth')return{r:'B'+s.a+'N'+s.d,tx:'ولدت '+s.a+(s.d?' (نافق '+s.d+')':'')+' ✅'};
+if(t.k==='wean')return{r:'W'+s.c,tx:'تم الفطام ('+s.c+' صغار) ✅'};
+if(t.k==='p1')return s.st==='G'?{r:'G',tx:'حامل ✅'}:{r:'E',tx:'فاضية ⚠️'};
+if(t.k==='p2')return s.st==='L'?{r:'L',tx:'لسه عشار ✅'}:{r:'A',tx:'أجهضت ⚠️'};
+if(t.k==='mate')return{r:'T'+s.b,tx:'تم التلقيح (الذكر '+s.b+') ✅'};
+return{r:'Y',tx:'تم ✅'}}
+function build(){var L=['📋 نتيجة مهام '+W.hd+' – '+W.lab],i,r,t,tk=[],id,done=0,pend=[],e=encodeURIComponent,last='',d6,t2;
+if(W.label)L.push('🔎 '+W.label);
+for(i=0;i<W.tasks.length;i++){t=W.tasks[i];r=res(i);if(!r){pend.push(i+1);continue}
+if(t.g!==last){last=t.g;L.push('',last)}
+L.push((i+1)+') '+t.lbl+' '+t.who+': '+r.tx);if(r.r!=='X')done++;
+id=[t.a,t.code,t.rid,t.x].map(e).join('/');if(id.charAt(id.length-1)==='/')id=id.slice(0,-1);
+tk.push(id+'='+e(r.r))}
+if(pend.length)L.push('','❓ ما اتردش عليها: '+pend.join('، '));
+L.push('','✅ اتنفّذ: '+done+' من '+W.tasks.length,'');
+d6=W.date.slice(2,4)+W.date.slice(5,7)+W.date.slice(8,10);t2=tk.join(';');
+L.push('RF2|'+d6+'|'+t2+'|'+hs(d6+'|'+t2));return L.join(nl)}
+function check(){var i,s,f=-1;E={};for(i=0;i<W.tasks.length;i++){s=S[i];if(!s)continue;
+if(s.st==='B'&&!(s.a+s.d>0))E[i]='حدّد عدد المواليد (أحياء / نافق)';
+if(s.st==='T'&&!s.b)E[i]='اختار رقم الذكر'}
+for(i in E){if(f<0||+i<f)f=+i}return f}
+function fb(m){if(confirm('الشير مش متاح هنا. الرسالة اتنسخت — تفتح واتساب؟'))location.href='https://wa.me/?text='+encodeURIComponent(m)}
+function send(){var f=check(),m,b=g('bn');if(f>=0){draw();b.hidden=false;b.textContent='فيه بيانات ناقصة — راجع الكروت الحمراء';var el=g('c'+f);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});return}
+b.hidden=true;m=build();try{navigator.clipboard&&navigator.clipboard.writeText(m)}catch(e){}
+if(navigator.share){navigator.share({title:'نتيجة المهام',text:m}).catch(function(e){if(!e||e.name!=='AbortError')fb(m)});return}fb(m)}
+document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
+if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
+else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
+else if(a==='send')send()});
+document.addEventListener('change',function(e){var el=e.target,i;if(el.getAttribute&&el.getAttribute('data-a')==='bs'){i=+el.getAttribute('data-i');S[i].b=el.value;delete E[i];sv();draw()}});
+g('h1').textContent='📋 مهام '+W.hd;g('h2').textContent='🗓 '+W.lab;g('h3').textContent=W.label?'🔎 '+W.label:'';g('h3').hidden=!W.label;
+draw();
+<\/script></body></html>
+`;
+function wkTasks(L,o){return Core.viewTasks(L,TS(),o).map((x,i)=>{const bk=x.ty==='b',rec=x.rid?byId('br').get(x.rid):null,a=x.a||'';
+const k=a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done';
+return{n:i+1,a,code:x.code,rid:x.rid||'',x:a==='vac'?x.vt+'-'+x.vk:'',txt:x.txt,g:x.g||'',k,al:rec&&rec.al!=null&&a==='wean'?+rec.al:null,
+who:(bk?'الذكر رقم ':'الأم رقم ')+x.code,lbl:(WK_LBL[a]||'إجراء')+(a==='vac'?(x.vk==='b'?' بكتيري':' فيروسي'):'')}})}
+async function shareTasksFile(){dropT();
+try{const L=todayL(ts,tf,Core.searchTokens(tq)),o=shOpts(),d=Core.viewData(L,TS(),o),tasks=wkTasks(L,o);
+if(!tasks.length){toast('مفيش مهام تتشارك في العرض الحالي');return}
+const data={v:2,date:F2(TS()),lab:d.lab,hd:d.HD,label:d.label,tasks,bucks:rows('bucks').filter(act).map(r=>r.c).sort(cmpC)};
+const html=WK_TPL.replace('__DATA__',()=>JSON.stringify(data).replace(/</g,'\\u003c')),name='rabbit-tasks-'+data.date+'.html';
+let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.html',{type:'text/html'})]}))}catch(e){}
+const r=await shareFile(name,'text/html',html,'المهام المطلوبة');
+if(r===1&&!can)toast('اتحمّل الملف على الجوال — ابعته للعامل (واتساب / ماسنجر / أي تطبيق)');else if(r===0)toast('تعذّر تجهيز الملف')}
+catch(e){dg('tasks file failed: '+((e&&e.message)||e));toast('تعذّر تجهيز الملف')}}
+/* ---- import ---- */
+const IMPK='rf_imp',jst=o=>JSON.stringify(o,Object.keys(o||{}).sort());
+const impLogGet=()=>{try{const a=JSON.parse(localStorage.getItem(IMPK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const impLogSet=a=>{try{localStorage.setItem(IMPK,JSON.stringify(a.slice(0,8)))}catch(e){dg('import log not saved')}};
+let IM=null;
+const byNum=(t,code)=>rows(t).filter(r=>Core.cnum(r.c)===String(code)&&act(r));
+const ACK=/^(birth-s|wean-s|wean-b|p1-s|p2-s|sm|kin)$/;
+function impPlan(P,date,ov,off){const Wk=new Map(),out=[],cur=id=>Wk.has(id)?Wk.get(id):byId('br').get(id),nrm=v=>Math.max(0,Math.round(+v||0));
+P.items.forEach((it,i)=>{const o=ov[i]||{},who=((it.a==='vac'&&/^bucks/.test(it.x))?'الذكر رقم ':'الأم رقم ')+it.code;
+const row={i,it,lb:(WK_LBL[it.a]||'إجراء')+(it.a==='vac'?(/-b$/.test(it.x)?' بكتيري':' فيروسي'):'')+' '+who,rs:'',st:'noop',w:[],ed:'',op:null,on:false,er:''};out.push(row);
+const fail=m=>{row.st='err';row.er=m;return row},dup=m=>{row.st='dup';row.rs=m;return row};
+const mk=(t,old,nw,isNew)=>{const e=validate(t,nw,isNew,old);if(e)return fail(e);
+if(t==='br'&&Core.isDone(nw)&&!(old&&Core.isDone(old)))row.w.push('الدورة هتتقفل بعد التسجيل — مش هتقدر تعدّل التواريخ والنتايج بعدها');
+row.st='ok';row.op={t,old:old||null,rec:nw,isNew:!!isNew,lb:row.lb};if(!off.has(i)){row.on=true;if(t==='br')Wk.set(nw.id,nw)}return row};
+const rec=()=>{const r=it.rid?cur(it.rid):null;return r};
+const chk=r=>!r?'سجل التلقيح ده مش موجود في التطبيق':Core.cnum(r.m)!==String(it.code)?'الأم في السجل مش مطابقة لرقم المهمة':'';
+if(it.r==='X'){row.rs='لسه — هتفضل في مهام اليوم';return}
+if(ACK.test(it.a)){row.rs=it.r==='Y'?'تأكيد من العامل — مفيش بيانات تتسجل':'';return}
+if(it.a==='birth'){if(it.r!=='B')return fail('نتيجة غير متوقعة');const m=/^(\d+)N(\d+)$/.exec(it.v)||[],al=o.al!=null?nrm(o.al):nrm(m[1]),dd=o.dd!=null?nrm(o.dd):nrm(m[2]);
+row.ed='birth';row.al=al;row.dd=dd;row.rs='ولدت '+al+(dd?' (نافق '+dd+')':'');const r=rec(),e=chk(r);if(e)return fail(e);
+if(r.bd)return dup('الولادة متسجلة قبل كده ('+F(D(r.bd))+')');if(!al&&!dd)return fail('عدد المواليد ما اتحددش — اكتب العدد الصح');if(!al)row.w.push('مفيش مواليد أحياء');
+return mk('br',r,clean('br',{...r,bd:date,al,dd:dd||undefined}))}
+if(it.a==='wean'){if(it.r!=='W')return fail('نتيجة غير متوقعة');const c=o.wc!=null?nrm(o.wc):nrm(it.v);row.ed='wean';row.wc=c;row.rs='تم الفطام — '+c+' صغار';const r=rec(),e=chk(r);if(e)return fail(e);
+if(r.wd)return dup('الفطام متسجل قبل كده ('+F(D(r.wd))+')');return mk('br',r,clean('br',{...r,wd:date,wc:c}))}
+if(it.a==='p1'||it.a==='p2'){const f=it.a==='p1'?'r1':'r2',val=(it.a==='p1'?{G:'عشار',E:'فاضي'}:{L:'لسه عشار',A:'أجهضت'})[it.r];if(!val)return fail('نتيجة غير متوقعة');
+row.rs=(it.a==='p1'?'الجسة الأولى: ':'الجسة التانية: ')+val;const r=rec(),e=chk(r);if(e)return fail(e);
+if(r[f]===val)return dup('متسجلة قبل كده');if(r[f])return fail('متسجلة بنتيجة مختلفة ('+r[f]+') — عدّلها من «التناسل» لو لازم');
+return mk('br',r,clean('br',{...r,[f]:val}))}
+if(/^inj/.test(it.a)){if(it.r!=='Y')return fail('نتيجة غير متوقعة');const r=rec(),e=chk(r);if(e)return fail(e);
+const miss=(it.a==='inj'?['ab','vt']:it.a==='inj-ab'?['ab']:['vt']).filter(k=>!r[k]);row.rs='تم — بتاريخ '+F(D(date));if(!miss.length)return dup('الحقنة متسجلة قبل كده');
+const pt={};miss.forEach(k=>pt[k]=date);return mk('br',r,clean('br',{...r,...pt}))}
+if(it.a==='vac'){if(it.r!=='Y')return fail('نتيجة غير متوقعة');const[tt,vk]=String(it.x).split('-');if(tt!=='does'&&tt!=='bucks')return fail('نوع التحصين غير معروف');
+const L=byNum(tt,it.code);row.rs='تم — بتاريخ '+F(D(date));if(L.length!==1)return fail(L.length?'في أكتر من حيوان بنفس الرقم':'الكود مش موجود في القطيع');
+const r=L[0],f=vk==='b'?'vb':'vv';if(r[f]&&D(r[f])>=D(date))return dup('التحصين متسجل قبل كده ('+F(D(r[f]))+')');return mk(tt,r,clean(tt,{...r,[f]:date}))}
+if(it.a==='rd'||it.a==='ag'){if(it.r!=='T')return fail('نتيجة غير متوقعة');const b=o.b!=null?String(o.b):String(it.v||'');row.ed='mate';row.b=b;row.rs='تلقيح بالذكر '+(b||'؟');
+const L=byNum('does',it.code);if(L.length!==1)return fail(L.length?'في أكتر من أم بنفس الرقم':'الأم مش موجودة في القطيع');
+if(!b)return fail('اختار رقم الذكر');if(!codes('bucks')[b])return fail('الذكر ده مش موجود في القطيع');
+return mk('br',null,clean('br',{m:L[0].c,b,d:date}),true)}
+row.rs='إجراء غير معروف — اتجاهل'});return out}
+function impOpen(pre){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}
+IM={txt:pre||'',date:'',ov:{},off:new Set(),pk:'',res:null};FS={imp:1,y:scrollY};
+$('#sht').textContent='📥 استيراد النتائج';
+$('#shb').innerHTML='<div class="mu">انسخ رسالة العامل كاملة (فيها سطر الكود اللي بيبدأ بـ RF2) والصقها هنا. هتشوف معاينة قبل ما يتسجّل أي حاجة.</div><textarea id="imt" class="imt" rows="4" placeholder="الصق الرسالة هنا…">'+esc(IM.txt)+'</textarea><div class="acts"><button type="button" class="btn s" data-act="impp">📋 لصق من الحافظة</button></div><div id="imv"></div>';
+showSheet();impRender();
+try{if(navigator.permissions&&navigator.clipboard&&navigator.clipboard.readText)navigator.permissions.query({name:'clipboard-read'}).then(p=>{if(p.state==='granted'&&IM&&!IM.txt)impPaste(1)}).catch(()=>{})}catch(e){}}
+async function impPaste(q){try{const t=await navigator.clipboard.readText();if(!t||!IM){if(!q)toast('الحافظة فاضية');return}
+if(q&&!/RF2\|/.test(t))return;IM.txt=t;IM.off=new Set();IM.ov={};IM.pk='';const e=$('#imt');if(e)e.value=t;impRender()}
+catch(e){if(!q)toast('الصق الرسالة يدوي في الخانة (الحافظة مش متاحة)')}}
+function impRender(){const box=$('#imv');if(!box||!IM)return;const lg=impLogGet().filter(x=>!x.undone),last=lg[0];let h='';
+const undoBox=last?`<div class="cd"><b>↩ آخر استيراد</b><div class="mu">${esc(new Date(last.at).toLocaleString('ar-EG-u-nu-latn'))} — ${last.ops.length} تسجيل (نتيجة يوم ${esc(last.date)})</div><div class="acts"><button type="button" class="btn s" data-act="impu" data-id="${esc(last.id)}">↩ تراجع عن آخر استيراد</button></div></div>`:'';
+if(IM.res)h+=`<div class="cd"><b>✅ اتسجّل ${IM.res.ok}${IM.res.bad.length?' — وتخطّينا '+IM.res.bad.length:''}</b>${IM.res.bad.map(x=>'<div class="ime">'+esc(x)+'</div>').join('')}</div>`;
+if(!IM.txt.trim()){box.innerHTML=h+undoBox;return}
+const P=Core.impDec(IM.txt);if(P.err){box.innerHTML=h+`<div class="cd"><div class="ime">⚠ ${esc(P.err)}</div></div>`+undoBox;return}
+const td=todayS();if(IM.pk!==P.key){IM.pk=P.key;IM.date=P.date>td?td:P.date;IM.ov={};IM.off=new Set()}
+if(!IM.date||IM.date>td)IM.date=td;
+const dupKey=lg.find(x=>x.key===P.key),plan=impPlan(P,IM.date,IM.ov,IM.off),n=plan.filter(r=>r.on).length,cnt=s=>plan.filter(r=>r.st===s).length;
+h+=`<div class="cd"><b>نتيجة مهام يوم ${esc(F(D(P.date)))}</b><div class="shq"><span class="mu">تاريخ التنفيذ</span><input type="date" id="imd" max="${td}" value="${IM.date}"></div>${P.date!==IM.date?'<div class="mu">اتحدد تاريخ التنفيذ تلقائيًا (مش ممكن يبقى في المستقبل) — عدّله لو العامل نفّذ في يوم تاني.</div>':''}</div>`;
+if(dupKey)h+=`<div class="cd"><div class="ime">⚠ الرسالة دي اتستوردت قبل كده (${esc(new Date(dupKey.at).toLocaleString('ar-EG-u-nu-latn'))}). لو عايز تعيدها، اعمل «تراجع» للاستيراد القديم الأول.</div></div>`;
+h+=`<div class="ims"><span>✅ هيتسجّل ${n}</span><span>⏳ بدون تغيير ${cnt('noop')+cnt('dup')}</span><span>⛔ مش هينفع ${cnt('err')}</span></div>`;
+for(const r of plan){
+const ck=r.st==='ok'?`<label class="imk"><input type="checkbox" data-isel="${r.i}" ${r.on?'checked':''}></label>`:`<span class="imk">${r.st==='err'?'⛔':r.st==='dup'?'🔁':'⏳'}</span>`;
+let ed='';if(r.ed==='birth')ed=`<div class="imi"><span>أحياء</span><input type="number" min="0" inputmode="numeric" data-ei="${r.i}:al" value="${r.al}"><span>نافق</span><input type="number" min="0" inputmode="numeric" data-ei="${r.i}:dd" value="${r.dd}"></div>`;
+else if(r.ed==='wean')ed=`<div class="imi"><span>عدد المفطومين</span><input type="number" min="0" inputmode="numeric" data-ei="${r.i}:wc" value="${r.wc}"></div>`;
+else if(r.ed==='mate')ed=`<div class="imi"><span>الذكر</span><select data-ei="${r.i}:b"><option value="">— اختار —</option>${rows('bucks').filter(act).map(b=>b.c).sort(cmpC).map(c=>`<option value="${esc(c)}"${c===r.b?' selected':''}>${esc(c)}</option>`).join('')}</select></div>`;
+h+=`<div class="imr ${r.st}">${ck}<div class="imb"><div><b>${esc(r.lb)}</b></div><div class="mu">${esc(r.rs)}</div>${r.er?'<div class="ime">⛔ '+esc(r.er)+'</div>':''}${r.w.map(w=>'<div class="imw">⚠ '+esc(w)+'</div>').join('')}${ed}</div></div>`}
+h+=`<div class="acts"><button type="button" class="btn" data-act="impok" ${n&&!dupKey?'':'disabled'}>✅ تأكيد وتسجيل (${n})</button><button type="button" class="btn s" data-act="impx">إلغاء</button></div>`+undoBox;
+box.innerHTML=h}
+function impApply(){if(!IM||!ready)return;const P=Core.impDec(IM.txt);if(P.err)return;
+if(impLogGet().some(x=>!x.undone&&x.key===P.key)){toast('الرسالة دي اتستوردت قبل كده');return}
+const plan=impPlan(P,IM.date,IM.ov,IM.off).filter(r=>r.on&&r.op);if(!plan.length)return;
+const log=[],bad=[];
+for(const r of plan){const op=r.op,cur=op.isNew?null:byId(op.t).get(op.rec.id);
+if(!op.isNew&&(!cur||jst(cur)!==jst(op.old))){bad.push(op.lb+' — السجل اتعدّل وقت المعاينة');continue}
+const e=validate(op.t,op.rec,op.isNew,cur);if(e){bad.push(op.lb+' — '+e);continue}
+put(op.t,op.rec);log.push({t:op.t,id:op.rec.id,before:cur?JSON.parse(JSON.stringify(cur)):null,after:JSON.parse(JSON.stringify(op.rec)),lb:op.lb})}
+if(!log.length){IM.res={ok:0,bad};impRender();return}
+const ent={id:Date.now().toString(36),at:Date.now(),date:IM.date,key:P.key,ops:log,undone:0},L=impLogGet();L.unshift(ent);impLogSet(L);
+if(bad.length){IM.res={ok:log.length,bad};impRender();render();return}
+const y0=FS&&FS.y!=null?FS.y:scrollY;closeSheet();render();keepY(y0);toast('تم تسجيل '+log.length+' ✓',()=>impUndo(ent.id))}
+function impUndo(id){if(!ready)return;const L=impLogGet(),e=L.find(x=>x.id===id);if(!e||e.undone){toast('الاستيراد ده اتراجع عنه قبل كده');return}
+let n=0,b=0;for(const o of e.ops.slice().reverse()){const c=byId(o.t).get(o.id);if(!c||jst(c)!==jst(o.after)){b++;continue}
+if(o.before)put(o.t,o.before);else del(o.t,o.id);n++}
+e.undone=1;impLogSet(L);const sh=!$('#sheet').hidden&&IM;if(sh){IM.res=null;impRender()}const y0=scrollY;render();keepY(y0);
+toast(b?'اتراجع عن '+n+' — و'+b+' ما اتراجعش لأن السجل اتعدّل بعد الاستيراد':'اتراجع عن الاستيراد ('+n+') ✓')}
+function importCard(){const l=impLogGet().filter(x=>!x.undone)[0];
+return `<div class="cd" id="imc"><b>📥 استيراد النتائج</b><div class="mu">الصق رسالة العامل بعد ما يخلّص، وراجع النتيجة قبل التسجيل — وتقدر تتراجع بعدها.</div><div class="acts"><button type="button" class="btn" data-act="imp">📥 استيراد النتائج</button>${l?`<button type="button" class="btn s" data-act="impu" data-id="${esc(l.id)}">↩ تراجع عن آخر استيراد (${l.ops.length})</button>`:''}</div></div>`}
+document.addEventListener('input',e=>{const t=e.target;if(IM&&t&&t.id==='imt'&&!$('#sheet').hidden){IM.txt=t.value;IM.pk='';IM.res=null;impRender()}});
+document.addEventListener('change',e=>{const t=e.target;if(!IM||!t||$('#sheet').hidden)return;
+if(t.id==='imd'){IM.date=t.value;impRender()}
+else if(t.dataset&&t.dataset.isel!=null){const i=+t.dataset.isel;if(t.checked)IM.off.delete(i);else IM.off.add(i);impRender()}
+else if(t.dataset&&t.dataset.ei){const[i,f]=t.dataset.ei.split(':');(IM.ov[i]=IM.ov[i]||{})[f]=f==='b'?t.value:Math.max(0,Math.round(+t.value||0));impRender()}});
+
 function todayV(){const c=S.cfg,T=TS();const A=TA();
 let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
-let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء '+dayWord():'مفيش حالات عاجلة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${shareCard()}`;
+let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء '+dayWord():'مفيش حالات عاجلة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${shareCard()}${importCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
 h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
@@ -874,7 +1071,9 @@ catch(e){toast('مفيش اتصال كويس بالإنترنت دلوقتي —
 try{for(const k of(await caches.keys()).filter(k=>/^rf-v/.test(k))){const c=await caches.open(k);for(const[f,r]of got){await c.put(f,r.clone());if(f==='index.html')await c.put('./',r.clone())}}
 const reg=await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update().catch(()=>0),new Promise(r=>setTimeout(r,8000))])}catch(e){dg('update swap failed: '+((e&&e.message)||e))}
 location.reload()}
-function doAct(a,el){if(a==='shpv'){shOpen=true;return refreshToday()}
+function doAct(a,el){if(a==='shfile')return shareTasksFile();if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
+if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
+if(a==='shpv'){shOpen=true;return refreshToday()}
 if(a==='shhd'){shOpen=false;return refreshToday(1)}
 if(a==='sdt'){sd=+el.dataset.d?F2(T0()+1):'';tl=20;return refreshToday(1)}
 if(a==='shsend')return shareDay();
