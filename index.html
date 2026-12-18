@@ -297,7 +297,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='94';
+const VER='95';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -335,12 +335,17 @@ if(TRON){try{const o=JSON.parse(localStorage.rf_trc||'[]');if(Array.isArray(o))o
 const trNow=()=>{const d=new Date();return d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')};
 function tr(m){if(!TRON)return;TR.push(trNow()+' '+String(m).slice(0,170));if(TR.length>700)TR.shift();if(!trSv)trSv=setTimeout(()=>{trSv=0;try{localStorage.rf_trc=JSON.stringify(TR.slice(-450))}catch(e){}},700)}
 const qn=()=>[...opq.values()].reduce((a,m)=>a+m.size,0);
+/* v95: every open copy of the app (browser tab, installed window...) holds a shared lock, so a stuck save can say whether ANOTHER copy is open and blocking the database */
+let OTHERS=0;try{if(navigator.locks&&navigator.locks.request)navigator.locks.request('rf-open',{mode:'shared'},()=>new Promise(()=>{}))}catch(e){}
+function slowMsgSet(){const f=()=>{if(cur==='busy')setSt('busy',OTHERS>0?'⏳ الحفظ مستني — فيه نسخة تانية من التطبيق مفتوحة. اقفلها وهيخلص. بياناتك مؤمّنة':'⏳ الحفظ بياخد وقت… بياناتك مؤمّنة ومش هتضيع')};
+try{navigator.locks.query().then(q=>{OTHERS=Math.max(0,((q&&q.held)||[]).filter(x=>x.name==='rf-open').length-1);tr('نسخ تانية من التطبيق مفتوحة: '+OTHERS);f()},f)}catch(e){f()}}
 setInterval(()=>{if(!TRON)return;const n=performance.now();if(trLast&&document.visibilityState==='visible'&&n-trLast>1000)tr('⚠ الشاشة وقفت '+Math.round(n-trLast-300)+' ms (الجهاز/الصفحة مشغولين)');trLast=n},300);
 async function trEnv(){const o=[];o.push('نسخة التطبيق: '+VER+' | '+location.pathname);o.push('المتصفح: '+navigator.userAgent);
 try{o.push('تطبيق مثبّت: '+((matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'أيوه':'لأ')+' | ظاهر: '+document.visibilityState+' | نت: '+(navigator.onLine?'شغال':'مقطوع'))}catch(e){}
 try{o.push('Service Worker: '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'شغال':'لأ'))}catch(e){}
 try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();o.push('التخزين: '+Math.round((e.usage||0)/1048576*10)/10+' MB من '+Math.round((e.quota||0)/1048576)+' MB')}if(navigator.storage&&navigator.storage.persisted)o.push('تخزين دائم: '+(await navigator.storage.persisted()))}catch(e){}
 try{o.push('عدد السجلات: '+cntStr(rowsNow()))}catch(e){}
+try{if(navigator.locks){const q=await navigator.locks.query();o.push('نسخ التطبيق المفتوحة (معاك): '+((q.held||[]).filter(x=>x.name==='rf-open').length))}}catch(e){}
 try{o.push('الحفظ دلوقتي: حالة='+cur+' | شغال='+running.length+' | مستني='+qn()+' | sch='+sch)}catch(e){}
 try{if(indexedDB.databases)o.push('قواعد البيانات: '+JSON.stringify((await indexedDB.databases()).map(d=>d.name+' v'+d.version)))}catch(e){}
 try{const w=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('rf_wal_')===0)w.push(k.slice(7,12))}o.push('سجلات حفظ مؤقتة: '+w.length)}catch(e){}
@@ -379,7 +384,7 @@ const sameDocs=(t,docs)=>{const k=known[t];if(!k)return docs.length===0;if(k.siz
    so several open tabs/windows can never overwrite each other's records. */
 const opq=new Map(),replaceT=new Map(),running=[],needSync=new Set();let pendCfg=null,sch=false,failed=false;
 let slowS=0;
-const sched=()=>{tr('sched: مستني='+qn()+' شغال='+running.length+(sch?' (فيه flush جاي)':''));if(!sch){sch=true;if(IDB&&ready&&cur!=='err')setSt('busy');clearTimeout(slowS);slowS=setTimeout(()=>{if(cur!=='busy')return;tr('⚠ عدّى 8 ثواني والحفظ لسه: شغال='+running.length+' مستني='+qn());if(!opq.size&&!replaceT.size&&!pendCfg&&!running.length){dg('busy with nothing pending — cleared');setSt('loc');return}dg('slow save: running '+running.length+', queued '+[...opq.values()].reduce((a,m)=>a+m.size,0));setSt('busy','⏳ الحفظ بياخد وقت… ماتقفلش ولا تسحب للتحديث')},8000);queueMicrotask(flush)}};
+const sched=()=>{tr('sched: مستني='+qn()+' شغال='+running.length+(sch?' (فيه flush جاي)':''));if(!sch){sch=true;if(IDB&&ready&&cur!=='err')setSt('busy');clearTimeout(slowS);slowS=setTimeout(()=>{if(cur!=='busy')return;tr('⚠ عدّى 8 ثواني والحفظ لسه: شغال='+running.length+' مستني='+qn());if(!opq.size&&!replaceT.size&&!pendCfg&&!running.length){dg('busy with nothing pending — cleared');setSt('loc');return}dg('slow save: running '+running.length+', queued '+[...opq.values()].reduce((a,m)=>a+m.size,0));slowMsgSet()},8000);queueMicrotask(flush)}};
 setInterval(()=>{if(cur==='busy'&&!sch&&!opq.size&&!replaceT.size&&!pendCfg&&!running.length){clearTimeout(slowS);setSt('loc')}},1500);
 /* journal of unsaved changes (localStorage is written instantly, IndexedDB can take a while or be stuck behind another page) */
 const WID=(()=>{try{let v=sessionStorage.getItem('rf_tid');if(!v){v=Core.uid();sessionStorage.setItem('rf_tid',v)}return v}catch(e){return Core.uid()}})(),WK='rf_wal_'+WID;let walBig=false;
@@ -413,7 +418,7 @@ if(!IDB){opq.clear();replaceT.clear();pendCfg=null;return}
 const batch={ops:new Map(opq),reps:new Map(replaceT),cfg:pendCfg,foreign:new Set(),written:new Set(),done:false};opq.clear();replaceT.clear();pendCfg=null;running.push(batch);batch.id=(window.__bid=(window.__bid||0)+1);batch.t0=performance.now();
 const tables=new Set([...batch.ops.keys(),...batch.reps.keys()]),merged={};tr('flush#'+batch.id+' بدأ: '+[...tables].map(t=>t+' '+((batch.ops.get(t)||{size:0}).size)+(batch.reps.has(t)?' (استبدال)':'')).join('، ')+(batch.cfg?' +إعدادات':'')+' | شغال معاه='+(running.length-1));dg('save: '+[...tables].map(t=>t+(batch.reps.has(t)?' (replace)':' x'+((batch.ops.get(t)||{size:0}).size))).join(', ')+(batch.cfg?' +settings':''));
 try{const tx=IDB.transaction('kv','readwrite'),st=tx.objectStore('kv'),tok=Core.uid(),rvq=st.get('zz-rev');st.put({id:'zz-rev',k:'rev',v:tok});
-batch.wd=setTimeout(()=>{if(batch.done)return;tr('⛔ flush#'+batch.id+' علّق 20 ثانية — هلغيه وأعيد');dg('save stuck 20s — retrying');try{tx.abort()}catch(e){finish(batch,merged,false,new Error('timeout'))}},20000);
+batch.wd=setTimeout(()=>{if(batch.done)return;tr('⛔ flush#'+batch.id+' علّق 20 ثانية — هلغيه وأعيد');dg('save stuck 20s — retrying');batch.wdf=1;try{tx.abort()}catch(e){finish(batch,merged,false,new Error('timeout'))}},20000);
 if(batch.cfg){st.put({id:'cfg',k:'cfg',rev:stamp('cfg'),cfg:batch.cfg});(known.cfg=known.cfg||new Map()).set('cfg',revs.cfg)}
 /* v38 fast path: if the disk marker is still the one WE wrote last, nobody else touched the data, so the table is taken from our own copy of what is on disk instead of re-reading every record (that full read was what made each save slow) */
 rvq.onsuccess=()=>{const rv=rvq.result,fast=!!(myRev&&rv&&rv.v===myRev);tr('flush#'+batch.id+' قرا العلامة بعد '+Math.round(performance.now()-batch.t0)+'ms | سريع='+fast+(fast?'':(rv?' (علامة القرص مختلفة — حد تاني كتب)':' (مفيش علامة)')));
@@ -448,9 +453,9 @@ for(const[t,ops]of batch.ops){if(replaceT.has(t))continue;const m=opq.get(t)||ne
 for(const[t,rs]of batch.reps)if(!replaceT.has(t))replaceT.set(t,rs);
 if(batch.cfg&&!pendCfg)pendCfg=batch.cfg;
 const quota=err&&err.name==='QuotaExceededError';
-setSt('err',quota?'مساحة التخزين ممتلئة':'تعذّر الحفظ على الجهاز');
+if(batch.wdf&&!quota){slowMsgSet();setTimeout(sched,1500)}else{setSt('err',quota?'مساحة التخزين ممتلئة':'تعذّر الحفظ على الجهاز');
 if(!failed){failed=true;toast(quota?'⚠ مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وفضّي مساحة':'⚠ تعذّر الحفظ على الجهاز — هحاول تاني، وخد نسخة احتياطية')}
-setTimeout(sched,4000)}
+setTimeout(sched,4000)}}
 if(!opq.size&&!replaceT.size&&!pendCfg&&!running.length)walBig=false;walSave();
 if(needSync.size){const ts=[...needSync];needSync.clear();syncTables(ts,true)}}
 const busyT=t=>opq.has(t)||replaceT.has(t)||running.some(b=>b.ops.has(t)||b.reps.has(t));
