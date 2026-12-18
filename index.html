@@ -162,10 +162,126 @@ button.cd.mg .tg{margin:10px 0 0}
 
 <script src="core.js"></script>
 
+<script id="sfx">
+/* v77 — app sounds: tiny synthesized UI sounds (Web Audio, no audio files). Settings -> الأصوات to turn off / change level. */
+(function(){
+'use strict';
+var KEY='rf_sfx',ctx=null,out=null,nz=null,last={},cfg={on:1,v:2},VOL={1:.45,2:.8,3:1.25};
+try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){cfg.on=o.on===0?0:1;cfg.v=(o.v===1||o.v===3)?o.v:2}}catch(e){}
+function saveCfg(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+function mk(){
+ if(ctx)return ctx;
+ var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+ try{ctx=new C({latencyHint:'interactive'})}catch(e){try{ctx=new C()}catch(e2){ctx=null;return null}}
+ var comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=20;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.12;
+ out=ctx.createGain();out.gain.value=.9*VOL[cfg.v];out.connect(comp);comp.connect(ctx.destination);
+ var n=(ctx.sampleRate*.5)|0,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);
+ for(var i=0;i<n;i++)d[i]=Math.random()*2-1;nz=b;return ctx}
+function unlock(){
+ if(!cfg.on)return;var c=mk();if(!c)return;
+ if(c.state!=='running'){try{var p=c.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+ try{var s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}
+function osc(t,f,dur,o){o=o||{};var c=ctx,g=c.createGain(),s=c.createOscillator();
+ s.type=o.type||'sine';s.frequency.setValueAtTime(f,t);
+ if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.g||.15,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ s.connect(g);
+ if(o.lp){var f2=c.createBiquadFilter();f2.type='lowpass';f2.frequency.value=o.lp;g.connect(f2);f2.connect(out)}else g.connect(out);
+ s.start(t);s.stop(t+dur+.03)}
+function noise(t,dur,o){o=o||{};var c=ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+ s.buffer=nz;s.loop=true;f.type=o.ft||'bandpass';f.Q.value=o.q||1.2;f.frequency.setValueAtTime(o.f1||800,t);
+ if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.g||.08,t+(o.a||.01));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.03)}
+var S={
+ tap:function(t){osc(t,720,.07,{to:430,g:.16,a:.002});noise(t,.025,{ft:'highpass',f1:3500,g:.03,a:.001})},
+ chip:function(t){osc(t,900,.055,{type:'triangle',g:.12,a:.002})},
+ tab:function(t){osc(t,523.25,.09,{g:.13});osc(t+.055,783.99,.15,{g:.13})},
+ on:function(t){osc(t,660,.09,{to:990,g:.15})},
+ off:function(t){osc(t,880,.09,{to:560,g:.13})},
+ pick:function(t){osc(t,620,.07,{to:830,g:.13})},
+ more:function(t){osc(t,500,.07,{to:700,g:.12});osc(t+.06,700,.09,{to:950,g:.12})},
+ open:function(t){noise(t,.2,{f1:350,f2:1800,q:.9,g:.07,a:.04});osc(t,330,.18,{to:620,g:.09,a:.02})},
+ close:function(t){noise(t,.18,{f1:1600,f2:300,q:.9,g:.06,a:.02});osc(t,560,.16,{to:300,g:.08,a:.01})},
+ success:function(t){[523.25,659.25,783.99].forEach(function(f,i){osc(t+i*.075,f,i===2?.32:.14,{g:.14,a:.006});osc(t+i*.075,f*2,i===2?.2:.1,{type:'triangle',g:.03,a:.006})})},
+ error:function(t){osc(t,196,.16,{type:'sawtooth',g:.09,lp:700});osc(t+.13,165,.24,{type:'sawtooth',g:.09,lp:600})},
+ warn:function(t){osc(t,740,.18,{g:.14,a:.003});osc(t+.1,740,.2,{g:.1,a:.003})},
+ del:function(t){osc(t,520,.22,{type:'triangle',to:150,g:.15});noise(t,.12,{f1:1200,f2:300,g:.05})},
+ pull:function(t){osc(t,330,.09,{to:520,g:.12,a:.003});osc(t+.02,1040,.04,{g:.06,a:.002})},
+ refresh:function(t){noise(t,.3,{f1:300,f2:2600,q:.8,g:.08,a:.05});osc(t,420,.26,{to:900,g:.09,a:.03});osc(t+.24,1174.66,.2,{g:.1,a:.004})},
+ done:function(t){osc(t,784,.12,{g:.12});osc(t+.09,1046.5,.26,{g:.13})}
+};
+function play(name,gap){
+ if(!cfg.on||!S[name])return;
+ var now=Date.now();if(last[name]&&now-last[name]<(gap||45))return;last[name]=now;
+ var c=mk();if(!c)return;
+ var go=function(){try{S[name](c.currentTime+.005)}catch(e){}};
+ if(c.state==='running')go();
+ else{var t0=Date.now();try{var p=c.resume();if(p&&p.then)p.then(function(){if(Date.now()-t0<400&&c.state==='running')go()},function(){})}catch(e){}}}
+/* which sound does a tap deserve? (decided BEFORE the app's own handlers run, so a re-render can't change the answer) */
+var SEL='[data-open],[data-add],[data-sub],[data-tf],[data-ts],[data-tmore],[data-more],[data-kmore],[data-kr],[data-vac],[data-go],[data-tab],[data-act],[data-ddo],[data-ddv],#shx,#sv,#dl,#sheet,summary,button,label.btn';
+function kind(e){
+ var t=e.target;if(!t||!t.closest)return null;var el=t.closest(SEL);if(!el)return null;var d=el.dataset||{};
+ if(el.id==='sheet')return e.target===el?'close':null;
+ if(el.id==='shx')return 'close';
+ if(el.id==='sv'||'vac' in d)return null;
+ if(el.id==='dl')return d.arm?null:'warn';
+ if('tab' in d||'go' in d)return 'tab';
+ if('ts' in d)return el.classList.contains('on')?'off':'on';
+ if('tf' in d||'sub' in d||'kr' in d)return 'chip';
+ if('more' in d||'tmore' in d||'kmore' in d)return 'more';
+ if('open' in d||'add' in d)return 'open';
+ if('ddo' in d)return 'tap';
+ if('ddv' in d)return 'pick';
+ if('act' in d){var a=d.act;
+  if(a==='sfx'||a==='sfxv'||a==='svc'||a==='shsend')return null;
+  if(a==='newbr')return 'open';
+  if(a==='shpv'||a==='upd'||a==='fupd'||a==='reload'||a==='retry'||a==='rerender')return 'refresh';
+  if(a==='sdt')return 'chip';
+  if(a==='autores'||a==='rsnap'||a==='rst')return d.arm?null:'warn';
+  if(a==='inj'){var f=document.getElementById('f_'+d.f);return f&&f.value?'off':'on'}
+  return 'tap'}
+ if(el.tagName==='SUMMARY')return 'chip';
+ return 'tap'}
+document.addEventListener('click',function(e){if(!cfg.on)return;unlock();var k=kind(e);if(k)play(k)},true);
+document.addEventListener('change',function(e){
+ if(!cfg.on||!e.isTrusted)return;var t=e.target;if(!t||!t.tagName)return;
+ if(t.tagName==='SELECT'||t.type==='date')play('pick');
+ else if(t.type==='checkbox'||t.type==='radio')play(t.checked?'on':'off')},true);
+/* pull-down at the top of the screen (the phone's own pull-to-refresh): a tick while pulling, a whoosh on release, a chime when the page is back */
+var px=null,py=null,pm=0,pf=0;
+addEventListener('touchstart',function(e){px=py=null;pm=0;pf=0;
+ if(!cfg.on||e.touches.length!==1)return;
+ var sh=document.getElementById('sheet');if((sh&&!sh.hidden)||document.documentElement.classList.contains('sv'))return;
+ if((window.scrollY||document.documentElement.scrollTop||0)>1)return;
+ px=e.touches[0].clientX;py=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',function(e){if(py==null)return;
+ var dy=e.touches[0].clientY-py,dx=Math.abs(e.touches[0].clientX-px);
+ if(dy<-8||(dx>24&&dx>dy*.8)){py=null;return}
+ if(dy>pm)pm=dy;
+ if(pm>=70&&!pf){pf=1;play('pull',400)}},{passive:true});
+addEventListener('touchend',function(){
+ if(py!=null&&pf&&pm>=110){try{sessionStorage.setItem('rf_ptr',String(Date.now()))}catch(e){}unlock();play('refresh',400)}
+ px=py=null;pm=0;pf=0},{passive:true});
+addEventListener('touchcancel',function(){px=py=null;pm=0;pf=0},{passive:true});
+addEventListener('load',function(){setTimeout(function(){
+ var t=0;try{t=+sessionStorage.getItem('rf_ptr')||0;sessionStorage.removeItem('rf_ptr')}catch(e){}
+ if(t&&Date.now()-t<10000)play('done',300)},700)});
+window.SFX={
+ cfg:cfg,play:play,unlock:unlock,toast:function(m){
+  m=String(m||'');var k=/(تعذّر|خطأ|مفيش اتصال|غير متاح|مش آمن|غير صالحة|لا يمكن|لازم|لم يتم|مش موجودة|مفيش نسخة|فعّل الإشعارات|مش بيدعم)/.test(m)?'error'
+   :/^⚠/.test(m)?'warn':/الحذف/.test(m)?'del':/جارٍ/.test(m)?null:/✓|^تم|^اتنسخ|^استرجعت|نزلت نسخة/.test(m)?'success':null;
+  if(k)play(k,120)},
+ set:function(on){cfg.on=on?1:0;saveCfg();if(on)unlock()},
+ vol:function(){cfg.v=cfg.v>=3?1:cfg.v+1;saveCfg();if(out)out.gain.value=.9*VOL[cfg.v]},
+ names:Object.keys(S)};
+})();
+</script>
+
 <script id="app">
 (()=>{
 'use strict';
-const VER='76';
+const VER='77';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -367,7 +483,7 @@ function del(t,id){if(!ready){toast('استنى لحظة… التطبيق بي�
 
 /* ---------- ui helpers ---------- */
 let tt=0;
-function toast(m,undo){const e=$('#toast');e.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button id="un">تراجع</button>':'');e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},undo?6000:2500);if(undo)$('#un').onclick=()=>{e.hidden=true;undo()}}
+function toast(m,undo){try{SFX.toast(m)}catch(_){}const e=$('#toast');e.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button id="un">تراجع</button>':'');e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},undo?6000:2500);if(undo)$('#un').onclick=()=>{e.hidden=true;undo()}}
 function showSheet(){$('#sheet').hidden=false;try{history.pushState({s:1},'')}catch(e){}}
 function hideSheet(){$('#sheet').hidden=true;FS=null;try{checkDay()}catch(e){}}
 function closeSheet(){if(history.state&&history.state.s)history.back();else hideSheet()}
@@ -617,7 +733,7 @@ function setV(){const ts=Object.keys(S.ch).map(t=>[t,rows(t).length]);const kb=M
 const tx=cur==='ok'?'كل البيانات محفوظة على الجهاز وعلى حسابك.':cur==='busy'?'جارٍ الحفظ…':cur==='loc'?'كل البيانات محفوظة على جهازك وتشتغل بدون إنترنت. خد نسخة احتياطية كل فترة وابعتها لنفسك.':'تعذّر الحفظ — نزّل نسخة احتياطية الآن.';
 return `<h3>الحفظ والنسخ الاحتياطي</h3><div class="cd"><b>${tx}</b><div class="mu">${ts.map(([t,n])=>NM[t]+': '+n).join(' · ')} · حوالي ${kb} كيلوبايت</div></div>
 <div class="acts"><button class="btn" data-act="bk">نسخة احتياطية</button><label class="btn s">استرجاع من ملف<input id="rf" type="file" accept=".json,application/json" hidden></label></div><div id="rsi"></div>${snapCard()}${autoCard()}
-${notifV()}${earlyV()}<h3>الإعدادات</h3>${CFGL.map(([k,l,u])=>{const p=/Pct$/.test(k);return `<div class="fl"><label>${l} (${u})</label><input type="number" inputmode="decimal" min="0" step="any" data-cfg="${k}" value="${p?Math.round(S.cfg[k]*100):S.cfg[k]}"></div>`}).join('')}<button class="btn" style="width:100%;margin-bottom:10px" data-act="svc">حفظ الإعدادات</button><button class="btn s" data-act="rst">استرجاع القيم الافتراضية</button><h3>عن التطبيق</h3><div class="cd"><b>النسخة ${VER}</b><div class="mu">آخر نسخة احتياطية: ${(()=>{const a=bkAge();return a?new Date(a.l).toLocaleDateString('ar-EG-u-nu-latn'):'لسه'})()}</div><div class="mu">التخزين الدائم: <span id="pst">…</span></div><div class="mu">آخر تشغيل: ${bootMs} ms${skipTotal()?` · ⚠ ${skipTotal()} سجل تالف اتخطّى عرضه`:''}</div><details class="mu"><summary>معلومات تقنية</summary><pre style="direction:ltr;white-space:pre-wrap;font-size:11px">${esc(diag.join('\n'))}</pre></details><div class="mu">لو التطبيق مش بيظهر آخر التعديلات اضغط «تحديث التطبيق». بياناتك مش بتتمسح.</div></div><div class="acts"><button class="btn s" data-act="upd">تحديث التطبيق</button><button class="btn s" data-act="rawbk">نسخة طوارئ</button></div><div class="acts"><button class="btn s" data-act="fupd">تحديث إجباري (لو التحديث العادي ما نفعش)</button></div>`}
+${notifV()}${sfxV()}${earlyV()}<h3>الإعدادات</h3>${CFGL.map(([k,l,u])=>{const p=/Pct$/.test(k);return `<div class="fl"><label>${l} (${u})</label><input type="number" inputmode="decimal" min="0" step="any" data-cfg="${k}" value="${p?Math.round(S.cfg[k]*100):S.cfg[k]}"></div>`}).join('')}<button class="btn" style="width:100%;margin-bottom:10px" data-act="svc">حفظ الإعدادات</button><button class="btn s" data-act="rst">استرجاع القيم الافتراضية</button><h3>عن التطبيق</h3><div class="cd"><b>النسخة ${VER}</b><div class="mu">آخر نسخة احتياطية: ${(()=>{const a=bkAge();return a?new Date(a.l).toLocaleDateString('ar-EG-u-nu-latn'):'لسه'})()}</div><div class="mu">التخزين الدائم: <span id="pst">…</span></div><div class="mu">آخر تشغيل: ${bootMs} ms${skipTotal()?` · ⚠ ${skipTotal()} سجل تالف اتخطّى عرضه`:''}</div><details class="mu"><summary>معلومات تقنية</summary><pre style="direction:ltr;white-space:pre-wrap;font-size:11px">${esc(diag.join('\n'))}</pre></details><div class="mu">لو التطبيق مش بيظهر آخر التعديلات اضغط «تحديث التطبيق». بياناتك مش بتتمسح.</div></div><div class="acts"><button class="btn s" data-act="upd">تحديث التطبيق</button><button class="btn s" data-act="rawbk">نسخة طوارئ</button></div><div class="acts"><button class="btn s" data-act="fupd">تحديث إجباري (لو التحديث العادي ما نفعش)</button></div>`}
 function render(){try{const nd=todayS();if(nd!==dayKey){dayKey=nd;dropT()}const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;renderMain();const b2=$('#tfb');if(b2&&tfX)b2.scrollLeft=tfX;uiSave();if(pendY!=null&&ready&&!loadErr){const y=pendY;pendY=null;keepY(y)}}catch(e){dg('render failed: '+(e&&e.message));const m=document.getElementById('main');if(m)m.innerHTML=`<div class="er">⚠ حصلت مشكلة في عرض الشاشة دي</div><div class="cd"><b>بياناتك على الجهاز سليمة</b><div class="mu">جرّب تفتح شاشة تانية من تحت. لو المشكلة فضلت، خد نسخة طوارئ وابعت لي صورة الشاشة دي.</div><div class="mu">السبب: ${esc(String((e&&e.message)||e).slice(0,140))}</div></div><div class="acts"><button class="btn" data-act="rerender">إعادة المحاولة</button><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button></div>`}}
 function renderMain(){$('#ttl').textContent=TABS.find(x=>x[0]===tab)[1];
 $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}" class="${k===tab?'on':''}"><span>${i}</span>${l}</button>`).join('');
@@ -686,13 +802,13 @@ if(t==='does'||t==='bucks'||t==='cust'){const x=codes(t)[r.c];if(x&&x.id!==r.id)
 if(t==='sales'){if(!(r.n>=1))return 'عدد الأرانب لازم يكون 1 على الأقل';if(!(r.w>0))return 'الوزن لازم يكون أكبر من صفر'}
 if(t==='exp'&&!(r.a>0))return 'المبلغ لازم يكون أكبر من صفر';
 return ''}
-function save(){if(!FS)return;const{t,id}=FS;const r=clean(t,{...collect(t),id:id||undefined});if(id&&(t==='does'||t==='bucks'||t==='cust')){const o0=byId(t).get(id);if(o0)r.c=o0.c}const e=validate(t,r,!id,id?byId(t).get(id):null);if(e){$('#er').textContent=e;return}
-if(t==='br'){const o0=id?byId(t).get(id):null;if(Core.isDone(r)&&!(o0&&Core.isDone(o0))&&!FS.armed){FS.armed=true;$('#er').textContent='⚠ الحفظ هيقفل الدورة دي نهائيًا — مش هتقدر تعدّل التواريخ والنتايج بعد كده (الأعداد والملاحظات بس). لو متأكد اضغط «تأكيد وقفل الدورة».';$('#sv').textContent='تأكيد وقفل الدورة';return}}
+function save(){if(!FS)return;const{t,id}=FS;const r=clean(t,{...collect(t),id:id||undefined});if(id&&(t==='does'||t==='bucks'||t==='cust')){const o0=byId(t).get(id);if(o0)r.c=o0.c}const e=validate(t,r,!id,id?byId(t).get(id):null);if(e){$('#er').textContent=e;try{SFX.play('error')}catch(_){}return}
+if(t==='br'){const o0=id?byId(t).get(id):null;if(Core.isDone(r)&&!(o0&&Core.isDone(o0))&&!FS.armed){FS.armed=true;try{SFX.play('warn')}catch(_){}$('#er').textContent='⚠ الحفظ هيقفل الدورة دي نهائيًا — مش هتقدر تعدّل التواريخ والنتايج بعد كده (الأعداد والملاحظات بس). لو متأكد اضغط «تأكيد وقفل الدورة».';$('#sv').textContent='تأكيد وقفل الدورة';return}}
 if(t==='sales'&&r.cu&&!codes('cust')[r.cu])put('cust',clean('cust',{c:r.cu}));
 const y0=FS.y!=null?FS.y:scrollY;put(t,r);closeSheet();toast('تم الحفظ ✓');render();keepY(y0)}
 function delRec(){if(!FS||!FS.id)return;const{t,id}=FS,r=byId(t).get(id);if(!r)return;let n=0;
 if(t==='does')n=rows('br').filter(x=>x.m===r.c).length;if(t==='bucks')n=rows('br').filter(x=>x.b===r.c).length;if(t==='cust')n=rows('sales').filter(x=>x.cu===r.c).length;
-if(n){$('#er').textContent=`لا يمكن الحذف لأنه مرتبط بـ ${n} سجل.`+(t==='cust'?'':' غيّر الحالة إلى «مستبعد» بدل الحذف.');return}
+if(n){try{SFX.play('error')}catch(_){}$('#er').textContent=`لا يمكن الحذف لأنه مرتبط بـ ${n} سجل.`+(t==='cust'?'':' غيّر الحالة إلى «مستبعد» بدل الحذف.');return}
 const y0=FS&&FS.y!=null?FS.y:scrollY;del(t,id);closeSheet();toast('تم الحذف');render();keepY(y0)}
 function quickVac(s){const[t,id,f]=s.split('|'),r=byId(t).get(id);if(!r)return;const old=r[f],y0=scrollY;put(t,{...r,[f]:todayS()});render();keepY(y0);
 toast('تم تسجيل التحصين ✓',()=>{const c=byId(t).get(id);if(!c)return;const n={...c};if(old==null)delete n[f];else n[f]=old;put(t,n);render()})}
@@ -751,6 +867,8 @@ function doAct(a,el){if(a==='shpv'){shOpen=true;return refreshToday()}
 if(a==='shhd'){shOpen=false;return refreshToday(1)}
 if(a==='sdt'){sd=+el.dataset.d?F2(T0()+1):'';tl=20;return refreshToday(1)}
 if(a==='shsend')return shareDay();
+if(a==='sfx'){SFX.set(!SFX.cfg.on);const y=scrollY;render();keepY(y);if(SFX.cfg.on)SFX.play('success');return}
+if(a==='sfxv'){SFX.vol();const y=scrollY;render();keepY(y);SFX.play('tap');return}
 if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabled)return;e.value=e.value?'':todayS();e.dispatchEvent(new Event('change',{bubbles:true}));return}
 if(a==='newbr'){openForm('br',null,{m:el.dataset.m},FLD.buck);return}
 if(a==='retry')return retryBoot();if(a==='reload')return location.reload();if(a==='rerender'){render();return}if(a==='rawbk')return rawBackup();if(a==='nosave'){loadErr=null;render();return}if(a==='upd')return updateApp();if(a==='fupd')return forceUpdate();if(a==='svc')return saveAllCfg();if(a==='nf')return enableNotif();if(a==='nt')return notifyDue(1);if(a==='ics')return exportIcs();if(a==='shr')return shareApp();if(a==='ins')return installApp();
@@ -765,6 +883,7 @@ if(a==='rst'){if(!el.dataset.arm){el.dataset.arm='1';el.textContent='اضغط م
 const NP=()=>'Notification' in window?Notification.permission:'na';
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(tab==='set'&&!FS)render()});addEventListener('appinstalled',()=>{dip=null});
+function sfxV(){const c=SFX.cfg,L=['','منخفض','متوسط','عالي'];return `<h3>الأصوات</h3><div class="cd"><b>أصوات التطبيق: ${c.on?'شغّالة 🔊':'مقفولة 🔇'}</b><div class="mu">أصوات خفيفة عند الضغط والتنقل بين التابات والفلاتر والحفظ والتحديث بالسحب.</div></div><div class="acts"><button class="btn${c.on?'':' s'}" data-act="sfx">${c.on?'قفل الأصوات':'تشغيل الأصوات'}</button>${c.on?`<button class="btn s" data-act="sfxv">مستوى الصوت: ${L[c.v]}</button>`:''}</div>`}
 function notifV(){const p=NP(),ios=/iphone|ipad/i.test(navigator.userAgent);
 const st=p==='granted'?'✅ إشعارات الجوال مفعّلة':p==='denied'?'⛔ الإشعارات مرفوضة — فعّلها من إعدادات الجوال':'🔕 الإشعارات غير مفعّلة';
 return `<h3>التنبيهات على الجوال</h3><div class="cd"><b>${st}</b><div class="mu">${ios&&!standalone()?'على الآيفون: ثبّت التطبيق الأول (مشاركة ← إضافة إلى الشاشة الرئيسية) وافتحه من الأيقونة عشان الإشعارات تشتغل.':'بيوصلك إشعار بالمواعيد العاجلة لما تفتح التطبيق، وكمان كل يوم تلقائيًا على أندرويد.<br>لتغيير نغمة الإشعار: إعدادات الجوال ← التطبيقات ← Rabbit Farm ← الإشعارات ← الصوت.'}</div></div><div class="acts"><button class="btn" data-act="nf">تفعيل الإشعارات</button><button class="btn s" data-act="nt">إشعار تجريبي</button></div>
