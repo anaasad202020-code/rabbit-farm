@@ -27,7 +27,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
-var NOINT=/FBAN|FBAV|FB_IAB|FBIOS|Orca|Messenger|Instagram|Snapchat|MicroMessenger|Line\//i.test(navigator.userAgent),W=null,nl=String.fromCharCode(10),S={},E={},K='';
+var UA=navigator.userAgent,NOINT=/FBAN|FBAV|FB4A|FB_IAB|FBIOS|Orca|Messenger|Instagram|Snapchat|MicroMessenger|Line\/|Twitter|TikTok|musical_ly|BytedanceWebview/i.test(UA)||(/Android/i.test(UA)&&(/;\s*wv\)/i.test(UA)||(/Version\/\d+\.\d+/.test(UA)&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Firefox/i.test(UA)))),W=null,nl=String.fromCharCode(10),S={},E={},K='';
 function hs(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return('0000000'+(h>>>0).toString(36)).slice(-7)}
 function sv(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function g(i){return document.getElementById(i)}
@@ -81,15 +81,15 @@ g('ov').hidden=false;cp(1)}
 function cp(q){var t=g('mt'),ok=false;try{t.removeAttribute('readonly');t.focus();t.select();t.setSelectionRange(0,99999);ok=document.execCommand('copy');t.setAttribute('readonly','')}catch(x){}
 if(!ok){try{navigator.clipboard.writeText(t.value).catch(function(){});ok=true}catch(x){}}
 g('cpm').textContent=ok?'✅ اتنسخت — ارجع للمحادثة والصقها':(q?'':'اضغط مطوّلاً على النص واختار نسخ')}
+function cpl(el){var t=document.createElement('textarea'),ok=false;t.value=location.href;t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);try{t.focus();t.select();t.setSelectionRange(0,99999);ok=document.execCommand('copy')}catch(x){}document.body.removeChild(t);if(!ok){try{navigator.clipboard.writeText(location.href);ok=true}catch(x){}}if(el)el.textContent=ok?'✅ اللينك اتنسخ — الصقه في Chrome':'اضغط مطوّلاً على شريط العنوان وانسخ اللينك'}
 function send(){var f=check(),m,b=g('bn');if(f>=0){draw();b.hidden=false;b.textContent='فيه بيانات ناقصة — راجع الكروت الحمراء';var el=g('c'+f);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});return}
 b.hidden=true;m=build();try{navigator.clipboard&&navigator.clipboard.writeText(m).catch(function(){})}catch(e){}
 if(navigator.share){navigator.share({title:'نتيجة المهام',text:m}).catch(function(e){if(!e||e.name!=='AbortError')fb(m)});return}
-if(/Android/i.test(navigator.userAgent)&&!NOINT){var t0=Date.now();try{location.href='intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(m)+';end'}catch(x){}setTimeout(function(){fb(m)},1500);return}
 fb(m)}
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
 if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
-else if(a==='send')send();else if(a==='cl')g('ov').hidden=true;else if(a==='cp')cp()});
+else if(a==='send')send();else if(a==='cl')g('ov').hidden=true;else if(a==='cp')cp();else if(a==='cpl')cpl(el)});
 document.addEventListener('change',function(e){var el=e.target,i;if(el.getAttribute&&el.getAttribute('data-a')==='bs'){i=+el.getAttribute('data-i');S[i].b=el.value;delete E[i];sv();draw()}});
 function init(){K='rf_w2_'+W.date+'_'+W.tasks.length+'_'+hs(W.tasks.map(function(t){return t.a+t.code+t.rid}).join('|'));
 try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){S={}}
@@ -105,7 +105,7 @@ if(!window.DecompressionStream){fail('المتصفح قديم — افتح ال�
 new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function(t){W=JSON.parse(t);init()}).catch(function(){fail('اللينك مش سليم — اطلب منه يبعته تاني')})}
 
 function chromeUrl(){return 'intent://'+location.host+location.pathname+location.search+location.hash+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end'}
-(function(){try{if(!/Android/i.test(navigator.userAgent)||NOINT||location.protocol!=='https:')return;var b=g('cb');b.style.cssText='background:#fcf1cf;color:#5b4300;padding:10px;margin:8px;border-radius:10px;font-size:15px;line-height:1.7;text-align:center';
+(function(){try{if(NOINT){var c=g('cb');c.style.cssText='background:#fcf1cf;color:#5b4300;padding:10px;margin:8px;border-radius:10px;font-size:15px;line-height:1.7;text-align:center';c.innerHTML='الصفحة مفتوحة جوه تطبيق (ماسنجر/فيسبوك…). تقدر تكمّل وفي الآخر هتنسخ الرسالة وتلصقها، أو دوس ⋯ فوق ← «فتح في المتصفح» علشان الإرسال يتم بضغطة واحدة.<br><button class="ob x" data-a="cpl" style="margin-top:6px">📋 نسخ اللينك</button>';c.hidden=false;return}if(!/Android/i.test(navigator.userAgent)||location.protocol!=='https:')return;var b=g('cb');b.style.cssText='background:#fcf1cf;color:#5b4300;padding:10px;margin:8px;border-radius:10px;font-size:15px;line-height:1.7;text-align:center';
 b.innerHTML='لو الشير مش بيشتغل: <a href="'+chromeUrl()+'" style="color:#0c6a53;font-weight:700">🌐 افتح في Chrome</a>';b.hidden=false}catch(e){}})();
 boot();
 </script></body></html>
