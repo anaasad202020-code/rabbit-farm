@@ -1,4 +1,6 @@
 importScripts('core.js');
+/* v86 — removed the explanatory texts under the share buttons and in the import card. */
+/* v85 — «شير لينك»: the tasks as a link to worker.html (opens in a real browser, so the phone's share menu works); the offline file's send panel now puts «نسخ الرسالة» first because WhatsApp's built-in viewer blocks sharing and links. */
 /* v84 — the offline tasks file now sends from any app/browser (WhatsApp, Messenger…): when the phone's share sheet isn't available it opens a panel with share / WhatsApp / Messenger / Telegram / SMS / copy. */
 /* v83 — share as an offline interactive tasks file (and picture), both grouped in sections by action; new «استيراد النتائج» (paste the worker's reply → preview → confirm → undo). */
 /* v82 — share buttons (شير / مشاركة التطبيق) now make a sound. */
@@ -29,7 +31,7 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v84',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'];
+const V='rf-v86',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);

@@ -242,7 +242,7 @@ function kind(e){
  if('ddv' in d)return 'pick';
  if('act' in d){var a=d.act;
   if(a==='sfx'||a==='sfxv'||a==='svc')return null;
-  if(a==='shsend'||a==='shr'||a==='shfile')return 'send';
+  if(a==='shsend'||a==='shr'||a==='shfile'||a==='shlink')return 'send';
   if(a==='newbr')return 'open';
   if(a==='shpv'||a==='upd'||a==='fupd'||a==='reload'||a==='retry'||a==='rerender')return 'refresh';
   if(a==='sdt')return 'chip';
@@ -297,7 +297,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='84';
+const VER='86';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -585,7 +585,7 @@ function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.f
 const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم',group:1}};
 function shText(){return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),TS(),shOpts())}
 function shareCard(){const sv=SDV(),n=TS()-T0(),isT=n<=0,isB=n===1,mn=todayS();
-return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">🖼 شير صورة</button><button type="button" class="btn" data-act="shfile">📎 شير ملف تفاعلي</button></div><div class="mu">«ملف تفاعلي»: بيتفتح عند العامل من غير إنترنت، وبعد ما يخلّص يبعتلك النتيجة كرسالة — انسخها واستوردها من «استيراد النتائج» تحت.</div></div>`}
+return `<div class="cd" id="shc"><b>📤 شير المهام</b><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">🖼 شير صورة</button><button type="button" class="btn" data-act="shfile">📎 شير ملف (أوفلاين)</button><button type="button" class="btn" data-act="shlink">🔗 شير لينك</button></div></div>`}
 /* the preview button: drop every cached alert list, rebuild the whole today screen (top boxes, action chips, list) from the current filters, then show the message — no pull-to-refresh needed */
 const F2=n=>new Date(n*864e5).toISOString().slice(0,10);
 function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;render();if(keep)keepY(y);else{keepY(y);const e=$('#shi');if(e&&!e.hidden){try{e.scrollIntoView({block:'nearest'})}catch(x){}}}}
@@ -663,17 +663,15 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .bx{background:#fff;width:100%;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}.bx b{font-size:18px}
 .bx textarea{width:100%;font:inherit;font-size:14px;border:1px solid #d9e2dc;border-radius:10px;padding:8px}
 .ob{display:block;text-align:center;text-decoration:none;border:2px solid #c9d6cf;background:#fff;color:#14241c;border-radius:12px;padding:13px;font-size:17px;font-weight:700;width:100%}
-.ob.p{background:#0c6a53;color:#fff;border-color:#0c6a53}.ob.x{color:#5f7066;font-weight:500}.cm{color:#1f7a3f;font-weight:700;text-align:center}
+.ob.p{background:#0c6a53;color:#fff;border-color:#0c6a53}.ob.x{color:#5f7066;font-weight:500}.cm{color:#1f7a3f;font-weight:700;text-align:center}.nt{background:#fcf1cf;color:#5b4300;border-radius:10px;padding:10px;font-size:15px;line-height:1.7}details summary{padding:10px 2px;font-weight:700;cursor:pointer}details .ob{margin-top:8px}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
 <div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
-var W=__DATA__,nl=String.fromCharCode(10),S={},E={},K='rf_w2_'+W.date+'_'+W.tasks.length;
+var W=__DATA__,nl=String.fromCharCode(10),S={},E={},K='';
 function hs(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return('0000000'+(h>>>0).toString(36)).slice(-7)}
-K+='_'+hs(W.tasks.map(function(t){return t.a+t.code+t.rid}).join('|'));
-try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){S={}}
 function sv(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function g(i){return document.getElementById(i)}
 function esc(s){return String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;')}
@@ -716,15 +714,16 @@ function check(){var i,s,f=-1;E={};for(i=0;i<W.tasks.length;i++){s=S[i];if(!s)co
 if(s.st==='B'&&!(s.a+s.d>0))E[i]='حدّد عدد المواليد (أحياء / نافق)';
 if(s.st==='T'&&!s.b)E[i]='اختار رقم الذكر'}
 for(i in E){if(f<0||+i<f)f=+i}return f}
-function fb(m){var e=encodeURIComponent(m),an=/Android/i.test(navigator.userAgent),it='intent:#Intent;action=android.intent.action.SEND;type=text/plain;',h='<div class="bx"><b>ابعت النتيجة بأي طريقة</b><textarea id="mt" readonly rows="5">'+esc(m)+'</textarea>';
-if(an)h+='<a class="ob p" href="'+it+'S.android.intent.extra.TEXT='+e+';end">📤 مشاركة (اختار أي تطبيق)</a>';
-h+='<a class="ob" href="https://wa.me/?text='+e+'">💬 واتساب</a>';
-if(an)h+='<a class="ob" href="'+it+'package=com.facebook.orca;S.android.intent.extra.TEXT='+e+';end">🟦 ماسنجر</a>';
-h+='<a class="ob" href="https://t.me/share/url?url=%20&text='+e+'">✈️ تليجرام</a><a class="ob" href="sms:?&body='+e+'">✉️ رسالة SMS</a><button class="ob" data-a="cp">📋 نسخ الرسالة (وبعدين الصقها في أي تطبيق)</button><button class="ob x" data-a="cl">إغلاق</button><div class="cm" id="cpm"></div></div>';
-g('ov').innerHTML=h;g('ov').hidden=false}
-function cp(){var t=g('mt'),ok=false;try{t.removeAttribute('readonly');t.focus();t.select();t.setSelectionRange(0,99999);ok=document.execCommand('copy');t.setAttribute('readonly','')}catch(x){}
+function fb(m){var e=encodeURIComponent(m),an=/Android/i.test(navigator.userAgent),it='intent:#Intent;action=android.intent.action.SEND;type=text/plain;',web=location.protocol==='https:'||location.protocol==='http:',l='';
+if(an)l+='<a class="ob" href="'+it+'S.android.intent.extra.TEXT='+e+';end">📤 مشاركة (اختار أي تطبيق)</a>';
+l+='<a class="ob" href="https://wa.me/?text='+e+'">💬 واتساب</a>';
+if(an)l+='<a class="ob" href="'+it+'package=com.facebook.orca;S.android.intent.extra.TEXT='+e+';end">🟦 ماسنجر</a>';
+l+='<a class="ob" href="https://t.me/share/url?url=%20&text='+e+'">✈️ تليجرام</a><a class="ob" href="sms:?&body='+e+'">✉️ رسالة SMS</a>';
+g('ov').innerHTML='<div class="bx"><b>ابعت النتيجة</b><div class="nt">الصفحة دي مفتوحة جوه واتساب (أو متصفح مصغّر) وده بيمنع قايمة الشير. أسهل حل: دوس <b>نسخ الرسالة</b> ← ارجع لواتساب بزرار الرجوع ← الصق الرسالة في المحادثة وابعتها.'+(web?' أو دوس ⋮ فوق واختار «فتح في Chrome» وبعدين دوس إرسال تاني فتفتح قايمة الشير.':'')+'</div><button class="ob p" data-a="cp">📋 نسخ الرسالة</button><div class="cm" id="cpm"></div><textarea id="mt" readonly rows="4">'+esc(m)+'</textarea><details><summary>طرق تانية (ممكن واتساب يمنعها)</summary>'+l+'</details><button class="ob x" data-a="cl">إغلاق</button></div>';
+g('ov').hidden=false;cp(1)}
+function cp(q){var t=g('mt'),ok=false;try{t.removeAttribute('readonly');t.focus();t.select();t.setSelectionRange(0,99999);ok=document.execCommand('copy');t.setAttribute('readonly','')}catch(x){}
 if(!ok){try{navigator.clipboard.writeText(t.value);ok=true}catch(x){}}
-g('cpm').textContent=ok?'✅ اتنسخت — افتح أي تطبيق والصقها':'اضغط مطوّلاً على النص واختار نسخ'}
+g('cpm').textContent=ok?'✅ اتنسخت — ارجع لواتساب والصقها':(q?'':'اضغط مطوّلاً على النص واختار نسخ')}
 function send(){var f=check(),m,b=g('bn');if(f>=0){draw();b.hidden=false;b.textContent='فيه بيانات ناقصة — راجع الكروت الحمراء';var el=g('c'+f);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});return}
 b.hidden=true;m=build();try{navigator.clipboard&&navigator.clipboard.writeText(m)}catch(e){}
 if(navigator.share){navigator.share({title:'نتيجة المهام',text:m}).catch(function(e){if(!e||e.name!=='AbortError')fb(m)});return}fb(m)}
@@ -733,23 +732,47 @@ if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
 else if(a==='send')send();else if(a==='cl')g('ov').hidden=true;else if(a==='cp')cp()});
 document.addEventListener('change',function(e){var el=e.target,i;if(el.getAttribute&&el.getAttribute('data-a')==='bs'){i=+el.getAttribute('data-i');S[i].b=el.value;delete E[i];sv();draw()}});
-g('h1').textContent='📋 مهام '+W.hd;g('h2').textContent='🗓 '+W.lab;g('h3').textContent=W.label?'🔎 '+W.label:'';g('h3').hidden=!W.label;
-draw();
+function init(){K='rf_w2_'+W.date+'_'+W.tasks.length+'_'+hs(W.tasks.map(function(t){return t.a+t.code+t.rid}).join('|'));
+try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){S={}}
+g('h1').textContent='📋 مهام '+W.hd;g('h2').textContent='🗓 '+W.lab;g('h3').textContent=W.label?'🔎 '+W.label:'';g('h3').hidden=!W.label;draw()}
+function fail(t){g('app').innerHTML='<div class="c"><div class="er">'+esc(t)+'</div></div>';g('sd').disabled=true}
+function b2u(s){var b,u,i;s=s.split('-').join('+').split('_').join('/');while(s.length%4)s+='=';b=atob(s);u=new Uint8Array(b.length);for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function boot(){var m,k,u;if(W){init();return}
+m=(location.hash||'').slice(1);k=m.charAt(0);
+if(m.charAt(1)!=='='||(k!=='d'&&k!=='c')){fail('اللينك ناقص — اطلب من صاحب المزرعة يبعته تاني');return}
+try{u=b2u(m.slice(2))}catch(e){fail('اللينك مش سليم — اطلب منه يبعته تاني');return}
+if(k==='d'){try{W=JSON.parse(new TextDecoder().decode(u));init()}catch(e){fail('اللينك مش سليم — اطلب منه يبعته تاني')}return}
+if(!window.DecompressionStream){fail('المتصفح قديم — افتح اللينك من Chrome');return}
+new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function(t){W=JSON.parse(t);init()}).catch(function(){fail('اللينك مش سليم — اطلب منه يبعته تاني')})}
+boot();
 <\/script></body></html>
 `;
 function wkTasks(L,o){return Core.viewTasks(L,TS(),o).map((x,i)=>{const bk=x.ty==='b',rec=x.rid?byId('br').get(x.rid):null,a=x.a||'';
 const k=a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done';
 return{n:i+1,a,code:x.code,rid:x.rid||'',x:a==='vac'?x.vt+'-'+x.vk:'',txt:x.txt,g:x.g||'',k,al:rec&&rec.al!=null&&a==='wean'?+rec.al:null,
 who:(bk?'الذكر رقم ':'الأم رقم ')+x.code,lbl:(WK_LBL[a]||'إجراء')+(a==='vac'?(x.vk==='b'?' بكتيري':' فيروسي'):'')}})}
+function tasksData(){const L=todayL(ts,tf,Core.searchTokens(tq)),o=shOpts(),d=Core.viewData(L,TS(),o),tasks=wkTasks(L,o);
+if(!tasks.length){toast('مفيش مهام تتشارك في العرض الحالي');return null}
+return{v:2,date:F2(TS()),lab:d.lab,hd:d.HD,label:d.label,tasks,bucks:rows('bucks').filter(act).map(r=>r.c).sort(cmpC)}}
 async function shareTasksFile(){dropT();
-try{const L=todayL(ts,tf,Core.searchTokens(tq)),o=shOpts(),d=Core.viewData(L,TS(),o),tasks=wkTasks(L,o);
-if(!tasks.length){toast('مفيش مهام تتشارك في العرض الحالي');return}
-const data={v:2,date:F2(TS()),lab:d.lab,hd:d.HD,label:d.label,tasks,bucks:rows('bucks').filter(act).map(r=>r.c).sort(cmpC)};
+try{const data=tasksData();if(!data)return;
 const html=WK_TPL.replace('__DATA__',()=>JSON.stringify(data).replace(/</g,'\\u003c')),name='rabbit-tasks-'+data.date+'.html';
 let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.html',{type:'text/html'})]}))}catch(e){}
 const r=await shareFile(name,'text/html',html,'المهام المطلوبة');
 if(r===1&&!can)toast('اتحمّل الملف على الجوال — ابعته للعامل (واتساب / ماسنجر / أي تطبيق)');else if(r===0)toast('تعذّر تجهيز الملف')}
 catch(e){dg('tasks file failed: '+((e&&e.message)||e));toast('تعذّر تجهيز الملف')}}
+/* v85: the same tasks as a LINK to worker.html (next to index.html). A link opens in a real browser where the phone's own share menu works; the data travels inside the link (#c=… compressed, #d=… plain). */
+const b64u=b=>{let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).split('+').join('-').split('/').join('_').replace(/=+$/,'')};
+async function tasksLink(data){const raw=new TextEncoder().encode(JSON.stringify(data));let k='d',b=raw;
+if(window.CompressionStream){try{b=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());k='c'}catch(e){b=raw;k='d'}}
+return new URL('worker.html',location.href.split('#')[0]).href+'#'+k+'='+b64u(b)}
+async function shareTasksLink(){dropT();
+try{if(!/^https?:$/.test(location.protocol)){toast('اللينك محتاج التطبيق يكون مفتوح من رابط على الإنترنت — استخدم «شير ملف» دلوقتي');return}
+const data=tasksData();if(!data)return;const url=await tasksLink(data),tx='افتح اللينك ونفّذ المهام ثم دوس «إرسال النتيجة»';
+try{if(navigator.share){await navigator.share({title:'المهام المطلوبة',text:tx,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+let cp=0;try{await navigator.clipboard.writeText(tx+'\n'+url);cp=1}catch(e){}
+if(cp)toast('اتنسخ اللينك — الصقه في أي تطبيق وابعته');else{window.open('https://wa.me/?text='+encodeURIComponent(tx+'\n'+url),'_blank','noopener')}}
+catch(e){dg('tasks link failed: '+((e&&e.message)||e));toast('تعذّر تجهيز اللينك')}}
 /* ---- import ---- */
 const IMPK='rf_imp',jst=o=>JSON.stringify(o,Object.keys(o||{}).sort());
 const impLogGet=()=>{try{const a=JSON.parse(localStorage.getItem(IMPK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
@@ -835,7 +858,7 @@ if(o.before)put(o.t,o.before);else del(o.t,o.id);n++}
 e.undone=1;impLogSet(L);const sh=!$('#sheet').hidden&&IM;if(sh){IM.res=null;impRender()}const y0=scrollY;render();keepY(y0);
 toast(b?'اتراجع عن '+n+' — و'+b+' ما اتراجعش لأن السجل اتعدّل بعد الاستيراد':'اتراجع عن الاستيراد ('+n+') ✓')}
 function importCard(){const l=impLogGet().filter(x=>!x.undone)[0];
-return `<div class="cd" id="imc"><b>📥 استيراد النتائج</b><div class="mu">الصق رسالة العامل بعد ما يخلّص، وراجع النتيجة قبل التسجيل — وتقدر تتراجع بعدها.</div><div class="acts"><button type="button" class="btn" data-act="imp">📥 استيراد النتائج</button>${l?`<button type="button" class="btn s" data-act="impu" data-id="${esc(l.id)}">↩ تراجع عن آخر استيراد (${l.ops.length})</button>`:''}</div></div>`}
+return `<div class="cd" id="imc"><div class="acts"><button type="button" class="btn" data-act="imp">📥 استيراد النتائج</button>${l?`<button type="button" class="btn s" data-act="impu" data-id="${esc(l.id)}">↩ تراجع عن آخر استيراد (${l.ops.length})</button>`:''}</div></div>`}
 document.addEventListener('input',e=>{const t=e.target;if(IM&&t&&t.id==='imt'&&!$('#sheet').hidden){IM.txt=t.value;IM.pk='';IM.res=null;impRender()}});
 document.addEventListener('change',e=>{const t=e.target;if(!IM||!t||$('#sheet').hidden)return;
 if(t.id==='imd'){IM.date=t.value;impRender()}
@@ -1085,7 +1108,7 @@ catch(e){toast('مفيش اتصال كويس بالإنترنت دلوقتي —
 try{for(const k of(await caches.keys()).filter(k=>/^rf-v/.test(k))){const c=await caches.open(k);for(const[f,r]of got){await c.put(f,r.clone());if(f==='index.html')await c.put('./',r.clone())}}
 const reg=await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update().catch(()=>0),new Promise(r=>setTimeout(r,8000))])}catch(e){dg('update swap failed: '+((e&&e.message)||e))}
 location.reload()}
-function doAct(a,el){if(a==='shfile')return shareTasksFile();if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
+function doAct(a,el){if(a==='shfile')return shareTasksFile();if(a==='shlink')return shareTasksLink();if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
 if(a==='shpv'){shOpen=true;return refreshToday()}
 if(a==='shhd'){shOpen=false;return refreshToday(1)}
