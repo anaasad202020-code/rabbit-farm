@@ -163,7 +163,7 @@ button.cd.mg .tg{margin:10px 0 0}
 <script src="core.js"></script>
 
 <script id="sfx">
-/* v77 — app sounds: tiny synthesized UI sounds (Web Audio, no audio files). Settings -> الأصوات to turn off / change level. */
+/* v81 — release sound + chime after the page is back (sound only, never touches the refresh). v80 — nothing runs at the moment of refresh. v79 — softer open/tab/refresh sounds, date-picker sounds; the phone's own pull-to-refresh is untouched (sounds only listen). v77 — app sounds: tiny synthesized UI sounds (Web Audio, no audio files). Settings -> الأصوات to turn off / change level. */
 (function(){
 'use strict';
 var KEY='rf_sfx',ctx=null,out=null,nz=null,last={},cfg={on:1,v:2},VOL={1:.45,2:.8,3:1.25};
@@ -196,20 +196,20 @@ function noise(t,dur,o){o=o||{};var c=ctx,s=c.createBufferSource(),f=c.createBiq
 var S={
  tap:function(t){osc(t,720,.07,{to:430,g:.16,a:.002});noise(t,.025,{ft:'highpass',f1:3500,g:.03,a:.001})},
  chip:function(t){osc(t,900,.055,{type:'triangle',g:.12,a:.002})},
- tab:function(t){osc(t,523.25,.09,{g:.13});osc(t+.055,783.99,.15,{g:.13})},
+ tab:function(t){osc(t,330,.075,{type:'triangle',to:235,g:.17,a:.002});noise(t,.03,{f1:2200,q:.8,g:.025,a:.002})},
  on:function(t){osc(t,660,.09,{to:990,g:.15})},
  off:function(t){osc(t,880,.09,{to:560,g:.13})},
  pick:function(t){osc(t,620,.07,{to:830,g:.13})},
  more:function(t){osc(t,500,.07,{to:700,g:.12});osc(t+.06,700,.09,{to:950,g:.12})},
- open:function(t){noise(t,.2,{f1:350,f2:1800,q:.9,g:.07,a:.04});osc(t,330,.18,{to:620,g:.09,a:.02})},
- close:function(t){noise(t,.18,{f1:1600,f2:300,q:.9,g:.06,a:.02});osc(t,560,.16,{to:300,g:.08,a:.01})},
+ open:function(t){osc(t,392,.12,{to:523.25,g:.11,a:.012});osc(t,784,.1,{type:'triangle',to:1046.5,g:.03,a:.012})},
+ close:function(t){osc(t,523.25,.11,{to:370,g:.1,a:.006})},
  success:function(t){[523.25,659.25,783.99].forEach(function(f,i){osc(t+i*.075,f,i===2?.32:.14,{g:.14,a:.006});osc(t+i*.075,f*2,i===2?.2:.1,{type:'triangle',g:.03,a:.006})})},
  error:function(t){osc(t,196,.16,{type:'sawtooth',g:.09,lp:700});osc(t+.13,165,.24,{type:'sawtooth',g:.09,lp:600})},
  warn:function(t){osc(t,740,.18,{g:.14,a:.003});osc(t+.1,740,.2,{g:.1,a:.003})},
  del:function(t){osc(t,520,.22,{type:'triangle',to:150,g:.15});noise(t,.12,{f1:1200,f2:300,g:.05})},
- pull:function(t){osc(t,330,.09,{to:520,g:.12,a:.003});osc(t+.02,1040,.04,{g:.06,a:.002})},
- refresh:function(t){noise(t,.3,{f1:300,f2:2600,q:.8,g:.08,a:.05});osc(t,420,.26,{to:900,g:.09,a:.03});osc(t+.24,1174.66,.2,{g:.1,a:.004})},
- done:function(t){osc(t,784,.12,{g:.12});osc(t+.09,1046.5,.26,{g:.13})}
+ pull:function(t){osc(t,300,.08,{to:430,g:.12,a:.004})},
+ refresh:function(t){osc(t,420,.1,{to:760,g:.13,a:.008});osc(t+.12,560,.13,{to:1020,g:.13,a:.008})},
+ done:function(t){osc(t,659.25,.1,{g:.1});osc(t+.08,880,.18,{g:.1})}
 };
 function play(name,gap){
  if(!cfg.on||!S[name])return;
@@ -217,15 +217,16 @@ function play(name,gap){
  var c=mk();if(!c)return;
  var go=function(){try{S[name](c.currentTime+.005)}catch(e){}};
  if(c.state==='running')go();
- else{var t0=Date.now();try{var p=c.resume();if(p&&p.then)p.then(function(){if(Date.now()-t0<400&&c.state==='running')go()},function(){})}catch(e){}}}
+ else{var t0=Date.now();try{var p=c.resume();if(p&&p.then)p.then(function(){if(Date.now()-t0<1200&&c.state==='running')go()},function(){})}catch(e){}}}
 /* which sound does a tap deserve? (decided BEFORE the app's own handlers run, so a re-render can't change the answer) */
-var SEL='[data-open],[data-add],[data-sub],[data-tf],[data-ts],[data-tmore],[data-more],[data-kmore],[data-kr],[data-vac],[data-go],[data-tab],[data-act],[data-ddo],[data-ddv],#shx,#sv,#dl,#sheet,summary,button,label.btn';
+var SEL='[data-open],[data-add],[data-sub],[data-tf],[data-ts],[data-tmore],[data-more],[data-kmore],[data-kr],[data-vac],[data-go],[data-tab],[data-act],[data-ddo],[data-ddv],#shx,#sv,#dl,#sheet,summary,input[type=date],input[type=time],button,label.btn';
 function kind(e){
  var t=e.target;if(!t||!t.closest)return null;var el=t.closest(SEL);if(!el)return null;var d=el.dataset||{};
  if(el.id==='sheet')return e.target===el?'close':null;
  if(el.id==='shx')return 'close';
  if(el.id==='sv'||'vac' in d)return null;
  if(el.id==='dl')return d.arm?null:'warn';
+ if(el.tagName==='INPUT')return 'chip';
  if('tab' in d||'go' in d)return 'tab';
  if('ts' in d)return el.classList.contains('on')?'off':'on';
  if('tf' in d||'sub' in d||'kr' in d)return 'chip';
@@ -243,30 +244,38 @@ function kind(e){
   return 'tap'}
  if(el.tagName==='SUMMARY')return 'chip';
  return 'tap'}
-document.addEventListener('click',function(e){if(!cfg.on)return;unlock();var k=kind(e);if(k)play(k)},true);
-document.addEventListener('change',function(e){
+document.addEventListener('click',function(e){try{if(!cfg.on)return;unlock();var k=kind(e);if(k)play(k)}catch(x){}},true);
+function pickEv(e){try{
  if(!cfg.on||!e.isTrusted)return;var t=e.target;if(!t||!t.tagName)return;
- if(t.tagName==='SELECT'||t.type==='date')play('pick');
- else if(t.type==='checkbox'||t.type==='radio')play(t.checked?'on':'off')},true);
-/* pull-down at the top of the screen (the phone's own pull-to-refresh): a tick while pulling, a whoosh on release, a chime when the page is back */
-var px=null,py=null,pm=0,pf=0;
-addEventListener('touchstart',function(e){px=py=null;pm=0;pf=0;
- if(!cfg.on||e.touches.length!==1)return;
- var sh=document.getElementById('sheet');if((sh&&!sh.hidden)||document.documentElement.classList.contains('sv'))return;
+ if(t.tagName==='SELECT')play('pick');
+ else if(t.type==='date'||t.type==='time')play('pick',250);
+ else if(e.type==='change'&&(t.type==='checkbox'||t.type==='radio'))play(t.checked?'on':'off')}catch(x){}}
+document.addEventListener('change',pickEv,true);
+document.addEventListener('input',function(e){try{var t=e.target;if(t&&(t.type==='date'||t.type==='time'))pickEv(e)}catch(x){}},true);
+/* a native picker / the phone may pause the sound engine: wake it up whenever the app is back */
+function wake(){try{if(cfg.on&&ctx&&ctx.state!=='running'&&!document.hidden){var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}}catch(x){}}
+addEventListener('focus',wake);addEventListener('pageshow',wake);document.addEventListener('visibilitychange',wake);
+/* pull-down at the top of the screen: the phone's OWN pull-to-refresh is left completely alone (nothing here changes the page, the scroll or the reload).
+   These listeners only LISTEN (passive): a soft tick while pulling and a sound on release (only if the sound engine is already running; nothing is started, stored or changed). */
+var px=null,py=null,cd=0,pf=0;
+function blocked(){var sh=document.getElementById('sheet');return !!((sh&&!sh.hidden)||document.documentElement.classList.contains('sv'))}
+addEventListener('touchstart',function(e){try{px=py=null;cd=0;pf=0;
+ if(!cfg.on||e.touches.length!==1||blocked())return;
  if((window.scrollY||document.documentElement.scrollTop||0)>1)return;
- px=e.touches[0].clientX;py=e.touches[0].clientY},{passive:true});
-addEventListener('touchmove',function(e){if(py==null)return;
+ px=e.touches[0].clientX;py=e.touches[0].clientY}catch(x){px=py=null}},{passive:true});
+addEventListener('touchmove',function(e){try{if(py==null)return;
  var dy=e.touches[0].clientY-py,dx=Math.abs(e.touches[0].clientX-px);
  if(dy<-8||(dx>24&&dx>dy*.8)){py=null;return}
- if(dy>pm)pm=dy;
- if(pm>=70&&!pf){pf=1;play('pull',400)}},{passive:true});
+ if(dy>cd)cd=dy;
+ if(cd>=70&&!pf){pf=1;play('pull',400)}}catch(x){py=null}},{passive:true});
 addEventListener('touchend',function(){
- if(py!=null&&pf&&pm>=110){try{sessionStorage.setItem('rf_ptr',String(Date.now()))}catch(e){}unlock();play('refresh',400)}
- px=py=null;pm=0;pf=0},{passive:true});
-addEventListener('touchcancel',function(){px=py=null;pm=0;pf=0},{passive:true});
-addEventListener('load',function(){setTimeout(function(){
- var t=0;try{t=+sessionStorage.getItem('rf_ptr')||0;sessionStorage.removeItem('rf_ptr')}catch(e){}
- if(t&&Date.now()-t<10000)play('done',300)},700)});
+ try{if(py!=null&&pf&&cd>=110&&ctx&&ctx.state==='running')play('refresh',400)}catch(x){}
+ px=py=null;cd=0;pf=0},{passive:true});
+addEventListener('touchcancel',function(){px=py=null;cd=0;pf=0},{passive:true});
+/* after the page comes back from a refresh: one soft chime. Read-only (just asks the browser how the page was opened), nothing is stored or changed. */
+addEventListener('load',function(){try{if(!cfg.on)return;
+ var n=window.performance&&performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+ if(n&&n.type==='reload')setTimeout(function(){try{play('done',300)}catch(x){}},600)}catch(x){}});
 window.SFX={
  cfg:cfg,play:play,unlock:unlock,toast:function(m){
   m=String(m||'');var k=/(تعذّر|خطأ|مفيش اتصال|غير متاح|مش آمن|غير صالحة|لا يمكن|لازم|لم يتم|مش موجودة|مفيش نسخة|فعّل الإشعارات|مش بيدعم)/.test(m)?'error'
@@ -281,7 +290,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='77';
+const VER='81';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -867,8 +876,8 @@ function doAct(a,el){if(a==='shpv'){shOpen=true;return refreshToday()}
 if(a==='shhd'){shOpen=false;return refreshToday(1)}
 if(a==='sdt'){sd=+el.dataset.d?F2(T0()+1):'';tl=20;return refreshToday(1)}
 if(a==='shsend')return shareDay();
-if(a==='sfx'){SFX.set(!SFX.cfg.on);const y=scrollY;render();keepY(y);if(SFX.cfg.on)SFX.play('success');return}
-if(a==='sfxv'){SFX.vol();const y=scrollY;render();keepY(y);SFX.play('tap');return}
+if(a==='sfx'){if(typeof SFX==='undefined')return;SFX.set(!SFX.cfg.on);const y=scrollY;render();keepY(y);if(SFX.cfg.on)SFX.play('success');return}
+if(a==='sfxv'){if(typeof SFX==='undefined')return;SFX.vol();const y=scrollY;render();keepY(y);SFX.play('tap');return}
 if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabled)return;e.value=e.value?'':todayS();e.dispatchEvent(new Event('change',{bubbles:true}));return}
 if(a==='newbr'){openForm('br',null,{m:el.dataset.m},FLD.buck);return}
 if(a==='retry')return retryBoot();if(a==='reload')return location.reload();if(a==='rerender'){render();return}if(a==='rawbk')return rawBackup();if(a==='nosave'){loadErr=null;render();return}if(a==='upd')return updateApp();if(a==='fupd')return forceUpdate();if(a==='svc')return saveAllCfg();if(a==='nf')return enableNotif();if(a==='nt')return notifyDue(1);if(a==='ics')return exportIcs();if(a==='shr')return shareApp();if(a==='ins')return installApp();
@@ -883,7 +892,7 @@ if(a==='rst'){if(!el.dataset.arm){el.dataset.arm='1';el.textContent='اضغط م
 const NP=()=>'Notification' in window?Notification.permission:'na';
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(tab==='set'&&!FS)render()});addEventListener('appinstalled',()=>{dip=null});
-function sfxV(){const c=SFX.cfg,L=['','منخفض','متوسط','عالي'];return `<h3>الأصوات</h3><div class="cd"><b>أصوات التطبيق: ${c.on?'شغّالة 🔊':'مقفولة 🔇'}</b><div class="mu">أصوات خفيفة عند الضغط والتنقل بين التابات والفلاتر والحفظ والتحديث بالسحب.</div></div><div class="acts"><button class="btn${c.on?'':' s'}" data-act="sfx">${c.on?'قفل الأصوات':'تشغيل الأصوات'}</button>${c.on?`<button class="btn s" data-act="sfxv">مستوى الصوت: ${L[c.v]}</button>`:''}</div>`}
+function sfxV(){if(typeof SFX==='undefined')return '';const c=SFX.cfg,L=['','منخفض','متوسط','عالي'];return `<h3>الأصوات</h3><div class="cd"><b>أصوات التطبيق: ${c.on?'شغّالة 🔊':'مقفولة 🔇'}</b><div class="mu">أصوات خفيفة عند الضغط والتنقل بين التابات والفلاتر والحفظ والتحديث بالسحب.</div></div><div class="acts"><button class="btn${c.on?'':' s'}" data-act="sfx">${c.on?'قفل الأصوات':'تشغيل الأصوات'}</button>${c.on?`<button class="btn s" data-act="sfxv">مستوى الصوت: ${L[c.v]}</button>`:''}</div>`}
 function notifV(){const p=NP(),ios=/iphone|ipad/i.test(navigator.userAgent);
 const st=p==='granted'?'✅ إشعارات الجوال مفعّلة':p==='denied'?'⛔ الإشعارات مرفوضة — فعّلها من إعدادات الجوال':'🔕 الإشعارات غير مفعّلة';
 return `<h3>التنبيهات على الجوال</h3><div class="cd"><b>${st}</b><div class="mu">${ios&&!standalone()?'على الآيفون: ثبّت التطبيق الأول (مشاركة ← إضافة إلى الشاشة الرئيسية) وافتحه من الأيقونة عشان الإشعارات تشتغل.':'بيوصلك إشعار بالمواعيد العاجلة لما تفتح التطبيق، وكمان كل يوم تلقائيًا على أندرويد.<br>لتغيير نغمة الإشعار: إعدادات الجوال ← التطبيقات ← Rabbit Farm ← الإشعارات ← الصوت.'}</div></div><div class="acts"><button class="btn" data-act="nf">تفعيل الإشعارات</button><button class="btn s" data-act="nt">إشعار تجريبي</button></div>
