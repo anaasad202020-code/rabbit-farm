@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>المهام المطلوبة - Rabbit Farm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tajawal,system-ui,Tahoma,sans-serif;background:#f0f4f1;color:#14241c;padding-bottom:96px}
+header{background:#0c6a53;color:#fff;padding:16px 16px 14px}header h1{margin:0 0 6px;font-size:23px}header p{margin:3px 0;font-size:16px;opacity:.95}header .pr{font-weight:700;font-size:18px;opacity:1;margin-top:6px}
+.gh{margin:16px 12px 4px;padding:8px 12px;background:#e3f0e9;color:#0c6a53;border-radius:10px;font-weight:700;font-size:17px;display:flex;justify-content:space-between}
+.c{background:#fff;border:1px solid #d9e2dc;border-radius:14px;margin:8px 12px;padding:12px}
+.c.ok{border-right:6px solid #1f7a3f}.c.no{border-right:6px solid #b4520f}.c.bad{border:2px solid #b42626;background:#fbe8e8}
+.hd{display:flex;gap:10px;align-items:flex-start}.nm{flex:0 0 36px;height:36px;border-radius:50%;background:#bfe6d0;color:#08392d;font-weight:700;display:flex;align-items:center;justify-content:center}
+.t{font-size:17px;line-height:1.5;font-weight:500}.bs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,select{font:inherit}.bs button{flex:1;min-width:90px;border:2px solid #c9d6cf;background:#fff;color:#14241c;border-radius:12px;padding:11px 10px;font-size:16px}
+.bs button.on{background:#0c6a53;color:#fff;border-color:#0c6a53}.bs button.w.on{background:#b4520f;border-color:#b4520f}
+.rw{display:flex;align-items:center;gap:10px;margin-top:10px}.lb{min-width:92px;font-size:15px;color:#5f7066}
+.sp{display:flex;align-items:center;gap:10px;flex:1}.sp b{min-width:34px;text-align:center;font-size:22px}.sp button{flex:0 0 46px;height:46px;border:2px solid #c9d6cf;background:#fff;border-radius:12px;font-size:24px;line-height:1}
+select,input.bi{flex:1;min-height:46px;border:2px solid #c9d6cf;border-radius:12px;padding:0 10px;background:#fff;font-size:16px}
+.er{color:#b42626;font-weight:700;margin-top:8px}.m{text-align:center;color:#5f7066;font-size:14px;margin:14px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
+footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#fff;font-size:19px;font-weight:700;padding:15px}footer button:disabled{background:#9aa9a1}
+#bn{margin:10px 12px;background:#fbe8e8;color:#b42626;border-radius:12px;padding:10px;font-weight:700}
+#ov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:9}#ov[hidden]{display:none}
+.bx{background:#fff;width:100%;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}.bx b{font-size:18px}
+.bx textarea{width:100%;font:inherit;font-size:14px;border:1px solid #d9e2dc;border-radius:10px;padding:8px}
+.ob{display:block;text-align:center;text-decoration:none;border:2px solid #c9d6cf;background:#fff;color:#14241c;border-radius:12px;padding:13px;font-size:17px;font-weight:700;width:100%}
+.ob.p{background:#0c6a53;color:#fff;border-color:#0c6a53}.ob.x{color:#5f7066;font-weight:500}.cm{color:#1f7a3f;font-weight:700;text-align:center}.nt{background:#fcf1cf;color:#5b4300;border-radius:10px;padding:10px;font-size:15px;line-height:1.7}details summary{padding:10px 2px;font-weight:700;cursor:pointer}details .ob{margin-top:8px}
+</style></head><body>
+<header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت</div>
+<footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
+<div id="ov" hidden></div>
+<script>
+var W=null,nl=String.fromCharCode(10),S={},E={},K='';
+function hs(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return('0000000'+(h>>>0).toString(36)).slice(-7)}
+function sv(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function g(i){return document.getElementById(i)}
+function esc(s){return String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;')}
+function bt(i,v,l,c){var on=S[i]&&S[i].st===v;return '<button data-a="st" data-i="'+i+'" data-v="'+v+'" class="'+(c||'')+(on?' on':'')+'">'+l+'</button>'}
+function sp(i,f,l){var x=S[i][f]||0;return '<div class="rw"><span class="lb">'+l+'</span><div class="sp"><button data-a="sp" data-i="'+i+'" data-f="'+f+'" data-d="-1">−</button><b>'+x+'</b><button data-a="sp" data-i="'+i+'" data-f="'+f+'" data-d="1">+</button></div></div>'}
+function bk(i){var s=S[i].b||'',o,j,b;if(!W.bucks.length)return '<div class="rw"><span class="lb">رقم الذكر</span><input class="bi" data-a="bs" data-i="'+i+'" value="'+esc(s)+'"></div>';
+o='<option value="">— اختار الذكر —</option>';for(j=0;j<W.bucks.length;j++){b=W.bucks[j];o+='<option value="'+esc(b)+'"'+(b===s?' selected':'')+'>الذكر رقم '+esc(b)+'</option>'}
+return '<div class="rw"><span class="lb">الذكر</span><select data-a="bs" data-i="'+i+'">'+o+'</select></div>'}
+function draw(){var h='',i,t,s,b,x,n=0,last='';
+for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i]||{};b='';x='';if(s.st)n++;
+if(t.g!==last){last=t.g;var cn=0,j;for(j=0;j<W.tasks.length;j++)if(W.tasks[j].g===last)cn++;h+='<div class="gh"><span>'+esc(last)+'</span><span>'+cn+'</span></div>'}
+if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st==='B')x=sp(i,'a','أحياء')+sp(i,'d','نافق')}
+else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه','w');if(s.st==='W')x=sp(i,'c','عدد المفطومين')}
+else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
+else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
+else if(t.k==='mate'){b=bt(i,'T','✅ تم التلقيح')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i)}
+else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
+h+='<div class="c'+(s.st?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
+g('app').innerHTML=h;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
+function res(i){var t=W.tasks[i],s=S[i];if(!s||!s.st)return null;
+if(s.st==='X')return{r:'X',tx:'لسه ⏳'};
+if(t.k==='birth')return{r:'B'+s.a+'N'+s.d,tx:'ولدت '+s.a+(s.d?' (نافق '+s.d+')':'')+' ✅'};
+if(t.k==='wean')return{r:'W'+s.c,tx:'تم الفطام ('+s.c+' صغار) ✅'};
+if(t.k==='p1')return s.st==='G'?{r:'G',tx:'حامل ✅'}:{r:'E',tx:'فاضية ⚠️'};
+if(t.k==='p2')return s.st==='L'?{r:'L',tx:'لسه عشار ✅'}:{r:'A',tx:'أجهضت ⚠️'};
+if(t.k==='mate')return{r:'T'+s.b,tx:'تم التلقيح (الذكر '+s.b+') ✅'};
+return{r:'Y',tx:'تم ✅'}}
+function build(){var L=['📋 نتيجة مهام '+W.hd+' – '+W.lab],i,r,t,tk=[],id,done=0,pend=[],e=encodeURIComponent,last='',d6,t2;
+if(W.label)L.push('🔎 '+W.label);
+for(i=0;i<W.tasks.length;i++){t=W.tasks[i];r=res(i);if(!r){pend.push(i+1);continue}
+if(t.g!==last){last=t.g;L.push('',last)}
+L.push((i+1)+') '+t.lbl+' '+t.who+': '+r.tx);if(r.r!=='X')done++;
+id=[t.a,t.code,t.rid,t.x].map(e).join('/');if(id.charAt(id.length-1)==='/')id=id.slice(0,-1);
+tk.push(id+'='+e(r.r))}
+if(pend.length)L.push('','❓ ما اتردش عليها: '+pend.join('، '));
+L.push('','✅ اتنفّذ: '+done+' من '+W.tasks.length,'');
+d6=W.date.slice(2,4)+W.date.slice(5,7)+W.date.slice(8,10);t2=tk.join(';');
+L.push('RF2|'+d6+'|'+t2+'|'+hs(d6+'|'+t2));return L.join(nl)}
+function check(){var i,s,f=-1;E={};for(i=0;i<W.tasks.length;i++){s=S[i];if(!s)continue;
+if(s.st==='B'&&!(s.a+s.d>0))E[i]='حدّد عدد المواليد (أحياء / نافق)';
+if(s.st==='T'&&!s.b)E[i]='اختار رقم الذكر'}
+for(i in E){if(f<0||+i<f)f=+i}return f}
+function fb(m){var e=encodeURIComponent(m),an=/Android/i.test(navigator.userAgent),it='intent:#Intent;action=android.intent.action.SEND;type=text/plain;',web=location.protocol==='https:'||location.protocol==='http:',l='';
+l+='<a class="ob" href="https://wa.me/?text='+e+'">💬 واتساب</a>';
+if(an&&web)l='<a class="ob" href="'+chromeUrl()+'">🌐 افتح في Chrome</a>'+l;
+if(an)l+='<a class="ob" href="'+it+'package=com.facebook.orca;S.android.intent.extra.TEXT='+e+';end">🟦 ماسنجر</a>';
+l+='<a class="ob" href="https://t.me/share/url?url=%20&text='+e+'">✈️ تليجرام</a><a class="ob" href="sms:?&body='+e+'">✉️ رسالة SMS</a>';
+g('ov').innerHTML='<div class="bx"><b>ابعت النتيجة</b><div class="nt">الصفحة دي مفتوحة جوه واتساب (أو متصفح مصغّر) وده بيمنع قايمة الشير. أسهل حل: دوس <b>نسخ الرسالة</b> ← ارجع لواتساب بزرار الرجوع ← الصق الرسالة في المحادثة وابعتها.'+(web?' أو دوس ⋮ فوق واختار «فتح في Chrome» وبعدين دوس إرسال تاني فتفتح قايمة الشير.':'')+'</div>'+(an?'<a class="ob p" href="'+it+'S.android.intent.extra.TEXT='+e+';end">📤 مشاركة (اختار أي تطبيق)</a>':'')+'<button class="ob p" data-a="cp">📋 نسخ الرسالة</button><div class="cm" id="cpm"></div><textarea id="mt" readonly rows="4">'+esc(m)+'</textarea><details><summary>طرق تانية</summary>'+l+'</details><button class="ob x" data-a="cl">إغلاق</button></div>';
+g('ov').hidden=false;cp(1)}
+function cp(q){var t=g('mt'),ok=false;try{t.removeAttribute('readonly');t.focus();t.select();t.setSelectionRange(0,99999);ok=document.execCommand('copy');t.setAttribute('readonly','')}catch(x){}
+if(!ok){try{navigator.clipboard.writeText(t.value);ok=true}catch(x){}}
+g('cpm').textContent=ok?'✅ اتنسخت — ارجع لواتساب والصقها':(q?'':'اضغط مطوّلاً على النص واختار نسخ')}
+function send(){var f=check(),m,b=g('bn');if(f>=0){draw();b.hidden=false;b.textContent='فيه بيانات ناقصة — راجع الكروت الحمراء';var el=g('c'+f);if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});return}
+b.hidden=true;m=build();try{navigator.clipboard&&navigator.clipboard.writeText(m)}catch(e){}
+if(navigator.share){navigator.share({title:'نتيجة المهام',text:m}).catch(function(e){if(!e||e.name!=='AbortError')fb(m)});return}
+if(/Android/i.test(navigator.userAgent)){var t0=Date.now();try{location.href='intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(m)+';end'}catch(x){}setTimeout(function(){fb(m)},1500);return}
+fb(m)}
+document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
+if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
+else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
+else if(a==='send')send();else if(a==='cl')g('ov').hidden=true;else if(a==='cp')cp()});
+document.addEventListener('change',function(e){var el=e.target,i;if(el.getAttribute&&el.getAttribute('data-a')==='bs'){i=+el.getAttribute('data-i');S[i].b=el.value;delete E[i];sv();draw()}});
+function init(){K='rf_w2_'+W.date+'_'+W.tasks.length+'_'+hs(W.tasks.map(function(t){return t.a+t.code+t.rid}).join('|'));
+try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){S={}}
+g('h1').textContent='📋 مهام '+W.hd;g('h2').textContent='🗓 '+W.lab;g('h3').textContent=W.label?'🔎 '+W.label:'';g('h3').hidden=!W.label;draw()}
+function fail(t){g('app').innerHTML='<div class="c"><div class="er">'+esc(t)+'</div></div>';g('sd').disabled=true}
+function b2u(s){var b,u,i;s=s.split('-').join('+').split('_').join('/');while(s.length%4)s+='=';b=atob(s);u=new Uint8Array(b.length);for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function boot(){var m,k,u;if(W){init();return}
+m=(location.hash||'').slice(1);k=m.charAt(0);
+if(m.charAt(1)!=='='||(k!=='d'&&k!=='c')){fail('اللينك ناقص — اطلب من صاحب المزرعة يبعته تاني');return}
+try{u=b2u(m.slice(2))}catch(e){fail('اللينك مش سليم — اطلب منه يبعته تاني');return}
+if(k==='d'){try{W=JSON.parse(new TextDecoder().decode(u));init()}catch(e){fail('اللينك مش سليم — اطلب منه يبعته تاني')}return}
+if(!window.DecompressionStream){fail('المتصفح قديم — افتح اللينك من Chrome');return}
+new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function(t){W=JSON.parse(t);init()}).catch(function(){fail('اللينك مش سليم — اطلب منه يبعته تاني')})}
+
+function chromeUrl(){return 'intent://'+location.host+location.pathname+location.search+location.hash+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end'}
+(function(){try{if(!/Android/i.test(navigator.userAgent)||location.protocol!=='https:')return;var b=g('cb');b.style.cssText='background:#fcf1cf;color:#5b4300;padding:10px;margin:8px;border-radius:10px;font-size:15px;line-height:1.7;text-align:center';
+b.innerHTML='لو الشير مش بيشتغل: <a href="'+chromeUrl()+'" style="color:#0c6a53;font-weight:700">🌐 افتح في Chrome</a>';b.hidden=false}catch(e){}})();
+boot();
+</script></body></html>
