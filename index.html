@@ -163,7 +163,7 @@ button.cd.mg .tg{margin:10px 0 0}
 <script src="core.js"></script>
 
 <script id="sfx">
-/* v81 — release sound + chime after the page is back (sound only, never touches the refresh). v80 — nothing runs at the moment of refresh. v79 — softer open/tab/refresh sounds, date-picker sounds; the phone's own pull-to-refresh is untouched (sounds only listen). v77 — app sounds: tiny synthesized UI sounds (Web Audio, no audio files). Settings -> الأصوات to turn off / change level. */
+/* v82 — sound for the share buttons. v81 — release sound + chime after the page is back (sound only, never touches the refresh). v80 — nothing runs at the moment of refresh. v79 — softer open/tab/refresh sounds, date-picker sounds; the phone's own pull-to-refresh is untouched (sounds only listen). v77 — app sounds: tiny synthesized UI sounds (Web Audio, no audio files). Settings -> الأصوات to turn off / change level. */
 (function(){
 'use strict';
 var KEY='rf_sfx',ctx=null,out=null,nz=null,last={},cfg={on:1,v:2},VOL={1:.45,2:.8,3:1.25};
@@ -209,6 +209,7 @@ var S={
  del:function(t){osc(t,520,.22,{type:'triangle',to:150,g:.15});noise(t,.12,{f1:1200,f2:300,g:.05})},
  pull:function(t){osc(t,300,.08,{to:430,g:.12,a:.004})},
  refresh:function(t){osc(t,420,.1,{to:760,g:.13,a:.008});osc(t+.12,560,.13,{to:1020,g:.13,a:.008})},
+ send:function(t){osc(t,600,.05,{to:1200,g:.1,a:.003});osc(t+.05,1318.51,.2,{g:.11,a:.004})},
  done:function(t){osc(t,659.25,.1,{g:.1});osc(t+.08,880,.18,{g:.1})}
 };
 function play(name,gap){
@@ -235,7 +236,8 @@ function kind(e){
  if('ddo' in d)return 'tap';
  if('ddv' in d)return 'pick';
  if('act' in d){var a=d.act;
-  if(a==='sfx'||a==='sfxv'||a==='svc'||a==='shsend')return null;
+  if(a==='sfx'||a==='sfxv'||a==='svc')return null;
+  if(a==='shsend'||a==='shr')return 'send';
   if(a==='newbr')return 'open';
   if(a==='shpv'||a==='upd'||a==='fupd'||a==='reload'||a==='retry'||a==='rerender')return 'refresh';
   if(a==='sdt')return 'chip';
@@ -290,7 +292,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='81';
+const VER='82';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
