@@ -1,4 +1,5 @@
 importScripts('core.js');
+/* v102 — share link is ~40% shorter (compact v:3 format, re-derived by worker.html) and is always in the message (WhatsApp can only send from the link); WhatsApp-viewer panel no longer offers the wa.me button it refuses. */
 /* v101 — the share message only carries the link when it is short (<= 400 chars); otherwise just the file + one line. */
 /* v100 — ONE button «📤 شير المهام»: shares the tasks .html file and, when short enough for a WhatsApp caption, the link in the same message (file works from Messenger, link from WhatsApp). In mini-browsers (WhatsApp viewer) the result panel shows a green «ابعت على واتساب» button first. */
 /* v99 — worker page: WhatsApp / other mini-browsers (Android WebView, "wv") are told apart from Messenger/Facebook; in them «إرسال» tries the share sheet through a hidden frame (can never replace the page), then shows the panel with WhatsApp/Telegram/SMS open and a «معلومات تقنية» line. Google-app tabs are no longer mistaken for mini-browsers. */
@@ -43,7 +44,7 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v101',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
+const V='rf-v102',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);

@@ -678,7 +678,11 @@ return{v:2,date:F2(TS()),lab:d.lab,hd:d.HD,label:d.label,tasks,bucks:rows('bucks
 const b64u=b=>{let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).split('+').join('-').split('/').join('_').replace(/=+$/,'')};
 function workerBase(){let p=location.pathname;if(!/\/$/.test(p)){const l=p.slice(p.lastIndexOf('/')+1);p=/\./.test(l)?p.slice(0,p.lastIndexOf('/')+1):p+'/'}return location.origin+p+'worker.html'}
 async function workerOk(){try{const r=await fetch(workerBase()+'?c='+Date.now(),{method:'HEAD',cache:'no-store'});return r.ok}catch(e){return true}}
-async function tasksLink(data){const raw=new TextEncoder().encode(JSON.stringify(data));let k='d',b=raw;
+/* v102: the link carries a COMPACT copy (v:3): groups, labels, «who» and kind are re-derived by worker.html (dfl) unless they differ, so the link is ~40% shorter. KEEP dfl IN SYNC with worker.html. */
+function dfl(a,c,x){var G={birth:'🐇 متابعة الولادة','birth-s':'🧰 تجهيز الولادة',wean:'🍼 الفطام','wean-b':'🍼 الفطام','wean-s':'🧰 تجهيز الفطام',p1:'🔍 الجسة الأولى','p1-s':'🧰 تجهيز الجسة الأولى',p2:'🔍 الجسة التانية','p2-s':'🧰 تجهيز الجسة التانية',ag:'🐰 التلقيح',rd:'🐰 التلقيح',sm:'🧰 تجهيز للتلقيح'},L={birth:'متابعة ولادة','birth-s':'تجهيز الولادة',wean:'فطام خلفة','wean-b':'فطام خلفة','wean-s':'تجهيز فطام خلفة',p1:'الجسة الأولى','p1-s':'تجهيز الجسة الأولى',p2:'الجسة التانية','p2-s':'تجهيز الجسة التانية',inj:'حقنة المضاد الحيوي والفيتامينات','inj-ab':'حقنة المضاد الحيوي','inj-vt':'حقنة الفيتامينات',vac:'تحصين',kin:'مراجعة القرابة',rd:'تلقيح',ag:'تلقيح من جديد',sm:'تجهيز للتلقيح'},l=(L[a]||'إجراء')+(a==='vac'?((x||'').split('-')[1]==='b'?' بكتيري':' فيروسي'):'');
+return{g:G[a]||'',k:a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done',lbl:l,who:(/^bucks/.test(x||'')?'الذكر رقم ':'الأم رقم ')+c}}
+function compactData(d){const hasMate=d.tasks.some(x=>x.k==='mate');return{v:3,d:d.date,l:d.lab,h:d.hd,s:d.label,b:hasMate?d.bucks:[],t:d.tasks.map(x=>{const df=dfl(x.a,x.code,x.x),o={};for(const k of ['g','k','who','lbl'])if(df[k]!==x[k])o[k]=x[k];const r=[x.a,x.code,x.rid,x.x,x.al,x.txt];if(Object.keys(o).length)r.push(o);return r})}}
+async function tasksLink(data){const raw=new TextEncoder().encode(JSON.stringify(compactData(data)));let k='d',b=raw;
 if(window.CompressionStream){try{b=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());k='c'}catch(e){b=raw;k='d'}}
 return workerBase()+'#'+k+'='+b64u(b)}
 async function shareTasksLink(){dropT();
@@ -698,7 +702,7 @@ try{const data=tasksData();if(!data)return;const html=await workerHtml();
 if(!html||html.indexOf('W=null,')<0){toast('ملف العامل (worker.html) مش موجود جنب index.html — ارفعه على GitHub');return}
 const js=JSON.stringify(data).split('<').join('\\u003c').split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
 const out=html.replace('W=null,',()=>'W='+js+',');
-let lk='';try{if(/^https?:$/.test(location.protocol)){lk=await tasksLink(data);if(lk.length>400)lk=''}}catch(e){lk=''}
+let lk='';try{if(/^https?:$/.test(location.protocol)){lk=await tasksLink(data);}}catch(e){lk=''}
 const name='rabbit-tasks-'+data.date+'.html',f=new File([out],name,{type:'text/html'}),tx='افتح الملف في Chrome ونفّذ المهام ثم دوس «إرسال النتيجة»'+(lk?'\nلو الملف ماتفتحش، افتح اللينك ده: '+lk:'');
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'المهام المطلوبة',text:tx});return}}catch(e){if(e&&e.name==='AbortError')return}
 const u=URL.createObjectURL(new Blob([out],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
