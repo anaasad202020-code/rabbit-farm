@@ -39,7 +39,7 @@ input,select{width:100%;min-height:44px;border:1px solid var(--ln);border-radius
 .fl{margin-bottom:10px}.fl label{display:block;font-size:13.5px;color:var(--mu);margin-bottom:3px}.fl i{color:var(--rc)}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--pr);color:var(--pt);border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;min-height:46px;cursor:pointer}
 .btn.s{background:transparent;color:var(--pr);border:1px solid var(--ln)}.btn.d{background:var(--rc);color:#fff}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .btn{flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .btn{flex:1}.acts4{flex-wrap:nowrap;gap:6px}.acts4 .btn{min-width:0;padding:10px 2px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}.acts4 .btn i{font-style:normal;font-size:20px}
 .shq{display:flex;gap:8px;align-items:center;margin:10px 0}.shq .btn{flex:none;padding:10px 14px}.shq input{flex:1;min-width:0;min-height:46px;border:1px solid var(--ln);border-radius:12px;padding:0 10px;font:inherit;background:var(--sf);color:inherit}.shq .btn.on{background:var(--pr);color:var(--pt)}pre.shp{white-space:pre-wrap;word-break:break-word;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;font:inherit;line-height:1.7;max-height:50vh;overflow:auto;margin:8px 0}
 .btn:disabled{opacity:.5;cursor:default}.imt{width:100%;min-height:90px;border:1px solid var(--ln);border-radius:12px;padding:10px;font:inherit;background:var(--sf);color:inherit;margin-top:8px}
 .imr{display:flex;gap:8px;align-items:flex-start;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;margin:6px 0}.imr.err{border-color:var(--rc);background:var(--rb)}.imr.noop,.imr.dup{opacity:.75}
@@ -297,7 +297,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='104';
+const VER='105';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -611,7 +611,7 @@ function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.f
 const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم',group:1}};
 function shText(){return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),TS(),shOpts())}
 function shareCard(){const sv=SDV(),n=TS()-T0(),isT=n<=0,isB=n===1,mn=todayS();
-return `<div class="cd" id="shc"><b>📤 شير المهام</b> <small style="color:#8a9a91;font-weight:400">(نسخة ${VER})</small><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts"><button type="button" class="btn s" data-act="shpv">👁 معاينة وتحديث</button>${shOpen?'<button type="button" class="btn s" data-act="shhd">🙈 إخفاء</button>':''}<button type="button" class="btn" data-act="shsend">🖼 شير صورة</button><button type="button" class="btn" data-act="shfile">📤 شير المهام</button></div></div>`}
+return `<div class="cd" id="shc"><b>📤 شير المهام</b> <small style="color:#8a9a91;font-weight:400">(نسخة ${VER})</small><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts acts4"><button type="button" class="btn s" data-act="shpv"><i>👁</i>معاينة</button><button type="button" class="btn s" data-act="shhd"${shOpen?'':' style="opacity:.45"'}><i>🙈</i>إخفاء</button><button type="button" class="btn" data-act="shsend"><i>🖼</i>شير صورة</button><button type="button" class="btn" data-act="shfile"><i>📤</i>شير المهام</button></div></div>`}
 /* the preview button: drop every cached alert list, rebuild the whole today screen (top boxes, action chips, list) from the current filters, then show the message — no pull-to-refresh needed */
 const F2=n=>new Date(n*864e5).toISOString().slice(0,10);
 function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;render();if(keep)keepY(y);else{keepY(y);const e=$('#shi');if(e&&!e.hidden){try{e.scrollIntoView({block:'nearest'})}catch(x){}}}}
