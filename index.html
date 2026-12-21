@@ -70,6 +70,7 @@ nav button:active{transform:scale(.9)}
 .fab:active{transform:scale(.88)}
 .ddo:active{transform:none;filter:none;background:var(--nb)}
 .sh{animation:su .22s ease-out}
+.shpv{border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin:8px 0;background:var(--sf)}.shph{background:var(--pr);color:var(--pt);padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px}.shpg{background:var(--gb);color:var(--gc);font-weight:700;padding:8px 12px}.shpr{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px solid var(--ln);font-size:14px;line-height:1.5}.shpr i{font-style:normal;flex:none;min-width:26px;height:26px;border-radius:13px;background:var(--gb);color:var(--gc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}.shpf{text-align:center;color:var(--mu);padding:10px;font-size:13px}
 @keyframes su{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 /* clean native selects */
 select{appearance:none;-webkit-appearance:none;padding-left:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a9a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center}
@@ -303,7 +304,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='117';
+const VER='118';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -649,7 +650,7 @@ r.push({n:i+1,ls,h:Math.max(2*R,ls.length*LH)+36});return r}):[{n:0,ls:['✅ م�
 const H1=70+Math.round(1.4*60)+(d.label?60:0)+(d.items.length?70:0)+40,FT=110;
 const bh=rows.reduce((a,r)=>a+r.h,0),Hl=H1+bh+FT;
 /* ONE picture, as sharp as the phone's canvas allows: up to 2x (2160 px wide); a very long list is scaled down just enough to stay under the ~16M pixel canvas limit */
-const sc=Math.max(.3,Math.min(lo?1:2,Math.sqrt(15e6/(W*Hl)),30000/Hl));
+const sc=Math.max(.3,Math.min(lo?.6:2,Math.sqrt(15e6/(W*Hl)),30000/Hl));
 const out=[];
 cv.width=Math.round(W*sc);cv.height=Math.round(Hl*sc);
 cx.setTransform(sc,0,0,sc,0,0);cx.imageSmoothingEnabled=true;
@@ -707,16 +708,17 @@ $('#shb').innerHTML=`<div class="shm"><span><b>${esc(nm)}</b><small>الفلتر
 <b class="shh">ضمّ معاه (اختياري)</b><div class="mu">${ts==='u'?'القريب من موعده حسب النوع':'العاجل أو القريب من موعده'}</div>
 <div class="shg">${c.opts.map(o=>`<button type="button" class="shx${c.sel.includes(o.k)?' on':''}${o.n?'':' off'}" data-act="shxt" data-k="${o.k}" aria-pressed="${c.sel.includes(o.k)}"><span>${esc(o.k==='urgent'?'العاجل':o.nm)}</span><b>${o.n}</b></button>`).join('')}</div>
 <div class="shs" aria-live="polite">${c.sel.length?'هيتبعت: '+c.bn+' '+esc(nm)+' + '+c.sel.map(k=>esc(shxName(k))).join(' + ')+' = <b>'+c.tot+'</b> مهام':'هيتبعت: <b>'+c.bn+'</b> '+esc(nm)+' بس'}</div>
-<div class="acts"><button type="button" class="btn s" data-act="shxpv"><i>👁</i>${SHS.pv?'إخفاء المعاينة':'معاينة اللي هيتبعت'}</button></div><div id="shxi"${SHS.pv?'':' hidden'}>${SHS.pv&&SHS.pvh?SHS.pvh:''}</div>
+<div class="acts"><button type="button" class="btn s" data-act="shxpv"><i>👁</i>${SHS.pv?'إخفاء المعاينة':'معاينة اللي هيتبعت'}</button></div><div id="shxi"${SHS.pv?'':' hidden'}></div>
 <div class="acts"><button type="button" class="btn" data-act="shgo">${SHS.kind==='img'?'🖼 شير صورة':'📤 شير المهام'}</button></div>`;if(SHS.pv)shxPvGo()}
 /* v115: preview INSIDE the share sheet = the screen's filter + the add-ons chosen here (exactly what «شير» will send); SHX is set only while the picture is being prepared */
+function shxPvHtml(d){const e=esc,cnt={};if(d.gs)for(const g of d.gs)cnt[g]=(cnt[g]||0)+1;
+let h='<div class="shpv"><div class="shph"><b>📋 مهام '+e(d.HD)+'</b><span>🗓 '+e(d.lab)+'</span>'+(d.label?'<span>🔎 '+e(d.label)+'</span>':'')+(d.items.length?'<b>المطلوب: '+d.items.length+' إجراء</b>':'')+'</div>';
+if(!d.items.length)h+='<div class="shpr"><span>✅ مفيش إجراءات مطلوبة</span></div>';
+else d.items.forEach((t,i)=>{if(d.gs&&(i===0||d.gs[i]!==d.gs[i-1]))h+='<div class="shpg">'+e(d.gs[i])+' ('+cnt[d.gs[i]]+')</div>';h+='<div class="shpr"><i>'+(i+1)+'</i><span>'+e(String(t).replace(/\*/g,''))+'</span></div>'});
+return h+'<div class="shpf">🐇 Rabbit Farm</div></div>'}
+/* v118: the preview INSIDE the share sheet is built as plain HTML from the same list the share uses (filter + chosen add-ons): instant, no canvas and no picture encoding. SHX is set only while the list is built. */
 function shxPvGo(){const g=$('#shxi');if(!g||!SHS||!SHS.pv)return;
-if(!g.querySelector('img'))g.innerHTML='<div class="mu" style="padding:16px;text-align:center">⏳ جارٍ تجهيز المعاينة…</div>';else g.style.opacity='.5';
-const my=SHS.pvn=(SHS.pvn||0)+1;
-requestAnimationFrame(()=>setTimeout(()=>{if(!SHS||!SHS.pv||SHS.pvn!==my)return;
-let c,pr;try{c=shxCalc()}catch(e){return}
-const keep=SHX;SHX=c.sel.slice();try{pr=shImgs(1)}finally{SHX=keep}
-pr.then(r=>{const g2=$('#shxi');if(!g2||!SHS||!SHS.pv||SHS.pvn!==my)return;SHS.pvh=r.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('');g2.innerHTML=SHS.pvh;g2.style.opacity=''}).catch(e=>dg('share sheet preview failed: '+((e&&e.message)||e)))},180))}
+try{const c=shxCalc(),keep=SHX;SHX=c.sel.slice();let d;try{d=Core.viewData(shList(),TS(),shOpts())}finally{SHX=keep}g.innerHTML=shxPvHtml(d)}catch(e){g.innerHTML='<div class="mu" style="padding:12px">تعذّر تجهيز المعاينة</div>';dg('share sheet preview failed: '+((e&&e.message)||e))}}
 function shxOpen(kind){const c=(()=>{try{return shxCalc()}catch(e){return null}})();
 if(!c||!c.opts.some(o=>o.n>0)){SHX=[];return kind==='img'?shareDay():shareTasksFile()}
 SHS={kind,sel:[],pv:0,pvn:0};FS={shr:1,y:scrollY};shxRender();showSheet()}
