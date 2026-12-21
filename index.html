@@ -122,7 +122,7 @@ select{appearance:none;-webkit-appearance:none;padding-left:34px;background-imag
 html.sv,html.sv body{overscroll-behavior-y:contain}
 /* v61: doe card = title row, then ONE block per action (action line with its number → what is going on → tap hint) */
 .mh{margin-bottom:6px}.mh>b{font-size:17px}
-.cd.mg{border-inline-start:5px solid var(--ln);padding:12px;margin-bottom:12px}.cd.mg.sv-u{border-inline-start-color:var(--rc)}.cd.mg.sv-s{border-inline-start-color:var(--yc)}.cd.mg.sv-g{border-inline-start-color:var(--gc)}
+.cd.mg{border-inline-start:5px solid var(--ln);padding:12px;margin-bottom:12px}.cd.mg.sv-u{border-inline-start-color:var(--rc)}.cd.mg.sv-s{border-inline-start-color:var(--yc)}.cd.mg.sv-g{border-inline-start-color:var(--gc)}.cd.mg.sv-n{border-inline-start-color:var(--nc)}
 .acl{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.acl .ch.ln{margin-top:0;font-size:15px}
 .mc{border-inline-start-width:1px;background:var(--bg)}.mc .bt{font-weight:700;font-size:15px;line-height:1.5}.mc .mu{margin-top:3px}
 .mc .tg,button.cd.mg .tg,button.cd .tg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:12px 0 0;padding:10px 16px;border:0;border-radius:12px;background:var(--pr);color:var(--pt);font-size:16.5px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.18)}
@@ -142,7 +142,7 @@ html.sv,html.sv body{overscroll-behavior-y:contain}
 .nc{width:26px;height:26px;font-size:13px}
 
 /* v66: each doe is its own sharply outlined card: 2px border in the urgency colour, tinted header band, shadow, bigger gap between cards */
-.cd.mg.sv-u{--bd:color-mix(in srgb,var(--rc) 80%,transparent);--hb:var(--rb)}.cd.mg.sv-s{--bd:color-mix(in srgb,var(--yc) 80%,transparent);--hb:var(--yb)}.cd.mg.sv-g{--bd:color-mix(in srgb,var(--gc) 80%,transparent);--hb:var(--gb)}
+.cd.mg.sv-u{--bd:color-mix(in srgb,var(--rc) 80%,transparent);--hb:var(--rb)}.cd.mg.sv-s{--bd:color-mix(in srgb,var(--yc) 80%,transparent);--hb:var(--yb)}.cd.mg.sv-g{--bd:color-mix(in srgb,var(--gc) 80%,transparent);--hb:var(--gb)}.cd.mg.sv-n{--bd:color-mix(in srgb,var(--nc) 80%,transparent);--hb:var(--nb)}
 .cd.mg[class*=sv-]{border:2px solid var(--bd);border-radius:16px;margin-bottom:18px;padding:0 12px 12px;box-shadow:0 4px 12px rgba(0,0,0,.3);overflow:hidden}
 .cd.mg[class*=sv-] .mh{margin:0 -12px 0;padding:10px 12px;background:var(--hb);border-bottom:2px solid var(--bd)}
 .cd.mg[class*=sv-] .mh+.mc{margin-top:10px}
@@ -250,7 +250,7 @@ function kind(e){
   if(a==='sfx'||a==='sfxv'||a==='svc')return null;
   if(a==='shsend'||a==='shr'||a==='shlink'||a==='shfile'||a==='shgo')return 'send';
   if(a==='newbr')return 'open';
-  if(a==='shpv'||a==='upd'||a==='fupd'||a==='reload'||a==='retry'||a==='rerender')return 'refresh';
+  if(a==='shpv'||a==='shxpv'||a==='upd'||a==='fupd'||a==='reload'||a==='retry'||a==='rerender')return 'refresh';
   if(a==='sdt')return 'chip';
   if(a==='autores'||a==='rsnap'||a==='rst')return d.arm?null:'warn';
   if(a==='inj'){var f=document.getElementById('f_'+d.f);return f&&f.value?'off':'on'}
@@ -577,9 +577,9 @@ const cnt=hasN?` · <b class="cnn">${LN.length}</b> ${LN.length>2?'إجراءا�
 return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(Core.cnum(cs.m))}</b><span class="ch c-${sv[1]}">${sv[0]}${cnt}</span></div>${bl.map(blk).join('')}${acl(lo)}${cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
 const SVH={u:['🔴','r'],s:['🟡','y'],g:['🟢','g']};
 const brCard=({r,o},extra,pair,LN,n0)=>{const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[],sv=sevK(o.st[1]);return `<button type="button" class="cd mg sv-${sv}" data-open="br|${r.id}" data-fld=""><div class="row mh"><b>الأم ${esc(Core.cnum(r.m))} × الذكر ${esc(Core.cnum(r.b))}</b><span class="ch c-${SVH[sv][1]}">⚠️ قرابة${hasN?'':' · '+esc(o.st[0])}</span></div><div class="mb">${acl(A,1)}<div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div><div class="tg"><span>👆 مراجعة سجل التلقيح</span></div></div></button>`};
-const vacCard=(a,t,b,v,LN,n0)=>{let nk=n0;const sk=[b,v].map(x=>x.st[1]),sv=sk.includes('r')?'u':sk.includes('y')?'s':'g',SVT={u:'🔴 متأخر',s:'🟡 قريب',g:'🟢 لسه بدري'};
-const ln=(lb,x,f)=>{if(x.st[1]!=='r'&&x.st[1]!=='y')return '';const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0),num=it?nk++:0;return `<div class="mc vb">${it?acl([[it,num]]):''}<div class="bt"><b>💉 ${lb}</b>${x.next?' · '+fx(F(x.next)):''} <span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div><button type="button" class="tg" data-vac="${t}|${a.id}|${f}">💉 حصّنت اليوم</button></div>`};
-return `<div class="cd mg sv-${sv}"><div class="row mh"><b>${t==='does'?'الأم رقم ':'الذكر رقم '}${esc(Core.cnum(a.c))}</b><span class="ch c-${sv==='u'?'r':sv==='s'?'y':'g'}">${SVT[sv]}</span></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
+const vacCard=(a,t,b,v,LN,n0)=>{let nk=n0;const sk=[b,v].map(x=>x.st[1]),sv=sk.includes('r')?'u':sk.includes('y')?'s':sk.includes('n')?'n':'g',nn=[b.st[1]==='n'?'بكتيري':'',v.st[1]==='n'?'فيروسي':''].filter(Boolean),SVT={u:'🔴 متأخر',s:'🟡 قريب',n:'⚪ لم يُسجَّل تحصين '+(nn.length===1?nn[0]+' ':'')+'بعد',g:'🟢 لسه بدري'};
+const ln=(lb,x,f)=>{if(x.st[1]==='n'&&LN===undefined&&(sv==='u'||sv==='s'))return `<div class="mc vb"><div class="bt"><b>💉 ${lb}</b> <span class="ch c-n">${esc(x.st[0])}</span></div></div>`;if(x.st[1]!=='r'&&x.st[1]!=='y')return '';const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0),num=it?nk++:0;return `<div class="mc vb">${it?acl([[it,num]]):''}<div class="bt"><b>💉 ${lb}</b>${x.next?' · '+fx(F(x.next)):''} <span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div><button type="button" class="tg" data-vac="${t}|${a.id}|${f}">💉 حصّنت اليوم</button></div>`};
+return `<div class="cd mg sv-${sv}"><div class="row mh"><b>${t==='does'?'الأم رقم ':'الذكر رقم '}${esc(Core.cnum(a.c))}</b><span class="ch c-${sv==='u'?'r':sv==='s'?'y':sv==='n'?'n':'g'}">${SVT[sv]}</span></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
 const sprayWord=()=>SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة';
 const sprayChip=x=>{const T=TS();return x.never?'مطلوب تسجيل أول رش':x.next===T?'موعده '+sprayWord():x.next<T?'متأخر '+Core.dys(T-x.next):'بعد '+Core.dys(x.next-T)};
 const sprayCard=(x,LN,n0)=>{const u=x.k==='r',it=LN&&LN[0];return `<div class="cd mg sv-${u?'u':'s'}"><div class="row mh"><b>🧴 المزرعة</b><span class="ch c-${u?'r':'y'}">${u?'🔴 مطلوب':'🟡 قريب'}</span></div><div class="mc vb">${it?acl([[it,n0]]):''}<div class="bt"><b>🧴 رش الديزانون المطهر</b> · ${esc(sprayChip(x))}<div class="mu">آخر رش: ${x.last?esc(F(x.last)):'لسه ما اتسجّلش'} · بيتكرر كل ${x.days} يوم${x.last?' · الموعد الجاي '+esc(F(x.next)):''}</div></div><button type="button" class="tg" data-spray="1">🧴 رشّيت النهاردة</button></div></div>`};
@@ -673,9 +673,18 @@ cx.fillStyle='#d9e2dc';cx.fillRect(P,y+r.h-1,W-2*P,2);y+=r.h}
 cx.fillStyle='#5f7066';cx.textAlign='center';cx.font='500 36px '+FF;cx.fillText('🐇 Rabbit Farm',W/2,y+FT/2);
 out.push(await new Promise(res=>cv.toBlob(res,'image/png')));
 return out}
+let shP=null,shPk='';
 async function shImgs(){const k=shText();if(SHC.b&&SHC.k===k)return SHC;
-const d=Core.viewData(shList(),TS(),shOpts());
-const b=await shRender(d);SHC.u.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});SHC.k=k;SHC.b=b;SHC.u=b.map(x=>URL.createObjectURL(x));return SHC}
+if(shP&&shPk===k)return shP;
+shPk=k;const p=(async()=>{const d=Core.viewData(shList(),TS(),shOpts());
+const b=await shRender(d);SHC.u.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});SHC.k=k;SHC.b=b;SHC.u=b.map(x=>URL.createObjectURL(x));return SHC})();
+shP=p;try{return await p}finally{if(shP===p){shP=null;shPk=''}}}
+/* v114: preview/hide no longer re-render the whole screen: show a «جارٍ التجهيز» line at once, let the screen paint, then draw the picture */
+function shView(on){if(tab!=='today')return;shOpen=on;const g=$('#shi'),h=document.querySelector('[data-act="shhd"]');if(!g){refreshToday();return}
+g.hidden=!on;if(h)h.style.opacity=on?'':'.45';
+if(on&&!g.querySelector('img'))g.innerHTML='<div class="mu" style="padding:16px;text-align:center">⏳ جارٍ تجهيز المعاينة…</div>';
+uiSave();
+if(on){try{g.scrollIntoView({block:'nearest'})}catch(x){}requestAnimationFrame(()=>setTimeout(shFill,30))}}
 function shFill(){const e=$('#shp'),g=$('#shi');if(!e||!g||!shOpen)return;e.textContent=shText();
 shImgs().then(c=>{const g2=$('#shi');if(!g2||!shOpen)return;g2.innerHTML=c.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('')}).catch(e=>dg('share image failed: '+((e&&e.message)||e)))}
 /* v110: the share sheet — the filter on screen is what is sent; below it the person may add near-due tasks by type (or the urgent ones) */
@@ -690,10 +699,19 @@ $('#shb').innerHTML=`<div class="shm"><span><b>${esc(nm)}</b><small>الفلتر
 <b class="shh">ضمّ معاه (اختياري)</b><div class="mu">${ts==='u'?'القريب من موعده حسب النوع':'العاجل أو القريب من موعده'}</div>
 <div class="shg">${c.opts.map(o=>`<button type="button" class="shx${c.sel.includes(o.k)?' on':''}${o.n?'':' off'}" data-act="shxt" data-k="${o.k}" aria-pressed="${c.sel.includes(o.k)}"><span>${esc(o.k==='urgent'?'العاجل':o.nm)}</span><b>${o.n}</b></button>`).join('')}</div>
 <div class="shs" aria-live="polite">${c.sel.length?'هيتبعت: '+c.bn+' '+esc(nm)+' + '+c.sel.map(k=>esc(shxName(k))).join(' + ')+' = <b>'+c.tot+'</b> مهام':'هيتبعت: <b>'+c.bn+'</b> '+esc(nm)+' بس'}</div>
-<div class="acts"><button type="button" class="btn" data-act="shgo">${SHS.kind==='img'?'🖼 شير صورة':'📤 شير المهام'}</button></div>`}
+<div class="acts"><button type="button" class="btn s" data-act="shxpv"><i>👁</i>${SHS.pv?'إخفاء المعاينة':'معاينة اللي هيتبعت'}</button></div><div id="shxi"${SHS.pv?'':' hidden'}></div>
+<div class="acts"><button type="button" class="btn" data-act="shgo">${SHS.kind==='img'?'🖼 شير صورة':'📤 شير المهام'}</button></div>`;if(SHS.pv)shxPvGo()}
+/* v115: preview INSIDE the share sheet = the screen's filter + the add-ons chosen here (exactly what «شير» will send); SHX is set only while the picture is being prepared */
+function shxPvGo(){const g=$('#shxi');if(!g||!SHS||!SHS.pv)return;
+if(!g.querySelector('img'))g.innerHTML='<div class="mu" style="padding:16px;text-align:center">⏳ جارٍ تجهيز المعاينة…</div>';
+const my=SHS.pvn=(SHS.pvn||0)+1;
+requestAnimationFrame(()=>setTimeout(()=>{if(!SHS||!SHS.pv||SHS.pvn!==my)return;
+let c,pr;try{c=shxCalc()}catch(e){return}
+const keep=SHX;SHX=c.sel.slice();try{pr=shImgs()}finally{SHX=keep}
+pr.then(r=>{const g2=$('#shxi');if(!g2||!SHS||!SHS.pv||SHS.pvn!==my)return;g2.innerHTML=r.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('')}).catch(e=>dg('share sheet preview failed: '+((e&&e.message)||e)))},30))}
 function shxOpen(kind){const c=(()=>{try{return shxCalc()}catch(e){return null}})();
 if(!c||!c.opts.some(o=>o.n>0)){SHX=[];return kind==='img'?shareDay():shareTasksFile()}
-SHS={kind,sel:[]};FS={shr:1,y:scrollY};shxRender();showSheet()}
+SHS={kind,sel:[],pv:0,pvn:0};FS={shr:1,y:scrollY};shxRender();showSheet()}
 async function shxGo(){if(!SHS)return;const c=shxCalc(),kind=SHS.kind;SHX=c.sel.slice();SHS=null;closeSheet();
 try{await(kind==='img'?shareDay():shareTasksFile())}finally{SHX=[]}}
 async function shareDay(){dropT();const txt=shText();
@@ -870,7 +888,7 @@ return `<h3>كل الفترات</h3><div class="kp">${k('صافي الربح',mo
 <h3>سنة بسنة</h3>${d.years.length?`<div class="tbl"><table><tr><th>السنة</th><th>الإيراد</th><th>المصروف</th><th>الصافي</th></tr>${d.years.map(y=>`<tr><td>${y.y}</td><td>${nf(y.rev)}</td><td>${nf(y.exp)}</td><td style="color:var(--${y.net<0?'rc':'gc'})">${nf(y.net)}</td></tr>`).join('')}</table></div>`:'<div class="empty">هتظهر هنا بعد تسجيل مبيعات ومصروفات</div>'}`}
 const BRST={wait:'في انتظار الجسة الأولى','p1-s':'قرب الجسة الأولى',p1:'الجسة الأولى مستحقة','p2-s':'قرب الجسة التانية',p2:'الجسة التانية مستحقة',preg:'حامل (سليمة)','birth-s':'قربت الولادة',birth:'موعد الولادة اليوم أو فات',nurse:'ترضع (في انتظار الفطام)',inj:'ناقص حقن بعد الولادة','wean-s':'قرب الفطام',wean:'موعد الفطام اليوم أو فات','wean-b':'افطم صغارها (ولادتها الجاية قربت)',empty:'فاضية (الجسة طلعت فاضي)',abort:'أجهضت',done:'اكتملت الدورة'};
 const RPL={ready:'جاهزة للتلقيح (أي حالة)',first:'جاهزة للتلقيح الأول',again:'جاهزة للتلقيح من جديد',mated:'متلقحة — في انتظار الجسة',preg:'حامل',nurse:'مرضعة',both:'مرضعة وحامل','wean-b':'لازم تفطم صغارها',empty:'الجسة طلعت فاضي',abort:'أجهضت',young:'لسه صغيرة',urgent:'عاجل — عليها إجراء',soon:'قريب الموعد',calm:'ماشية — مفيش إجراء قريب'};
-const RTL={ok:'ممتازة',y:'متوسطة',o:'ضعيفة — تحتاج مراجعة',n:'بيانات غير كافية'},AVL={avail:'متاح للتلقيح',rest:'بيرتاح',new:'لسه ما لقّحش'},VKL={bl:'بكتيري متأخر',bs:'بكتيري قرب',vl:'فيروسي متأخر',vs:'فيروسي قرب'};
+const RTL={ok:'ممتازة',y:'متوسطة',o:'ضعيفة — تحتاج مراجعة',n:'بيانات غير كافية'},AVL={avail:'متاح للتلقيح',rest:'بيرتاح',new:'لسه ما لقّحش'},VKL={bl:'بكتيري متأخر',bs:'بكتيري قرب',bn:'بكتيري غير مسجّل',vl:'فيروسي متأخر',vs:'فيروسي قرب',vn:'فيروسي غير مسجّل'};
 const DIMS={br:[['st','المرحلة / الحالة',BRST],['yr','سنة التلقيح'],['bk','الذكر']],does:[['ls','حالة الأم في القطيع'],['rp','الحالة التناسلية',RPL],['rt','تقييم الأداء',RTL],['sl','السلالة'],['src','المصدر']],bucks:[['ls','حالة الذكر في القطيع'],['av','الاستخدام',AVL],['rt','تقييم الأداء',RTL],['sl','السلالة'],['src','المصدر']],vac:[['ty','النوع'],['vk','نوع التحصين',VKL]]};
 const getIt=t=>t==='vac'?vacItems():memo('it:'+t+':'+todayS()+(t==='bucks'?':'+Math.floor(Date.now()/6e4):''),()=>items(t));
 const nFm=()=>Object.keys(fm).filter(k=>fm[k]).length;
@@ -883,7 +901,7 @@ if(t==='br')h+=`<div class="kg" style="margin-top:10px"><div class="fl"><label f
 if(!h)return'';const n=nFm();
 return `<details class="fx"${n?' open':''}><summary id="fxs">🔎 فلاتر متقدمة${n?' ('+n+')':''}</summary>${h}<button class="btn s" id="fxc" data-act="fclr" style="width:100%"${n?'':' hidden'}>مسح الفلاتر</button></details>`}
 function updFx(){const n=nFm(),a=$('#fxs'),b=$('#fxc');if(a)a.textContent='🔎 فلاتر متقدمة'+(n?' ('+n+')':'');if(b)b.hidden=!n}
-function listShell(t){const FL={br:[['','الكل'],['u','عاجل'],['s','قريب'],['g','جارية']],vac:[['','الكل'],['l','متأخر'],['s','قريب']],does:[['','الكل'],['a','نشطة'],['w','تحتاج مراجعة'],['v','تحصين مستحق أو قريب'],['n','تحصين غير مسجّل']]};FL.bucks=FL.does;const f=FL[t];
+function listShell(t){const FL={br:[['','الكل'],['u','عاجل'],['s','قريب'],['g','جارية']],vac:[['','الكل'],['l','متأخر'],['s','قريب'],['n','لم يُسجَّل تحصين']],does:[['','الكل'],['a','نشطة'],['w','تحتاج مراجعة'],['v','تحصين مستحق أو قريب'],['n','تحصين غير مسجّل']]};FL.bucks=FL.does;const f=FL[t];
 return `<div class="tb"><input id="q" type="search" placeholder="بحث…" value="${esc(q)}" autocomplete="off">${f?`<select id="flt">${f.map(([k,l])=>`<option value="${k}"${flt===k?' selected':''}>${l}</option>`).join('')}</select>`:''}</div>${fbar(t)}<div id="lst"></div>${t==='vac'?'':`<button class="fab" data-add="${t}" aria-label="إضافة">＋</button>`}`}
 const sortD=(R,k)=>R.slice().sort((a,b)=>a[k]<b[k]?1:a[k]>b[k]?-1:0);
 /* v112: القطيع = the animal's own file (identity, vaccines, performance, cycle history); التناسل keeps the cycles. The list card shows the vaccines; tapping it opens the full file. */
@@ -891,7 +909,7 @@ const ageTxt=bd=>{const b=D(bd);if(b==null)return '';const n=T0()-b;if(n<0)retur
 const vacOf=a=>{const c=S.cfg,T=T0();return{b:Core.vac(a.vb,c.BacterialVaccineCycle,c,T),v:Core.vac(a.vv,c.ViralVaccineCycle,c,T)}};
 const vacFlags=a=>{const{b,v}=vacOf(a),s=[b.st[1],v.st[1]];return(s.includes('r')||s.includes('y')?'v':'')+(s.includes('n')?'n':'')};
 const vacRow=(lb,last,x)=>`<div class="vr"><span class="vl">💉 ${lb}</span><span class="vd">${last?fx(last):'لم يُسجَّل'}</span><span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div>`;
-function herdP(t,a,x,off){const isD=t==='does',{b,v}=vacOf(a),sk=[b.st[1],v.st[1]],sv=off?'g':sk.includes('r')?'u':sk.includes('y')?'s':'g',id=esc(a.id);
+function herdP(t,a,x,off){const isD=t==='does',{b,v}=vacOf(a),sk=[b.st[1],v.st[1]],sv=off?'g':sk.includes('r')?'u':sk.includes('y')?'s':sk.includes('n')?'n':'g',id=esc(a.id);
 const meta=[a.sl,a.bd?'عمر '+ageTxt(a.bd):'',off?String(a.s||'مستبعد'):''].filter(Boolean).map(esc).join(' · ');
 return `<button type="button" class="cd mg hp sv-${sv}${off?' dim':''}" data-prof="${t}|${id}"><div class="row mh"><b>${isD?'الأم':'الذكر'} ${esc(Core.cnum(a.c))}</b><span class="ch c-${x.rate[1]}">${esc(x.rate[0])}</span></div><div class="mc">${meta?`<div class="mu">${meta}</div>`:''}${vacRow('بكتيري',a.vb,b)}${vacRow('فيروسي',a.vv,v)}<div class="mu sm">${x.n} تلقيح · نجاح ${pc(x.sr)} · فطام ${pc(x.wp)}</div><div class="mu sm">📋 فتح ملف ${isD?'الأم':'الذكر'} كامل</div></div></button>`}
 const prow=(l,v)=>v==null||v===''?'':`<div class="pr"><span>${l}</span><b>${v}</b></div>`;
@@ -945,7 +963,7 @@ if(t==='cust'){const A=memo('ca',()=>custAgg(rows('sales')));return R.slice().so
 return[]}
 function vacItems(){const c=S.cfg,T=T0(),out=[],P={r:0,y:1,n:2,g:3};
 for(const t of['does','bucks'])for(const a of rows(t)){if(!act(a))continue;const b=vac(a.vb,c.BacterialVaccineCycle,c,T),v=vac(a.vv,c.ViralVaccineCycle,c,T);
-out.push({a:{ty:t==='does'?'أم':'ذكر',vk:[b.st[1]==='r'?'bl':b.st[1]==='y'?'bs':'',v.st[1]==='r'?'vl':v.st[1]==='y'?'vs':''].filter(Boolean)},p:Math.min(P[b.st[1]],P[v.st[1]]),f:(b.st[1]==='r'||v.st[1]==='r'?'l':'')+(b.st[1]==='y'||v.st[1]==='y'?'s':''),hay:a.c.toLowerCase(),ids:a.c,prim:a.c,rest:[a.sl,a.s,b.st[0],v.st[0]].filter(Boolean).join(' '),h:vacCard(a,t,b,v)})}
+out.push({a:{ty:t==='does'?'أم':'ذكر',vk:[b.st[1]==='r'?'bl':b.st[1]==='y'?'bs':b.st[1]==='n'?'bn':'',v.st[1]==='r'?'vl':v.st[1]==='y'?'vs':v.st[1]==='n'?'vn':''].filter(Boolean)},p:Math.min(P[b.st[1]],P[v.st[1]]),f:(b.st[1]==='r'||v.st[1]==='r'?'l':'')+(b.st[1]==='y'||v.st[1]==='y'?'s':'')+(b.st[1]==='n'||v.st[1]==='n'?'n':''),hay:a.c.toLowerCase(),ids:a.c,prim:a.c,rest:[a.sl,a.s,b.st[0],v.st[0]].filter(Boolean).join(' '),h:vacCard(a,t,b,v)})}
 return out.sort((x,y)=>x.p-y.p||(x.hay<y.hay?-1:1))}
 const lineH=l=>`<div class="now kl k-${l.k||'n'}">${l.i?esc(l.i)+' ':''}${fx(l.t)}${l.n?`<div class="mu">${fx(l.n)}</div>`:''}</div>`;
 const cardHtml=x=>x.h||`<button class="cd${x.dim?' dim':''}" data-open="${x.tb}|${x.id}"><div class="row"><b>${esc(x.title)}</b>${x.c?`<span class="ch c-${x.k}">${esc(x.c)}</span>`:''}</div><div class="mu">${esc(x.sub)}</div>${x.ls?x.ls.map(lineH).join(''):''}${!x.ls&&x.s2?`<div class="now">${esc(x.s2)}</div>`:''}${!x.ls&&x.s3?`<div class="mu">${esc(x.s3)}</div>`:''}</button>`;
@@ -1129,10 +1147,10 @@ let ok=false;try{const x=$('#trtx');if(x){x.removeAttribute('readonly');x.focus(
 if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}toast(ok?'اتنسخ التقرير — الصقه في المحادثة':'اضغط مطوّلاً على النص واختار نسخ');return}
 if(a==='shlink')return shareTasksLink();if(a==='shfile')return shxOpen('file');if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
-if(a==='shpv'){shOpen=true;return refreshToday()}
-if(a==='shhd'){shOpen=false;return refreshToday(1)}
+if(a==='shpv')return shView(true);
+if(a==='shhd')return shView(false);
 if(a==='sdt'){sd=+el.dataset.d?F2(T0()+1):'';tl=20;return refreshToday(1)}
-if(a==='pedit'){if(!FS||!FS.prof)return;const t=FS.pt,id=FS.pid;return openForm(t,id)}if(a==='pgobr'){const cd=el.dataset.c||'';closeSheet();tab='br';q=Core.cnum(cd);flt='';fm={};tl=20;pg=1;render();try{scrollTo(0,0)}catch(e){}return}if(a==='shsend')return shxOpen('img');if(a==='shxt'){if(!SHS)return;const k=el.dataset.k,i=SHS.sel.indexOf(k);if(i>=0)SHS.sel.splice(i,1);else if(shxCalc().opts.some(o=>o.k===k&&o.n>0))SHS.sel.push(k);return shxRender()}if(a==='shgo')return shxGo();
+if(a==='pedit'){if(!FS||!FS.prof)return;const t=FS.pt,id=FS.pid;return openForm(t,id)}if(a==='pgobr'){const cd=el.dataset.c||'';closeSheet();tab='br';q=Core.cnum(cd);flt='';fm={};tl=20;pg=1;render();try{scrollTo(0,0)}catch(e){}return}if(a==='shsend')return shxOpen('img');if(a==='shxpv'){if(!SHS)return;SHS.pv=SHS.pv?0:1;return shxRender()}if(a==='shxt'){if(!SHS)return;const k=el.dataset.k,i=SHS.sel.indexOf(k);if(i>=0)SHS.sel.splice(i,1);else if(shxCalc().opts.some(o=>o.k===k&&o.n>0))SHS.sel.push(k);return shxRender()}if(a==='shgo')return shxGo();
 if(a==='sfx'){if(typeof SFX==='undefined')return;SFX.set(!SFX.cfg.on);const y=scrollY;render();keepY(y);if(SFX.cfg.on)SFX.play('success');return}
 if(a==='sfxv'){if(typeof SFX==='undefined')return;SFX.vol();const y=scrollY;render();keepY(y);SFX.play('tap');return}
 if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabled)return;e.value=e.value?'':todayS();e.dispatchEvent(new Event('change',{bubbles:true}));return}
