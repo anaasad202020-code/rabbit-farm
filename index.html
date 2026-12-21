@@ -637,7 +637,7 @@ function refreshToday(keep){if(tab!=='today')return;dropT();const y=scrollY;rend
 /* v51: the share is ONE high-resolution PNG (up to 2x, auto-scaled only for extremely long lists); v50: every task number inside a light filled circle (any count). The preview shows exactly those pictures. */
 const SHC={k:'',b:null,u:[]};
 function shWrap(cx,t,mw){const w=t.split(/\s+/).filter(Boolean),ls=[];let c='';for(const x of w){const n=c?c+' '+x:x;if(c&&cx.measureText(n).width>mw){ls.push(c);c=x}else c=n}if(c)ls.push(c);return ls}
-async function shRender(d){
+async function shRender(d,lo){
 try{await document.fonts.ready}catch(e){}
 const W=1080,P=48,R=40,G=24,FS=40,LH=60,FF='Tajawal,"Noto Sans Arabic",system-ui,sans-serif';
 const cv=document.createElement('canvas'),cx=cv.getContext('2d');
@@ -649,7 +649,7 @@ r.push({n:i+1,ls,h:Math.max(2*R,ls.length*LH)+36});return r}):[{n:0,ls:['✅ م�
 const H1=70+Math.round(1.4*60)+(d.label?60:0)+(d.items.length?70:0)+40,FT=110;
 const bh=rows.reduce((a,r)=>a+r.h,0),Hl=H1+bh+FT;
 /* ONE picture, as sharp as the phone's canvas allows: up to 2x (2160 px wide); a very long list is scaled down just enough to stay under the ~16M pixel canvas limit */
-const sc=Math.max(.3,Math.min(2,Math.sqrt(15e6/(W*Hl)),30000/Hl));
+const sc=Math.max(.3,Math.min(lo?1:2,Math.sqrt(15e6/(W*Hl)),30000/Hl));
 const out=[];
 cv.width=Math.round(W*sc);cv.height=Math.round(Hl*sc);
 cx.setTransform(sc,0,0,sc,0,0);cx.imageSmoothingEnabled=true;
@@ -671,13 +671,17 @@ const tx=r.n?W-P-2*R-G:W-P;
 r.ls.forEach((l,i)=>cx.fillText(l,tx,fy+i*LH));
 cx.fillStyle='#d9e2dc';cx.fillRect(P,y+r.h-1,W-2*P,2);y+=r.h}
 cx.fillStyle='#5f7066';cx.textAlign='center';cx.font='500 36px '+FF;cx.fillText('🐇 Rabbit Farm',W/2,y+FT/2);
-out.push(await new Promise(res=>cv.toBlob(res,'image/png')));
+out.push(await new Promise(res=>lo?cv.toBlob(res,'image/jpeg',.85):cv.toBlob(res,'image/png')));
 return out}
-let shP=null,shPk='';
-async function shImgs(){const k=shText();if(SHC.b&&SHC.k===k)return SHC;
+let shP=null,shPk='';const SHL={k:'',b:null,u:[],h:[]};
+/* lo=1: the light picture used by the two previews (1x JPEG). Its old pictures stay alive a while so a preview left on screen never goes blank; the share always uses the full 2x PNG */
+async function shImgs(lo){const k=shText()+(lo?'|p':''),C=lo?SHL:SHC;if(C.b&&C.k===k)return C;
 if(shP&&shPk===k)return shP;
 shPk=k;const p=(async()=>{const d=Core.viewData(shList(),TS(),shOpts());
-const b=await shRender(d);SHC.u.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});SHC.k=k;SHC.b=b;SHC.u=b.map(x=>URL.createObjectURL(x));return SHC})();
+const b=await shRender(d,lo);
+if(lo){SHL.h.push(SHL.u);while(SHL.h.length>6){SHL.h.shift().forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}})}}
+else SHC.u.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});
+C.k=k;C.b=b;C.u=b.map(x=>URL.createObjectURL(x));return C})();
 shP=p;try{return await p}finally{if(shP===p){shP=null;shPk=''}}}
 /* v114: preview/hide no longer re-render the whole screen: show a «جارٍ التجهيز» line at once, let the screen paint, then draw the picture */
 function shView(on){if(tab!=='today')return;shOpen=on;const g=$('#shi'),h=document.querySelector('[data-act="shhd"]');if(!g){refreshToday();return}
@@ -686,29 +690,33 @@ if(on&&!g.querySelector('img'))g.innerHTML='<div class="mu" style="padding:16px;
 uiSave();
 if(on){try{g.scrollIntoView({block:'nearest'})}catch(x){}requestAnimationFrame(()=>setTimeout(shFill,30))}}
 function shFill(){const e=$('#shp'),g=$('#shi');if(!e||!g||!shOpen)return;e.textContent=shText();
-shImgs().then(c=>{const g2=$('#shi');if(!g2||!shOpen)return;g2.innerHTML=c.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('')}).catch(e=>dg('share image failed: '+((e&&e.message)||e)))}
+shImgs(1).then(c=>{const g2=$('#shi');if(!g2||!shOpen)return;g2.innerHTML=c.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('')}).catch(e=>dg('share image failed: '+((e&&e.message)||e)))}
 /* v110: the share sheet — the filter on screen is what is sent; below it the person may add near-due tasks by type (or the urgent ones) */
-function shxCalc(){const T=TS(),tk=Core.searchTokens(tq),B=todayL(ts,tf,tk),bi=Core.viewItems(B,T,{}),bs=new Set(bi.map(x=>x.txt));
-const opts=SHXD.filter(d=>!(d[0]==='urgent'&&ts==='u')&&d[0]!==tf).map(d=>({k:d[0],nm:d[1],n:Core.viewItems(shxL(d[0]),T,{}).filter(x=>!bs.has(x.txt)).length}));
-const sel=SHS?SHS.sel.filter(k=>opts.some(o=>o.k===k&&o.n>0)):[];
-const tot=sel.length?Core.viewItems(shMerge([B].concat(sel.map(shxL))),T,{}).length:bi.length;
-return{bn:bi.length,opts,sel,tot}}
+function shxCalc(){const T=TS(),tk=Core.searchTokens(tq),key=ts+'|'+tf+'|'+tq+'|'+sd+'|'+todayS();
+let oc=SHS&&SHS.oc&&SHS.oc.key===key?SHS.oc:null;
+/* v116: the counts of all 9 add-on options are computed once per open sheet (every tap used to recompute them 2-3 times) */
+if(!oc){const B=todayL(ts,tf,tk),bi=Core.viewItems(B,T,{}),bs=new Set(bi.map(x=>x.txt)),lm={};
+const opts=SHXD.filter(d=>!(d[0]==='urgent'&&ts==='u')&&d[0]!==tf).map(d=>{const L=lm[d[0]]=shxL(d[0]);return{k:d[0],nm:d[1],n:Core.viewItems(L,T,{}).filter(x=>!bs.has(x.txt)).length}});
+oc={key,B,bn:bi.length,opts,lm};if(SHS)SHS.oc=oc}
+const opts=oc.opts,sel=SHS?SHS.sel.filter(k=>opts.some(o=>o.k===k&&o.n>0)):[];
+const tot=sel.length?Core.viewItems(shMerge([oc.B].concat(sel.map(k=>oc.lm[k]||shxL(k)))),T,{}).length:oc.bn;
+return{bn:oc.bn,opts,sel,tot}}
 function shxRender(){if(!SHS)return;const c=shxCalc(),b=shBase(),nm=b.length?b.join(' • '):'كل المعروض';
 $('#sht').textContent=SHS.kind==='img'?'🖼 شير صورة':'📤 شير المهام';
 $('#shb').innerHTML=`<div class="shm"><span><b>${esc(nm)}</b><small>الفلتر المختار في الشاشة</small></span><em>${c.bn}</em></div>
 <b class="shh">ضمّ معاه (اختياري)</b><div class="mu">${ts==='u'?'القريب من موعده حسب النوع':'العاجل أو القريب من موعده'}</div>
 <div class="shg">${c.opts.map(o=>`<button type="button" class="shx${c.sel.includes(o.k)?' on':''}${o.n?'':' off'}" data-act="shxt" data-k="${o.k}" aria-pressed="${c.sel.includes(o.k)}"><span>${esc(o.k==='urgent'?'العاجل':o.nm)}</span><b>${o.n}</b></button>`).join('')}</div>
 <div class="shs" aria-live="polite">${c.sel.length?'هيتبعت: '+c.bn+' '+esc(nm)+' + '+c.sel.map(k=>esc(shxName(k))).join(' + ')+' = <b>'+c.tot+'</b> مهام':'هيتبعت: <b>'+c.bn+'</b> '+esc(nm)+' بس'}</div>
-<div class="acts"><button type="button" class="btn s" data-act="shxpv"><i>👁</i>${SHS.pv?'إخفاء المعاينة':'معاينة اللي هيتبعت'}</button></div><div id="shxi"${SHS.pv?'':' hidden'}></div>
+<div class="acts"><button type="button" class="btn s" data-act="shxpv"><i>👁</i>${SHS.pv?'إخفاء المعاينة':'معاينة اللي هيتبعت'}</button></div><div id="shxi"${SHS.pv?'':' hidden'}>${SHS.pv&&SHS.pvh?SHS.pvh:''}</div>
 <div class="acts"><button type="button" class="btn" data-act="shgo">${SHS.kind==='img'?'🖼 شير صورة':'📤 شير المهام'}</button></div>`;if(SHS.pv)shxPvGo()}
 /* v115: preview INSIDE the share sheet = the screen's filter + the add-ons chosen here (exactly what «شير» will send); SHX is set only while the picture is being prepared */
 function shxPvGo(){const g=$('#shxi');if(!g||!SHS||!SHS.pv)return;
-if(!g.querySelector('img'))g.innerHTML='<div class="mu" style="padding:16px;text-align:center">⏳ جارٍ تجهيز المعاينة…</div>';
+if(!g.querySelector('img'))g.innerHTML='<div class="mu" style="padding:16px;text-align:center">⏳ جارٍ تجهيز المعاينة…</div>';else g.style.opacity='.5';
 const my=SHS.pvn=(SHS.pvn||0)+1;
 requestAnimationFrame(()=>setTimeout(()=>{if(!SHS||!SHS.pv||SHS.pvn!==my)return;
 let c,pr;try{c=shxCalc()}catch(e){return}
-const keep=SHX;SHX=c.sel.slice();try{pr=shImgs()}finally{SHX=keep}
-pr.then(r=>{const g2=$('#shxi');if(!g2||!SHS||!SHS.pv||SHS.pvn!==my)return;g2.innerHTML=r.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('')}).catch(e=>dg('share sheet preview failed: '+((e&&e.message)||e)))},30))}
+const keep=SHX;SHX=c.sel.slice();try{pr=shImgs(1)}finally{SHX=keep}
+pr.then(r=>{const g2=$('#shxi');if(!g2||!SHS||!SHS.pv||SHS.pvn!==my)return;SHS.pvh=r.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('');g2.innerHTML=SHS.pvh;g2.style.opacity=''}).catch(e=>dg('share sheet preview failed: '+((e&&e.message)||e)))},180))}
 function shxOpen(kind){const c=(()=>{try{return shxCalc()}catch(e){return null}})();
 if(!c||!c.opts.some(o=>o.n>0)){SHX=[];return kind==='img'?shareDay():shareTasksFile()}
 SHS={kind,sel:[],pv:0,pvn:0};FS={shr:1,y:scrollY};shxRender();showSheet()}
