@@ -301,7 +301,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='110';
+const VER='111';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -576,7 +576,7 @@ return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(Co
 const SVH={u:['🔴','r'],s:['🟡','y'],g:['🟢','g']};
 const brCard=({r,o},extra,pair,LN,n0)=>{const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[],sv=sevK(o.st[1]);return `<button type="button" class="cd mg sv-${sv}" data-open="br|${r.id}" data-fld=""><div class="row mh"><b>الأم ${esc(Core.cnum(r.m))} × الذكر ${esc(Core.cnum(r.b))}</b><span class="ch c-${SVH[sv][1]}">⚠️ قرابة${hasN?'':' · '+esc(o.st[0])}</span></div><div class="mb">${acl(A,1)}<div class="mu">${esc(Core.matingAge(r,T0()))} · ${r.d}${extra?' · '+extra:''}</div><div class="tg"><span>👆 مراجعة سجل التلقيح</span></div></div></button>`};
 const vacCard=(a,t,b,v,LN,n0)=>{let nk=n0;const sk=[b,v].map(x=>x.st[1]),sv=sk.includes('r')?'u':sk.includes('y')?'s':'g',SVT={u:'🔴 متأخر',s:'🟡 قريب',g:'🟢 لسه بدري'};
-const ln=(lb,x,f)=>{const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0),num=it?nk++:0;return `<div class="mc vb">${it?acl([[it,num]]):''}<div class="bt"><b>💉 ${lb}</b>${x.next?' · '+fx(F(x.next)):''} <span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div><button type="button" class="tg" data-vac="${t}|${a.id}|${f}">💉 حصّنت اليوم</button></div>`};
+const ln=(lb,x,f)=>{if(x.st[1]!=='r'&&x.st[1]!=='y')return '';const it=LN&&LN.find(i=>i.txt.indexOf('تحصين '+lb+' ')===0),num=it?nk++:0;return `<div class="mc vb">${it?acl([[it,num]]):''}<div class="bt"><b>💉 ${lb}</b>${x.next?' · '+fx(F(x.next)):''} <span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div><button type="button" class="tg" data-vac="${t}|${a.id}|${f}">💉 حصّنت اليوم</button></div>`};
 return `<div class="cd mg sv-${sv}"><div class="row mh"><b>${t==='does'?'الأم رقم ':'الذكر رقم '}${esc(Core.cnum(a.c))}</b><span class="ch c-${sv==='u'?'r':sv==='s'?'y':'g'}">${SVT[sv]}</span></div>${ln('بكتيري',b,'vb')}${ln('فيروسي',v,'vv')}</div>`};
 const sprayWord=()=>SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة';
 const sprayChip=x=>{const T=TS();return x.never?'مطلوب تسجيل أول رش':x.next===T?'موعده '+sprayWord():x.next<T?'متأخر '+Core.dys(T-x.next):'بعد '+Core.dys(x.next-T)};
