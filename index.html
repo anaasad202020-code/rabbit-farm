@@ -158,6 +158,8 @@ button.cd.mg .tg{margin:10px 0 0}
 
 /* v107: every count/number badge is a bigger, bolder pill/circle */
 .nc{width:34px;height:34px;font-size:18px;font-weight:800}.nc.s3{font-size:14px}.nc.sm{width:28px;height:28px;font-size:15px}.cnn{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:rgba(0,0,0,.3);color:inherit;font-size:16px;font-weight:800;line-height:1;margin:0 3px;vertical-align:middle}.cd.mg .ch{font-size:14px;padding:3px 12px}
+/* v110 share sheet */
+.shm{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--rb,#e3f3ec);border-radius:12px;padding:10px 12px;margin-bottom:12px}.shm span{display:flex;flex-direction:column;gap:2px}.shm small{font-size:12px;color:var(--mu)}.shm em{font-style:normal;font-weight:800;font-size:18px;min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:var(--pr);color:var(--pt);display:inline-flex;align-items:center;justify-content:center}.shh{display:block;margin:4px 0 2px}.shg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.shx{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:inherit;font:inherit;font-size:14px;cursor:pointer}.shx b{font-size:15px;font-weight:800;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:rgba(127,160,140,.3);display:inline-flex;align-items:center;justify-content:center}.shx.on{background:var(--pr);color:var(--pt);border-color:transparent}.shx.on b{background:rgba(0,0,0,.28)}.shx.off{opacity:.45}.shs{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0 12px}.shs b{font-weight:800}
 </style>
 </head>
 <body>
@@ -244,7 +246,7 @@ function kind(e){
  if('ddv' in d)return 'pick';
  if('act' in d){var a=d.act;
   if(a==='sfx'||a==='sfxv'||a==='svc')return null;
-  if(a==='shsend'||a==='shr'||a==='shlink'||a==='shfile')return 'send';
+  if(a==='shsend'||a==='shr'||a==='shlink'||a==='shfile'||a==='shgo')return 'send';
   if(a==='newbr')return 'open';
   if(a==='shpv'||a==='upd'||a==='fupd'||a==='reload'||a==='retry'||a==='rerender')return 'refresh';
   if(a==='sdt')return 'chip';
@@ -299,7 +301,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='109';
+const VER='110';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -529,7 +531,7 @@ function del(t,id){if(!ready){toast('استنى لحظة… التطبيق بي�
 let tt=0;
 function toast(m,undo){tr('toast: '+m+(undo?' [زرار تراجع]':''));try{SFX.toast(m)}catch(_){}const e=$('#toast');e.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button id="un">تراجع</button>':'');e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},undo?6000:2500);if(undo)$('#un').onclick=()=>{e.hidden=true;tr('>>> ضغط تراجع');undo()}}
 function showSheet(){$('#sheet').hidden=false;try{history.pushState({s:1},'')}catch(e){}}
-function hideSheet(){$('#sheet').hidden=true;FS=null;try{checkDay()}catch(e){}}
+function hideSheet(){$('#sheet').hidden=true;FS=null;SHS=null;try{checkDay()}catch(e){}}
 function closeSheet(){if(history.state&&history.state.s)history.back();else hideSheet()}
 addEventListener('popstate',()=>{if(!$('#sheet').hidden)hideSheet()});
 const curT=()=>tab==='br'?'br':tab==='an'?(sub.an==='kits'?null:sub.an):tab==='acc'&&sub.acc!=='sum'?sub.acc:null;
@@ -613,9 +615,18 @@ const gOf2=g=>g==='p1'||g==='p2'||g==='birth'||g==='wean'||g==='inj';
 const TA=()=>memo('al'+todayS()+'|'+SDV(),()=>alerts(view(),S.cfg,TS()));
 /* one-tap share of a day's tasks (WhatsApp / Messenger / anything the phone offers) */
 const TSL={u:'عاجل',s:'قريب',late:'تحصين متأخر',kin:'قرابة'};
-function shLabel(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.find(x=>x[0]===tf);if(f)p.push(f[1])}if(tq.trim())p.push('بحث عن '+tq.trim());return p.length?'المعروض: '+p.join(' • '):''}
+function shBase(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.find(x=>x[0]===tf);if(f)p.push(f[1])}if(tq.trim())p.push('بحث عن '+tq.trim());return p}
+/* v110: «ضمّ معاه» — optional add-ons on top of the filter that is on screen (near-due tasks by type, or the urgent ones). SHX holds the chosen keys only while one share is being prepared. */
+let SHX=[],SHS=null;
+const SHXD=[['urgent','العاجل'],['birth','الولادة'],['p1','الجسة الأولى'],['p2','الجسة التانية'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['mate','التلقيح'],['spray','الرش']];
+const shxName=k=>{const d=SHXD.find(x=>x[0]===k);return d?(k==='urgent'?d[1]:d[1]+' (قريبة)'):''};
+const shxL=k=>todayL(k==='urgent'?'u':'s',k==='urgent'?'':k,Core.searchTokens(tq));
+const SHK=['SP','CU','CS','VA','KN','RD','AG','SM'];
+function shMerge(Ls){const r={vp:Ls[0].vp};let n=0;for(const k of SHK){const s=new Set(),o=[];for(const L of Ls)for(const x of(L[k]||[]))if(!s.has(x)){s.add(x);o.push(x)}r[k]=o;n+=o.length}r.tot=n;return r}
+function shList(){const B=todayL(ts,tf,Core.searchTokens(tq));return SHX.length?shMerge([B].concat(SHX.map(shxL))):B}
+function shLabel(){const p=shBase().concat(SHX.map(shxName));if(SHX.length&&!shBase().length)p.unshift('الكل');return p.length?'المعروض: '+p.join(' + ').replace(/ • /g,' • '):''}
 const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم',group:1}};
-function shText(){return Core.viewText(todayL(ts,tf,Core.searchTokens(tq)),TS(),shOpts())}
+function shText(){return Core.viewText(shList(),TS(),shOpts())}
 function shareCard(){const sv=SDV(),n=TS()-T0(),isT=n<=0,isB=n===1,mn=todayS();
 return `<div class="cd" id="shc"><b>📤 شير المهام</b> <small style="color:#8a9a91;font-weight:400">(نسخة ${VER})</small><div class="shq"><button type="button" class="btn s${isT?' on':''}" data-act="sdt" data-d="0">النهاردة</button><button type="button" class="btn s${isB?' on':''}" data-act="sdt" data-d="1">بكره</button><input type="date" id="sdi" min="${mn}" value="${sv||mn}" aria-label="اختيار تاريخ"></div><pre class="shp" id="shp" hidden></pre><div id="shi"${shOpen?'':' hidden'}></div><div class="acts acts4"><button type="button" class="btn s" data-act="shpv"><i>👁</i>معاينة</button><button type="button" class="btn s" data-act="shhd"${shOpen?'':' style="opacity:.45"'}><i>🙈</i>إخفاء</button><button type="button" class="btn" data-act="shsend"><i>🖼</i>شير صورة</button><button type="button" class="btn" data-act="shfile"><i>📤</i>شير المهام</button></div></div>`}
 /* the preview button: drop every cached alert list, rebuild the whole today screen (top boxes, action chips, list) from the current filters, then show the message — no pull-to-refresh needed */
@@ -661,10 +672,28 @@ cx.fillStyle='#5f7066';cx.textAlign='center';cx.font='500 36px '+FF;cx.fillText(
 out.push(await new Promise(res=>cv.toBlob(res,'image/png')));
 return out}
 async function shImgs(){const k=shText();if(SHC.b&&SHC.k===k)return SHC;
-const d=Core.viewData(todayL(ts,tf,Core.searchTokens(tq)),TS(),shOpts());
+const d=Core.viewData(shList(),TS(),shOpts());
 const b=await shRender(d);SHC.u.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});SHC.k=k;SHC.b=b;SHC.u=b.map(x=>URL.createObjectURL(x));return SHC}
 function shFill(){const e=$('#shp'),g=$('#shi');if(!e||!g||!shOpen)return;e.textContent=shText();
 shImgs().then(c=>{const g2=$('#shi');if(!g2||!shOpen)return;g2.innerHTML=c.u.map((u,i)=>'<img src="'+u+'" alt="صورة '+(i+1)+'" style="width:100%;display:block;border:1px solid var(--ln);border-radius:10px;margin:8px 0">').join('')}).catch(e=>dg('share image failed: '+((e&&e.message)||e)))}
+/* v110: the share sheet — the filter on screen is what is sent; below it the person may add near-due tasks by type (or the urgent ones) */
+function shxCalc(){const T=TS(),tk=Core.searchTokens(tq),B=todayL(ts,tf,tk),bi=Core.viewItems(B,T,{}),bs=new Set(bi.map(x=>x.txt));
+const opts=SHXD.filter(d=>!(d[0]==='urgent'&&ts==='u')&&d[0]!==tf).map(d=>({k:d[0],nm:d[1],n:Core.viewItems(shxL(d[0]),T,{}).filter(x=>!bs.has(x.txt)).length}));
+const sel=SHS?SHS.sel.filter(k=>opts.some(o=>o.k===k&&o.n>0)):[];
+const tot=sel.length?Core.viewItems(shMerge([B].concat(sel.map(shxL))),T,{}).length:bi.length;
+return{bn:bi.length,opts,sel,tot}}
+function shxRender(){if(!SHS)return;const c=shxCalc(),b=shBase(),nm=b.length?b.join(' • '):'كل المعروض';
+$('#sht').textContent=SHS.kind==='img'?'🖼 شير صورة':'📤 شير المهام';
+$('#shb').innerHTML=`<div class="shm"><span><b>${esc(nm)}</b><small>الفلتر المختار في الشاشة</small></span><em>${c.bn}</em></div>
+<b class="shh">ضمّ معاه (اختياري)</b><div class="mu">${ts==='u'?'القريب من موعده حسب النوع':'العاجل أو القريب من موعده'}</div>
+<div class="shg">${c.opts.map(o=>`<button type="button" class="shx${c.sel.includes(o.k)?' on':''}${o.n?'':' off'}" data-act="shxt" data-k="${o.k}" aria-pressed="${c.sel.includes(o.k)}"><span>${esc(o.k==='urgent'?'العاجل':o.nm)}</span><b>${o.n}</b></button>`).join('')}</div>
+<div class="shs" aria-live="polite">${c.sel.length?'هيتبعت: '+c.bn+' '+esc(nm)+' + '+c.sel.map(k=>esc(shxName(k))).join(' + ')+' = <b>'+c.tot+'</b> مهام':'هيتبعت: <b>'+c.bn+'</b> '+esc(nm)+' بس'}</div>
+<div class="acts"><button type="button" class="btn" data-act="shgo">${SHS.kind==='img'?'🖼 شير صورة':'📤 شير المهام'}</button></div>`}
+function shxOpen(kind){const c=(()=>{try{return shxCalc()}catch(e){return null}})();
+if(!c||!c.opts.some(o=>o.n>0)){SHX=[];return kind==='img'?shareDay():shareTasksFile()}
+SHS={kind,sel:[]};FS={shr:1,y:scrollY};shxRender();showSheet()}
+async function shxGo(){if(!SHS)return;const c=shxCalc(),kind=SHS.kind;SHX=c.sel.slice();SHS=null;closeSheet();
+try{await(kind==='img'?shareDay():shareTasksFile())}finally{SHX=[]}}
 async function shareDay(){dropT();const txt=shText();
 try{const c=await shImgs(),fs=c.b.map((b,i)=>new File([b],'rabbit-tasks.png',{type:'image/png'}));
 if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return}}catch(e){if(e&&e.name==='AbortError')return;dg('image share failed: '+((e&&e.message)||e))}
@@ -677,7 +706,7 @@ function wkTasks(L,o){return Core.viewTasks(L,TS(),o).map((x,i)=>{const bk=x.ty=
 const k=a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done';
 return{n:i+1,a,code:x.code,rid:x.rid||'',x:a==='vac'?x.vt+'-'+x.vk:'',txt:x.txt,g:x.g||'',k,al:rec&&rec.al!=null&&a==='wean'?+rec.al:null,
 who:a==='spray'?'المزرعة':(bk?'الذكر رقم ':'الأم رقم ')+x.code,lbl:(WK_LBL[a]||'إجراء')+(a==='vac'?(x.vk==='b'?' بكتيري':' فيروسي'):'')}})}
-function tasksData(){const L=todayL(ts,tf,Core.searchTokens(tq)),o=shOpts(),d=Core.viewData(L,TS(),o),tasks=wkTasks(L,o);
+function tasksData(){const L=shList(),o=shOpts(),d=Core.viewData(L,TS(),o),tasks=wkTasks(L,o);
 if(!tasks.length){toast('مفيش مهام تتشارك في العرض الحالي');return null}
 return{v:2,date:F2(TS()),lab:d.lab,hd:d.HD,label:d.label,tasks,bucks:rows('bucks').filter(act).map(r=>r.c).sort(cmpC)}}
 /* v85: the same tasks as a LINK to worker.html (next to index.html). A link opens in a real browser where the phone's own share menu works; the data travels inside the link (#c=… compressed, #d=… plain). */
@@ -1065,12 +1094,12 @@ if(a==='trx'){TRTXT='';TR.length=0;try{localStorage.removeItem('rf_trc')}catch(e
 if(a==='trc'||a==='trs'){const t=TRTXT;if(a==='trs'&&navigator.share){navigator.share({title:'تقرير تشخيص Rabbit Farm',text:t}).catch(()=>0);return}
 let ok=false;try{const x=$('#trtx');if(x){x.removeAttribute('readonly');x.focus();x.select();x.setSelectionRange(0,t.length+1);ok=document.execCommand('copy');x.setAttribute('readonly','')}}catch(e){}
 if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}toast(ok?'اتنسخ التقرير — الصقه في المحادثة':'اضغط مطوّلاً على النص واختار نسخ');return}
-if(a==='shlink')return shareTasksLink();if(a==='shfile')return shareTasksFile();if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
+if(a==='shlink')return shareTasksLink();if(a==='shfile')return shxOpen('file');if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
 if(a==='shpv'){shOpen=true;return refreshToday()}
 if(a==='shhd'){shOpen=false;return refreshToday(1)}
 if(a==='sdt'){sd=+el.dataset.d?F2(T0()+1):'';tl=20;return refreshToday(1)}
-if(a==='shsend')return shareDay();
+if(a==='shsend')return shxOpen('img');if(a==='shxt'){if(!SHS)return;const k=el.dataset.k,i=SHS.sel.indexOf(k);if(i>=0)SHS.sel.splice(i,1);else if(shxCalc().opts.some(o=>o.k===k&&o.n>0))SHS.sel.push(k);return shxRender()}if(a==='shgo')return shxGo();
 if(a==='sfx'){if(typeof SFX==='undefined')return;SFX.set(!SFX.cfg.on);const y=scrollY;render();keepY(y);if(SFX.cfg.on)SFX.play('success');return}
 if(a==='sfxv'){if(typeof SFX==='undefined')return;SFX.vol();const y=scrollY;render();keepY(y);SFX.play('tap');return}
 if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabled)return;e.value=e.value?'':todayS();e.dispatchEvent(new Event('change',{bubbles:true}));return}
