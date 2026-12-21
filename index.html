@@ -806,7 +806,7 @@ const miss=(it.a==='inj'?['ab','vt']:it.a==='inj-ab'?['ab']:['vt']).filter(k=>!r
 const pt={};miss.forEach(k=>pt[k]=date);return mk('br',r,clean('br',{...r,...pt}))}
 if(it.a==='vac'){if(it.r!=='Y')return fail('نتيجة غير متوقعة');const[tt,vk]=String(it.x).split('-');if(tt!=='does'&&tt!=='bucks')return fail('نوع التحصين غير معروف');
 const L=byNum(tt,it.code);row.rs='تم — بتاريخ '+F(D(date));if(L.length!==1)return fail(L.length?'في أكتر من حيوان بنفس الرقم':'الكود مش موجود في القطيع');
-const r=L[0],f=vk==='b'?'vb':'vv';if(r[f]&&D(r[f])>=D(date))return dup('التحصين متسجل قبل كده ('+F(D(r[f]))+')');return mk(tt,r,clean(tt,{...r,[f]:date}))}
+const r=L[0],f=vk==='b'?'vb':'vv';if(r[f]&&D(r[f])>=D(date))return dup('التحصين متسجل قبل كده ('+F(D(r[f]))+')');{const pm=bacPregMsg(tt,r,f,date);if(pm)return fail(pm)}return mk(tt,r,clean(tt,{...r,[f]:date}))}
 if(it.a==='rd'||it.a==='ag'){if(it.r!=='T')return fail('نتيجة غير متوقعة');const b=o.b!=null?String(o.b):String(it.v||'');row.ed='mate';row.b=b;row.rs='تلقيح بالذكر '+(b||'؟');
 const L=byNum('does',it.code);if(L.length!==1)return fail(L.length?'في أكتر من أم بنفس الرقم':'الأم مش موجودة في القطيع');
 if(!b)return fail('اختار رقم الذكر');if(!codes('bucks')[b])return fail('الذكر ده مش موجود في القطيع');
@@ -900,7 +900,7 @@ return `<h3>كل الفترات</h3><div class="kp">${k('صافي الربح',mo
 <h3>سنة بسنة</h3>${d.years.length?`<div class="tbl"><table><tr><th>السنة</th><th>الإيراد</th><th>المصروف</th><th>الصافي</th></tr>${d.years.map(y=>`<tr><td>${y.y}</td><td>${nf(y.rev)}</td><td>${nf(y.exp)}</td><td style="color:var(--${y.net<0?'rc':'gc'})">${nf(y.net)}</td></tr>`).join('')}</table></div>`:'<div class="empty">هتظهر هنا بعد تسجيل مبيعات ومصروفات</div>'}`}
 const BRST={wait:'في انتظار الجسة الأولى','p1-s':'قرب الجسة الأولى',p1:'الجسة الأولى مستحقة','p2-s':'قرب الجسة التانية',p2:'الجسة التانية مستحقة',preg:'حامل (سليمة)','birth-s':'قربت الولادة',birth:'موعد الولادة اليوم أو فات',nurse:'ترضع (في انتظار الفطام)',inj:'ناقص حقن بعد الولادة','wean-s':'قرب الفطام',wean:'موعد الفطام اليوم أو فات','wean-b':'افطم صغارها (ولادتها الجاية قربت)',empty:'فاضية (الجسة طلعت فاضي)',abort:'أجهضت',done:'اكتملت الدورة'};
 const RPL={ready:'جاهزة للتلقيح (أي حالة)',first:'جاهزة للتلقيح الأول',again:'جاهزة للتلقيح من جديد',mated:'متلقحة — في انتظار الجسة',preg:'حامل',nurse:'مرضعة',both:'مرضعة وحامل','wean-b':'لازم تفطم صغارها',empty:'الجسة طلعت فاضي',abort:'أجهضت',young:'لسه صغيرة',urgent:'عاجل — عليها إجراء',soon:'قريب الموعد',calm:'ماشية — مفيش إجراء قريب'};
-const RTL={ok:'ممتازة',y:'متوسطة',o:'ضعيفة — تحتاج مراجعة',n:'بيانات غير كافية'},AVL={avail:'متاح للتلقيح',rest:'بيرتاح',new:'لسه ما لقّحش'},VKL={bl:'بكتيري متأخر',bs:'بكتيري قرب',bn:'بكتيري غير مسجّل',bh:'بكتيري مؤجل (عشار)',vl:'فيروسي متأخر',vs:'فيروسي قرب',vn:'فيروسي غير مسجّل'};
+const RTL={ok:'ممتازة',y:'متوسطة',o:'ضعيفة — تحتاج مراجعة',n:'بيانات غير كافية'},AVL={avail:'متاح للتلقيح',rest:'بيرتاح',new:'لسه ما لقّحش'},VKL={bf:'بكتيري — لم تتحصّن قبل كده (فورًا)',bl:'بكتيري متأخر',bs:'بكتيري قرب',bn:'بكتيري غير مسجّل',bh:'بكتيري مؤجل (عشار)',vl:'فيروسي متأخر',vs:'فيروسي قرب',vn:'فيروسي غير مسجّل'};
 const DIMS={br:[['st','المرحلة / الحالة',BRST],['yr','سنة التلقيح'],['bk','الذكر']],does:[['ls','حالة الأم في القطيع'],['rp','الحالة التناسلية',RPL],['rt','تقييم الأداء',RTL],['sl','السلالة'],['src','المصدر']],bucks:[['ls','حالة الذكر في القطيع'],['av','الاستخدام',AVL],['rt','تقييم الأداء',RTL],['sl','السلالة'],['src','المصدر']],vac:[['ty','النوع'],['vk','نوع التحصين',VKL]]};
 const getIt=t=>t==='vac'?vacItems():memo('it:'+t+':'+todayS()+(t==='bucks'?':'+Math.floor(Date.now()/6e4):''),()=>items(t));
 const nFm=()=>Object.keys(fm).filter(k=>fm[k]).length;
@@ -929,7 +929,7 @@ function profBody(t,id){const a=byId(t).get(id);if(!a)return '<div class="empty"
 const c=S.cfg,T=T0(),isD=t==='does',X=(ST()[isD?'M':'B'][a.c])||Core.empty(c),{b,v}=vacOf(a,t),off=!act(a);
 const NWm=isD?Core.doeNow(view(),c,T):Core.buckNow(view(),c,Date.now()),nw=NWm.get(a.c)||{};
 const since=d=>{const x=D(d);if(x==null)return '';const n=T-x;return n<=0?'النهاردة':'من '+Core.dys(n)};
-const vb=(lb,f,last,cyc,x)=>`<div class="cd pvb"><div class="row"><b>💉 تحصين ${lb}</b><span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div>${prow('آخر تحصين',last?fx(last)+(since(last)?' <small>('+since(last)+')</small>':''):'لم يُسجَّل')}${prow('الدورة','كل '+cyc+' يوم')}${prow('الموعد الجاي',x.hold?'يوم 4 لـ 6 بعد الولادة الجاية':x.next?fx(F(x.next)):x.cyc?fx(F(x.cyc))+' <small>(يتاخد يوم 4–6 بعد ولادة)</small>':'—')}${x.preg?'<div class="mu">⚠️ الأم عشار — متتحقنش تحصين بكتيري دلوقتي</div>':''}<div class="fl"><label for="pv_${f}">تاريخ آخر تحصين (تقدر تعدّله)</label><input id="pv_${f}" type="date" data-pvd="${f}" value="${esc(last||'')}" max="${todayS()}"></div><div class="acts"><button type="button" class="btn" data-pvac="${f}">💉 حصّنت النهاردة</button></div></div>`;
+const vb=(lb,f,last,cyc,x)=>`<div class="cd pvb"><div class="row"><b>💉 تحصين ${lb}</b><span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div>${prow('آخر تحصين',last?fx(last)+(since(last)?' <small>('+since(last)+')</small>':''):'لم يُسجَّل')}${prow('الدورة','كل '+cyc+' يوم')}${prow('الموعد الجاي',x.hold?(x.plan?fx(F(x.plan))+' إلى '+fx(F(x.plan+BACW))+' <small>(يوم 4–6 بعد الولادة المتوقعة)</small>':'يوم 4 لـ 6 بعد الولادة الجاية'):x.next?fx(F(x.next)):x.cyc?fx(F(x.cyc))+' <small>(يتاخد يوم 4–6 بعد ولادة)</small>':'—')}${x.preg?'<div class="mu">⚠️ الأم عشار — متتحقنش تحصين بكتيري دلوقتي</div>':''}${x.wrong?'<div class="mu">⚠️ التحصين ده اتسجّل وهي عشار — لو غلط امسح التاريخ</div>':''}<div class="fl"><label for="pv_${f}">تاريخ آخر تحصين (تقدر تعدّله)</label><input id="pv_${f}" type="date" data-pvd="${f}" value="${esc(last||'')}" max="${todayS()}"></div><div class="acts"><button type="button" class="btn" data-pvac="${f}">💉 حصّنت النهاردة</button></div></div>`;
 const cyc=rows('br').filter(r=>(isD?r.m:r.b)===a.c).sort((p,q2)=>p.d<q2.d?1:p.d>q2.d?-1:0);
 const cr=r=>{const o=calc(r,c,T),oth=isD?r.b:r.m;return `<button type="button" class="pcy" data-open="br|${esc(r.id)}"><b>${fx(r.d)} × ${isD?'الذكر':'الأم'} ${esc(Core.cnum(oth))}</b><span>${esc([o.st&&o.st[0],r.bd?'ولادة '+r.bd:'',r.al!=null?r.al+' حي':''].filter(Boolean).join(' · '))}</span></button>`};
 const sh=cyc.slice(0,8);
@@ -943,7 +943,10 @@ ${lines?`<div class="cd"><div class="row"><b>الوضع الحالي</b></div>${
 <div class="acts"><button type="button" class="btn" data-act="pedit">✏️ تعديل البيانات</button></div>`}
 function profOpen(t,id){if(!ready)return;if(!byId(t).get(id))return;FS={prof:1,pt:t,pid:id,y:scrollY};$('#sht').textContent=(t==='does'?'ملف الأم':'ملف الذكر');$('#shb').innerHTML=profBody(t,id);showSheet()}
 function profRefresh(){if(!FS||!FS.prof)return;const b=$('#shb');if(!b)return;const y=b.scrollTop;b.innerHTML=profBody(FS.pt,FS.pid);b.scrollTop=y}
-function profVac(f,val){if(!FS||!FS.prof)return;const t=FS.pt,id=FS.pid,r=byId(t).get(id);if(!r)return;const old=r[f];
+const BACW=2;/* v127: التحصين البكتيري للأم ممنوع وهي عشار */
+function bacPregMsg(t,r,f,val){if(t!=='does'||f!=='vb'||!val)return '';const x=Core.bacVac(r,rows('br'),S.cfg,T0());return x.preg&&x.pf!=null&&D(val)>=x.pf?'الأم عشار — التحصين البكتيري ممنوع وهي حامل'+(x.plan?'. موعده من '+F(x.plan)+' (يوم 4–6 بعد الولادة)':''):''}
+function bacPregBlock(t,r,f,val){const m=bacPregMsg(t,r,f,val);if(m)toast(m);return !!m}
+function profVac(f,val){if(!FS||!FS.prof)return;const t=FS.pt,id=FS.pid,r=byId(t).get(id);if(!r)return;const old=r[f]; if(bacPregBlock(t,r,f,val))return profRefresh();
 if(val&&(D(val)==null||val>todayS())){toast('تاريخ التحصين لازم يكون صحيح ومش في المستقبل');return profRefresh()}
 if((val||'')===(old||''))return;const y0=scrollY,n={...r};if(val)n[f]=val;else delete n[f];put(t,n);render();keepY(y0);profRefresh();
 toast(val?'تم تسجيل التحصين ✓':'اتمسح تاريخ التحصين',()=>{const c=byId(t).get(id);if(!c)return;const m={...c};if(old==null||old==='')delete m[f];else m[f]=old;put(t,m);render();profRefresh()})}
@@ -975,7 +978,7 @@ if(t==='cust'){const A=memo('ca',()=>custAgg(rows('sales')));return R.slice().so
 return[]}
 function vacItems(){const c=S.cfg,T=T0(),out=[],P={r:0,y:1,n:2,g:3};
 for(const t of['does','bucks'])for(const a of rows(t)){if(!act(a))continue;const{b,v}=vacOf(a,t);
-out.push({a:{ty:t==='does'?'أم':'ذكر',vk:[b.st[1]==='r'?'bl':b.st[1]==='y'?'bs':b.st[1]==='n'?'bn':b.hold?'bh':'',v.st[1]==='r'?'vl':v.st[1]==='y'?'vs':v.st[1]==='n'?'vn':''].filter(Boolean)},p:Math.min(P[b.st[1]],P[v.st[1]]),f:(b.st[1]==='r'||v.st[1]==='r'?'l':'')+(b.st[1]==='y'||v.st[1]==='y'?'s':'')+(b.st[1]==='n'||v.st[1]==='n'?'n':''),hay:a.c.toLowerCase(),ids:a.c,prim:a.c,rest:[a.sl,a.s,b.st[0],v.st[0]].filter(Boolean).join(' '),h:vacCard(a,t,b,v)})}
+out.push({a:{ty:t==='does'?'أم':'ذكر',vk:[b.st[1]==='r'?(b.first?'bf':'bl'):b.st[1]==='y'?'bs':b.st[1]==='n'?'bn':b.hold?'bh':'',v.st[1]==='r'?'vl':v.st[1]==='y'?'vs':v.st[1]==='n'?'vn':''].filter(Boolean)},p:Math.min(P[b.st[1]],P[v.st[1]]),f:(b.st[1]==='r'||v.st[1]==='r'?'l':'')+(b.st[1]==='y'||v.st[1]==='y'?'s':'')+(b.st[1]==='n'||v.st[1]==='n'?'n':''),hay:a.c.toLowerCase(),ids:a.c,prim:a.c,rest:[a.sl,a.s,b.st[0],v.st[0]].filter(Boolean).join(' '),h:vacCard(a,t,b,v)})}
 return out.sort((x,y)=>x.p-y.p||(x.hay<y.hay?-1:1))}
 const lineH=l=>`<div class="now kl k-${l.k||'n'}">${l.i?esc(l.i)+' ':''}${fx(l.t)}${l.n?`<div class="mu">${fx(l.n)}</div>`:''}</div>`;
 const cardHtml=x=>x.h||`<button class="cd${x.dim?' dim':''}" data-open="${x.tb}|${x.id}"><div class="row"><b>${esc(x.title)}</b>${x.c?`<span class="ch c-${x.k}">${esc(x.c)}</span>`:''}</div><div class="mu">${esc(x.sub)}</div>${x.ls?x.ls.map(lineH).join(''):''}${!x.ls&&x.s2?`<div class="now">${esc(x.s2)}</div>`:''}${!x.ls&&x.s3?`<div class="mu">${esc(x.s3)}</div>`:''}</button>`;
@@ -1084,7 +1087,7 @@ const be=Core.brCheck(r,old,S.cfg,T);if(be)return be;
 if(isNew||!old||old.b!==r.b||old.d!==r.d||(old.tm||'')!==(r.tm||'')){if(r.tm&&D(r.d)===T){const n=new Date();if(r.tm>String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'))return 'وقت التلقيح في المستقبل'}
 const re=Core.buckRestErr(r,rows('br'),S.cfg);if(re)return re}
 if(rows('br').some(x=>x.id!==r.id&&x.m===r.m&&x.d===r.d))return 'في تلقيح مسجل لنفس الأم بنفس التاريخ'}
-if(t==='does'||t==='bucks'||t==='cust'){const x=codes(t)[r.c];if(x&&x.id!==r.id)return 'الكود/الاسم ده موجود بالفعل'}
+if(t==='does'||t==='bucks'||t==='cust'){const x=codes(t)[r.c];if(x&&x.id!==r.id)return 'الكود/الاسم ده موجود بالفعل'} if(t==='does'&&r.vb&&(isNew||!old||old.vb!==r.vb)){const pm=bacPregMsg(t,r,'vb',r.vb);if(pm)return pm}
 if(t==='sales'){if(!(r.n>=1))return 'عدد الأرانب لازم يكون 1 على الأقل';if(!(r.w>0))return 'الوزن لازم يكون أكبر من صفر'}
 if(t==='exp'&&!(r.a>0))return 'المبلغ لازم يكون أكبر من صفر';
 return ''}
@@ -1096,7 +1099,7 @@ function delRec(){if(!FS||!FS.id)return;const{t,id}=FS,r=byId(t).get(id);if(!r)r
 if(t==='does')n=rows('br').filter(x=>x.m===r.c).length;if(t==='bucks')n=rows('br').filter(x=>x.b===r.c).length;if(t==='cust')n=rows('sales').filter(x=>x.cu===r.c).length;
 if(n){try{SFX.play('error')}catch(_){}$('#er').textContent=`لا يمكن الحذف لأنه مرتبط بـ ${n} سجل.`+(t==='cust'?'':' غيّر الحالة إلى «مستبعد» بدل الحذف.');return}
 const y0=FS&&FS.y!=null?FS.y:scrollY;del(t,id);closeSheet();toast('تم الحذف');render();keepY(y0)}
-function quickVac(s){const[t,id,f]=s.split('|'),r=byId(t).get(id);if(!r)return;const old=r[f],y0=scrollY;put(t,{...r,[f]:todayS()});render();keepY(y0);
+function quickVac(s){const[t,id,f]=s.split('|'),r=byId(t).get(id);if(!r)return;if(bacPregBlock(t,r,f,todayS()))return;const old=r[f],y0=scrollY;put(t,{...r,[f]:todayS()});render();keepY(y0);
 toast('تم تسجيل التحصين ✓',()=>{const c=byId(t).get(id);if(!c)return;const n={...c};if(old==null)delete n[f];else n[f]=old;put(t,n);render()})}
 function quickSpray(){const old=S.cfg.SprayLast||0,y0=scrollY;S.cfg={...S.cfg,SprayLast:T0()};qc();S.v++;notifSoon();render();keepY(y0);
 toast('تم تسجيل الرش ✓',()=>{S.cfg={...S.cfg,SprayLast:old};qc();S.v++;notifSoon();render()})}
