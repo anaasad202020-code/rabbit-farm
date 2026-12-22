@@ -1,4 +1,6 @@
-/* v144 — كيبورد الموبايل مبتظهرش فوق لوحة أرقام التطبيق.
+/* v146 — تنبيه التحصين بيظهر قبل الميعاد مهما كان المخزون.
+   v145 — مخزون اللقاح: بيزيد بالشراء ويتخصم مع كل تحصين.
+   v144 — كيبورد الموبايل مبتظهرش فوق لوحة أرقام التطبيق.
    v143 — لوحة أرقام خاصة بالتطبيق فيها زر «أوكي» لكل خانات الأرقام
    v142 — رجوع زر «أوكي» لخانات اللقاح مع التحديث التلقائي
    v141 — خانات اللقاح بتتحدث وانت بتكتب من غير أوكي
@@ -63,7 +65,7 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v144',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
+const V='rf-v146',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);

@@ -341,7 +341,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='144';
+const VER='146';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -351,7 +351,7 @@ const NM={br:'تلقيح',does:'أم',bucks:'ذكر',sales:'عملية بيع',e
 const TABS=[['today','اليوم','🔔'],['br','التناسل','🐇'],['an','القطيع','📋'],['acc','الحسابات','💰'],['set','الإعدادات','⚙️']];
 const SUBS={an:[['does','الأمهات'],['bucks','الذكور'],['kits','المواليد'],['vac','التحصينات']],acc:[['sum','الملخص'],['sales','المبيعات'],['exp','المصروفات'],['cust','الزباين']]};
 const CFGL=[['FirstTestDays','الأيام حتى الجسة الأولى (بعد التلقيح)','يوم'],['SecondTestDays','الأيام حتى الجسة الثانية','يوم'],['GestationDays','مدة الحمل','يوم'],['MaxBirthDays','أقصى مدة من التلقيح للولادة (للتحقق)','يوم'],['WeaningAge','سن الفطام (من الولادة)','يوم'],['MinWeanDays','أقل مدة بين الولادة والفطام (للتحقق)','يوم'],['RemateDays','أيام بعد الولادة لحد ما الأم تبقى جاهزة للتلقيح من جديد','يوم'],['BuckRestHours','راحة الذكر بين تلقيحتين (٠ = من غير تحقق)','ساعة'],['BacterialVaccineCycle','دورة التحصين البكتيري','يوم'],['ViralVaccineCycle','دورة التحصين الفيروسي','يوم'],['BacEarlyDays','سقف تبكير التحصين البكتيري عن معاده (والنظام بيوازنه مع التأخير)','يوم'],['AlertWindow','نافذة التنبيه المبكر قبل الموعد','يوم'],['TargetSaleWeight','وزن البيع المستهدف','كجم'],['FirstMatingAge','سن جاهزية الأم للتلقيح الأول','يوم'],['MinAttempts','أقل عدد تلقيحات قبل التقييم','مرة'],['GoodRatePct','نسبة النجاح الممتازة','%'],['PoorRatePct','نسبة النجاح الضعيفة (للمراجعة)','%'],['SprayDays','رش الديزانون المطهر كل (٠ = متوقف)','يوم']];
-const CFGE=[['BirthAlertDays','تنبيه قبل الولادة المتوقعة بـ','يوم','هيجيلك تنبيه أصفر قبل موعد الولادة بالأيام دي، بدل ما تعرف يوم الولادة نفسه. اكتب ٠ لو مش عايز تنبيه مبكر.'],['WeanBeforeBirthDays','تنبيه فطام صغار الأم المرضعة الحامل — قبل ولادتها الجاية بـ','يوم','لو الأم لسه بترضع وانت لقّحتها من جديد: هيجيلك تنبيه تفطم صغارها لما يفضل على ولادتها الجاية الأيام دي. اكتب ٠ لإيقاف التنبيه ده.'],['VacBuyAlert','تنبيه شراء اللقاح قبل ميعاد التحصين بـ','يوم','لما يفضل الأيام دي (أو أقل) على تحصين واللقاح اللي أكدت شراءه ما يغطيهوش، هيجيلك تنبيه «محتاج تشتري لقاح» في «اليوم» وفي إشعار الموبايل. اكتب ٠ لو مش عايزه (أقصى رقم ٣٠).']];
+const CFGE=[['BirthAlertDays','تنبيه قبل الولادة المتوقعة بـ','يوم','هيجيلك تنبيه أصفر قبل موعد الولادة بالأيام دي، بدل ما تعرف يوم الولادة نفسه. اكتب ٠ لو مش عايز تنبيه مبكر.'],['WeanBeforeBirthDays','تنبيه فطام صغار الأم المرضعة الحامل — قبل ولادتها الجاية بـ','يوم','لو الأم لسه بترضع وانت لقّحتها من جديد: هيجيلك تنبيه تفطم صغارها لما يفضل على ولادتها الجاية الأيام دي. اكتب ٠ لإيقاف التنبيه ده.'],['VacBuyAlert','تنبيه شراء اللقاح قبل ميعاد التحصين بـ','يوم','لما يفضل الأيام دي (أو أقل) على تحصين، هيجيلك تنبيه «تحصين قرّب» (سواء المخزون يكفي أو لأ) في «اليوم» وفي إشعار الموبايل. اكتب ٠ لو مش عايزه (أقصى رقم ٣٠).']];
 const ZOK=new Set([...CFGE.map(x=>x[0]),'SprayDays']);
 const earlyHint=(k,v)=>{const G=S.cfg.GestationDays;if(k==='VacBuyAlert')return v>0&&isFinite(v)?'حاليًا التنبيه بيظهر قبل ميعاد التحصين بـ '+Core.dys(Math.min(30,v))+'.':'التنبيه ده متوقف دلوقتي.';return v>0&&isFinite(v)?'حاليًا التنبيه بيظهر يوم '+(G-v)+' من التلقيح (مدة الحمل '+G+' يوم).':'التنبيه ده متوقف دلوقتي.'};
 let tab='today',sub={an:'does',acc:'sum'},q='',flt='',pg=1,FS=null,fm={},tf='',ts='',tq='',tl=20,tfX=0,sd='',shOpen=false,dayKey=todayS();
@@ -569,7 +569,7 @@ if(r===1){try{localStorage.setItem('rf_bk',String(Date.now()))}catch(e){}toast('
 
 /* ---------- data ops ---------- */
 function locate(t,id){const a=S.ch[t];for(let i=0;i<a.length;i++){const j=a[i].findIndex(x=>x.id===id);if(j>=0)return[i,j]}return null}
-function put(t,r){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}memPut(t,r);recOp(t,r.id,{k:'p',r});S.v++;notifSoon()}
+function put(t,r){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}if(+S.cfg.StkOn>0&&(t==='does'||t==='bucks')){const p=locate(t,r.id);stkTrack(p?S.ch[t][p[0]][p[1]]:{},r)}memPut(t,r);recOp(t,r.id,{k:'p',r});S.v++;notifSoon()}
 function del(t,id){if(!ready){toast('استنى لحظة… التطبيق بيحمّل بياناتك');return}if(!locate(t,id))return;memDel(t,id);recOp(t,id,{k:'d'});S.v++;notifSoon()}
 
 /* ---------- ui helpers ---------- */
@@ -642,26 +642,41 @@ bac=R2(bac);vir=R2(vir);const N=vacNeed();if(bac===o.bac&&vir===o.vir&&N.H===o.d
 vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+S.cfg.VacOrdId||0)+1),VacOrdBac:bac,VacOrdVir:vir,VacOrdDays:N.H,VacOrdDate:T0(),VacOrdDone:0},quiet?'':'اتحدّثت مهمة الشراء ✓',soft);return true}
 /* v141: the vaccine boxes work like the filters — they apply while typing, with no OK button, no popup and no full redraw (so the keyboard stays) */
 let vlT=0;
-function vbStatus(N){const o=vbOrd();if(!o)return '';const diff=o.bac!==N.b.cm||o.vir!==N.v.cm;
-return `<div class="mu sm" id="vbcur">✓ متضافة للمهام: ${vbTxt(o)}</div>${diff?`<div class="mu sm">المحسوب دلوقتي: بكتيري ${nf(N.b.cm)} سم · فيروسي ${nf(N.v.cm)} سم</div>${N.b.cm>0||N.v.cm>0?'<div class="kqa"><button type="button" data-act="vbcalc">↺ استخدم المحسوب</button></div>':''}`:''}`}
+function vbStatus(N){const o=vbOrd();if(!o)return '';const diff=o.bac!==N.b.buy||o.vir!==N.v.buy;
+return `<div class="mu sm" id="vbcur">✓ متضافة للمهام: ${vbTxt(o)}</div>${diff?`<div class="mu sm">المحسوب دلوقتي: بكتيري ${nf(N.b.buy)} سم · فيروسي ${nf(N.v.buy)} سم</div>${N.b.buy>0||N.v.buy>0?'<div class="kqa"><button type="button" data-act="vbcalc">↺ استخدم المحسوب</button></div>':''}`:''}`}
 function vacPatch(){const N=vacNeed(),d=document.createElement('div');d.innerHTML=vacNeedHTML(N);
 for(const q of['#vns','.vnc','#vnto','.vnbs','#vnnt','#vnl','#vbst']){const a=$('#vneed '+q),b=d.querySelector(q);if(a&&b)a.innerHTML=b.innerHTML}
-const o=vbOrd();for(const[id,v]of[['vob',o?o.bac:N.b.cm],['vov',o?o.vir:N.v.cm]]){const e=$('#'+id);if(e&&e!==document.activeElement)e.value=v}}
+const o=vbOrd();for(const[id,v]of[['vob',o?o.bac:N.b.buy],['vov',o?o.vir:N.v.buy]]){const e=$('#'+id);if(e&&e!==document.activeElement)e.value=v}}
 function vacLive(id){const el=$('#'+id);if(!el)return;
 if(id==='vob'||id==='vov'){const a=$('#vob'),b=$('#vov');if(el.value!==''&&vbApply(+a.value||0,+b.value||0,true,true)){const e=$('#vbst');if(e)e.innerHTML=vbStatus(vacNeed())}return}
 const v=+el.value,k=id==='vpn'?'VacPlanDays':id==='vpb'?'BacDose':'VirDose';
 if(el.value===''||!isFinite(v)||v<=0||(id==='vpn'&&(!Number.isInteger(v)||v>90))||v===+S.cfg[k])return;
 S.cfg={...S.cfg,[k]:v};qc();S.v++;
-if(vbE&&vbOrd()){const N=vacNeed();vbApply(N.b.cm,N.v.cm,true,true)}vacPatch()}
+if(vbE&&vbOrd()){const N=vacNeed();vbApply(N.b.buy,N.v.buy,true,true)}vacPatch()}
 /* leaving a box: apply what is in it right now, or put the saved number back if it is not usable */
 function vacDone(id){clearTimeout(vlT);const el=$('#'+id);if(!el)return;vacLive(id);const v=+el.value;
 if(id==='vob'||id==='vov'){const o=vbOrd();if(o){const a=+($('#vob')||{}).value||0,b=+($('#vov')||{}).value||0;if(!(a>=0&&b>=0&&a+b>0)){el.value=id==='vob'?o.bac:o.vir;toast('الكمية لازم تكون أكبر من صفر — المهمة زي ما هي')}}return}
 const k=id==='vpn'?'VacPlanDays':id==='vpb'?'BacDose':'VirDose';if(el.value===''||v!==+S.cfg[k]){toast(id==='vpn'?'المدة لازم من 1 لـ 90 يوم':'الجرعة لازم رقم أكبر من صفر');el.value=id==='vpn'?vacNeed().H:S.cfg[k]}}
-const vbDone=()=>vbSet({VacOrdDone:T0()},'تم تأكيد الشراء ✓');
+function stkTrack(o,r){let u={};try{u=JSON.parse(S.cfg.StkUse||'{}')}catch(e){}let ch=false;
+for(const f of['vb','vv']){const a=o[f]||'',b=r[f]||'';if(a===b)continue;const ka=r.id+'|'+f+'|'+a,kb=r.id+'|'+f+'|'+b,da=a?D(a):null,d=b?D(b):null;
+if(ka in u&&(d==null||d<da+30)){delete u[ka];ch=true}
+if(d!=null&&d>=+S.cfg.StkAt&&d<=T0()&&!(kb in u)){u[kb]=+(f==='vb'?S.cfg.BacDose:S.cfg.VirDose)||0;ch=true}}
+if(ch){S.cfg={...S.cfg,StkUse:JSON.stringify(u)};qc()}}
+function stkSave(o){S.cfg={...S.cfg,...o};qc();S.v++;notifSoon()}
+function stkAdd(b,v){const on=+S.cfg.StkOn>0,h=Core.stock(S.cfg),raw=on?h:{b:0,v:0};let u={};try{u=JSON.parse(S.cfg.StkUse||'{}')}catch(e){}
+const used=f=>on?Object.keys(u).reduce((s,k)=>s+(k.split('|')[1]===f?u[k]:0),0):0;
+stkSave({StkOn:1,StkAt:on?S.cfg.StkAt:T0(),StkUse:on?S.cfg.StkUse:'{}',StkB:R2(Math.max(0,raw.b+b)+used('vb')),StkV:R2(Math.max(0,raw.v+v)+used('vv'))})}
+function stkBtn(set){const x=$('#stkb').value,y=$('#stkv').value,b=+x||0,v=+y||0;if(b<0||v<0||(x===''&&y===''))return toast('اكتب الكمية بالسنتي');
+const old={};for(const k of['StkOn','StkAt','StkUse','StkB','StkV'])old[k]=S.cfg[k];const h=Core.stock(S.cfg);
+if(set)stkSave({StkOn:1,StkAt:T0(),StkUse:'{}',StkB:x===''?h.b:b,StkV:y===''?h.v:v});else stkAdd(b,v);
+render();toast('اتحدّث المخزون ✓',()=>{stkSave(old);render()})}
+function stkHTML(){const on=+S.cfg.StkOn>0,h=Core.stock(S.cfg),num=(id,l)=>`<div class="fl"><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any"></div>`;
+return `<div class="vbx"><b>📦 مخزون اللقاح</b><div>${on?`عندك: بكتيري <b>${nf(h.b)} سم</b> · فيروسي <b>${nf(h.v)} سم</b>`:'لسه ما سجّلتش اللي عندك'}</div><div class="kg">${num('stkb','بكتيري (سم)')}${num('stkv','فيروسي (سم)')}</div><div class="kqa"><button type="button" data-act="stkadd">➕ اشتريت (ضيف)</button><button type="button" data-act="stkset">✏️ ده كل اللي عندي</button></div></div>`}
+const vbDone=()=>{const o=vbOrd();if(!o)return;const old={};for(const k of['StkOn','StkAt','StkUse','StkB','StkV','VacOrdDone'])old[k]=S.cfg[k];stkAdd(o.bac,o.vir);stkSave({VacOrdDone:T0()});render();toast('تم الشراء واتضاف للمخزون ✓',()=>{stkSave(old);render()})};
 const vbCancel=()=>vbSet({VacOrdId:0,VacOrdDone:0},'اتلغت مهمة الشراء');
 /* v138: automatic «buy vaccine» alert on the today screen */
 function vbAlert(){if(SDV())return '';const x=Core.vacBuy(view(),S.cfg,T0());if(!x)return '';const T=T0();
-return `<div class="cd mg sv-u" id="vba"><div class="row mh"><b>🛒 محتاج تشتري لقاح</b><span class="ch c-r">🔔 تنبيه</span></div><div class="mc vb"><div class="bt">أول تحصين: <b>${x.first<=T?'النهاردة':esc(F(x.first))+' (بعد '+Core.dys(x.first-T)+')'}</b><div class="mu">ناقصك خلال ${Core.dys(x.N)}: ${[x.b?'بكتيري '+nf(x.b.cm)+' سم':'',x.v?'فيروسي '+nf(x.v.cm)+' سم':''].filter(Boolean).join(' · ')}</div></div><button type="button" class="btn" data-act="vbplan" style="width:100%">🧮 حدد المدة واعرف الكمية</button><div class="kqa"><button type="button" data-act="vbhave">✔ عندي لقاح كفاية</button></div></div></div>`}
+return `<div class="cd mg sv-u" id="vba"><div class="row mh"><b>💉 تحصين قرّب</b><span class="ch c-r">🔔 تنبيه</span></div><div class="mc vb"><div class="bt">أول تحصين: <b>${x.first<=T?'النهاردة':esc(F(x.first))+' (بعد '+Core.dys(x.first-T)+')'}</b><div class="mu">المطلوب خلال ${Core.dys(x.N)}: ${[x.b?'بكتيري '+nf(x.b.cm)+' سم ('+x.b.n+' جرعة)':'',x.v?'فيروسي '+nf(x.v.cm)+' سم ('+x.v.n+' جرعة)':''].filter(Boolean).join(' · ')}</div>${+S.cfg.StkOn>0?'<div class="mu">مخزونك: بكتيري '+nf(Core.stock(S.cfg).b)+' سم · فيروسي '+nf(Core.stock(S.cfg).v)+' سم</div>':''}</div></div><button type="button" class="btn" data-act="vbplan" style="width:100%">🧮 حدد المدة واعرف الكمية</button></div></div>`}
 function vbHave(){const c=S.cfg,T=T0(),H=Math.min(90,Math.max(1,Math.round(+c.VacPlanDays)||30,Math.min(30,Math.round(+c.VacBuyAlert)||0))),L=Core.vacPlan(view(),c,T,H).list,cm=k=>R2(L.filter(x=>x.k===k).length*(+(k==='b'?c.BacDose:c.VirDose)||0));
 vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+c.VacOrdId||0)+1),VacOrdBac:cm('b'),VacOrdVir:cm('v'),VacOrdDays:H,VacOrdDate:T,VacOrdDone:T},'تمام — مش هنبهك تاني لمدة '+H+' يوم إلا لو الاحتياج زاد ✓')}
 function vbPlanOpen(){vbo=true;go('an','vac');const f=()=>{const x=$('#vneed');if(x)x.scrollIntoView({block:'start'})};f();setTimeout(f,120)}
@@ -960,7 +975,7 @@ const plan=impPlan(P,IM.date,IM.ov,IM.off).filter(r=>r.on&&r.op);if(!plan.length
 const log=[],bad=[];
 for(const r of plan){const op=r.op;
 if(op.t==='cfg'){if((Math.round(+S.cfg[op.id])||0)!==op.old||(op.oid&&(Math.round(+S.cfg.VacOrdId)||0)!==op.oid)){bad.push(op.lb+' — القيمة اتغيّرت وقت المعاينة');continue}
-S.cfg={...S.cfg,[op.id]:op.rec};qc();S.v++;notifSoon();log.push({t:'cfg',id:op.id,before:op.old,after:op.rec,lb:op.lb});continue}
+if(op.id==='VacOrdDone'&&+op.rec>0){const o=vbOrd();if(o)stkAdd(o.bac,o.vir)}S.cfg={...S.cfg,[op.id]:op.rec};qc();S.v++;notifSoon();log.push({t:'cfg',id:op.id,before:op.old,after:op.rec,lb:op.lb});continue}
 if(op.t==='kit'){const e=byId('kl').get(op.ev.id)?'متسجلة قبل كده':kitAdd(op.ev);if(e){bad.push(op.lb+' — '+e);continue}log.push({t:'kit',id:op.ev.id,lb:op.lb});continue}
 const cur=op.isNew?null:byId(op.t).get(op.rec.id);
 if(!op.isNew&&(!cur||jst(cur)!==jst(op.old))){bad.push(op.lb+' — السجل اتعدّل وقت المعاينة');continue}
@@ -971,7 +986,7 @@ const ent={id:Date.now().toString(36),at:Date.now(),date:IM.date,key:P.key,ops:l
 if(bad.length){IM.res={ok:log.length,bad};impRender();render();return}
 const y0=FS&&FS.y!=null?FS.y:scrollY;closeSheet();render();keepY(y0);toast('تم تسجيل '+log.length+' ✓',()=>impUndo(ent.id))}
 function impUndo(id){if(!ready)return;const _u0=performance.now();tr('>>> بدأ التراجع id='+id);const L=impLogGet(),e=L.find(x=>x.id===id);if(!e||e.undone){toast('الاستيراد ده اتراجع عنه قبل كده');return}
-let n=0,b=0;for(const o of e.ops.slice().reverse()){if(o.t==='cfg'){if((Math.round(+S.cfg[o.id])||0)!==o.after){b++;continue}S.cfg={...S.cfg,[o.id]:o.before||0};qc();S.v++;notifSoon();n++;continue}
+let n=0,b=0;for(const o of e.ops.slice().reverse()){if(o.t==='cfg'){if((Math.round(+S.cfg[o.id])||0)!==o.after){b++;continue}S.cfg={...S.cfg,[o.id]:o.before||0};qc();if(o.id==='VacOrdDone'){const q=vbOrd();if(q)stkAdd(-q.bac,-q.vir)}S.v++;notifSoon();n++;continue}
 if(o.t==='kit'){if(kitRemove(o.id))b++;else n++;continue}
 const c=byId(o.t).get(o.id);if(!c||jst(c)!==jst(o.after)){b++;continue}
 if(o.before)put(o.t,o.before);else del(o.t,o.id);n++}
@@ -1226,16 +1241,16 @@ const VN={vb:'بكتيري',vv:'فيروسي'};
 let vbo=false,vbl=false;
 const WHY={now:'مطلوب دلوقتي',due:'معاده جوه الفترة',maybe:'حسب نتيجة الجسة',unrec:'مالوش تاريخ — يتحصّن دلوقتي'};
 function vacNeed(){const c=S.cfg,T=T0(),H=Math.min(90,Math.max(1,Math.round(+c.VacPlanDays)||30)),dose={b:+c.BacDose||0,v:+c.VirDose||0},P=Core.vacPlan(view(),c,T,H),list=P.list,noDate=x=>!x.a[x.k==='b'?'vb':'vv'];
-const sum=k=>{const L=list.filter(x=>x.k===k),by={now:0,due:0,maybe:0,unrec:0};for(const x of L)by[x.why]++;const does=L.filter(x=>x.t==='does').length;const dS=L.filter(x=>x.t==='does').length;return{n:L.length,cm:R2(L.length*dose[k]),maybe:R2(by.maybe*dose[k]),noDate:new Set(L.filter(noDate).map(x=>x.t+x.a.id)).size,by,does:dS,bucks:L.length-dS}};
+const sum=k=>{const L=list.filter(x=>x.k===k),by={now:0,due:0,maybe:0,unrec:0};for(const x of L)by[x.why]++;const does=L.filter(x=>x.t==='does').length;const dS=L.filter(x=>x.t==='does').length;const cm=R2(L.length*dose[k]),have=+c.StkOn>0?Core.stock(c)[k]:null;return{have,buy:have==null?cm:R2(Math.max(0,cm-have)),n:L.length,cm,maybe:R2(by.maybe*dose[k]),noDate:new Set(L.filter(noDate).map(x=>x.t+x.a.id)).size,by,does:dS,bucks:L.length-dS}};
 return{H,T,dose,list,waiting:P.waiting,b:sum('b'),v:sum('v')}}
 function vacNeedText(N){const l=(n,z)=>`${n}: ${nf(z.cm)} سم (${z.n} جرعة: ${z.does} أمهات + ${z.bucks} ذكور)${z.maybe?' — منها '+nf(z.maybe)+' سم حسب نتيجة الجسة':''}`;
 return `احتياج اللقاح لمدة ${N.H} يوم (من ${Core.F(N.T)} إلى ${Core.F(N.T+N.H)})\n${l('البكتيري',N.b)}\n${l('الفيروسي',N.v)}`}
 function vacNeedHTML(N){const H=N.H;
-const box=(k,title,z)=>`<div class="vnb"><span>💉 ${title}</span><b>${nf(z.cm)} <small>سم</small></b><span>${z.n} جرعة × ${nf(N.dose[k])} سم</span><span>${z.does} أمهات · ${z.bucks} ذكور</span>${z.maybe?`<span class="vnmx">منها ${nf(z.maybe)} سم حسب الجسة</span>`:''}${z.noDate?`<span>فيهم ${z.noDate} مالهمش تاريخ تحصين</span>`:''}<ul>${Object.keys(WHY).filter(w=>z.by[w]).map(w=>`<li>${WHY[w]}: <b>${z.by[w]}</b></li>`).join('')}</ul></div>`;
+const box=(k,title,z)=>`<div class="vnb"><span>💉 ${title}</span><b>${nf(z.cm)} <small>سم</small></b>${z.have!=null?`<span>عندك ${nf(z.have)} سم · <b>${z.buy>0?'ناقصك '+nf(z.buy)+' سم':'يكفي ✓'}</b></span>`:''}<span>${z.n} جرعة × ${nf(N.dose[k])} سم</span><span>${z.does} أمهات · ${z.bucks} ذكور</span>${z.maybe?`<span class="vnmx">منها ${nf(z.maybe)} سم حسب الجسة</span>`:''}${z.noDate?`<span>فيهم ${z.noDate} مالهمش تاريخ تحصين</span>`:''}<ul>${Object.keys(WHY).filter(w=>z.by[w]).map(w=>`<li>${WHY[w]}: <b>${z.by[w]}</b></li>`).join('')}</ul></div>`;
 const chips=[30,45,60].map(d=>`<button type="button" data-act="vpd" data-v="${d}" class="${H===d?'on':''}" aria-pressed="${H===d}">${d} يوم</button>`).join('');
 const num=(id,l,v,step)=>`<div class="fl"><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${v}"></div>`;
 const rows_=N.list.map(x=>`<div class="vnr"><span>${x.t==='does'?'الأم':'الذكر'} ${esc(Core.cnum(x.a.c))}</span><span>${x.k==='b'?'بكتيري':'فيروسي'}</span><span class="mu">${(x.why==='maybe'?(x.if==='empty'?'لو فاضية ':'لو حامل '):'')+(x.d===N.T?'النهاردة':dm(x.d))+(x.a[x.k==='b'?'vb':'vv']?'':' · بلا تاريخ')}</span></div>`).join('');
-return `<details class="fx vneed" id="vneed"${vbo?' open':''}><summary id="vns">🧮 كمية اللقاح لمدة ${H} يوم<span class="vnh">بكتيري <b>${nf(N.b.cm)}</b> سم · فيروسي <b>${nf(N.v.cm)}</b> سم</span></summary>
+return stkHTML()+`<details class="fx vneed" id="vneed"${vbo?' open':''}><summary id="vns">🧮 كمية اللقاح لمدة ${H} يوم<span class="vnh">بكتيري <b>${nf(N.b.cm)}</b> سم · فيروسي <b>${nf(N.v.cm)}</b> سم</span></summary>
 <div class="seg vnc">${chips}</div>${num('vpn','أو مدة تانية (من 1 لـ 90 يوم)',H,1)}
 <div class="mu sm" id="vnto">من النهاردة لحد ${esc(Core.F(N.T+H))}</div><div class="vnbs">${box('b','البكتيري',N.b)}${box('v','الفيروسي',N.v)}</div>
 <div id="vnnt">${N.b.maybe?`<div class="mu sm">الإجمالي شامل ${nf(N.b.maybe)} سم لأمهات لسه ما اتجستش، ممكن ما تحتاجهاش حسب النتيجة.</div>`:''}
@@ -1247,11 +1262,11 @@ ${vbBox(N)}
 <div class="mu sm">الحساب للأمهات والذكور من السجلات الحالية بنفس قواعد التحصين. أي ولادة أو تلقيح أو تحصين جديد بيغيّر الرقم، فاحسب تاني قبل ما تشتري.</div></details>`}
 function vbBox(N){const o=vbOrd(),num=(id,l,v)=>`<div class="fl"><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${v}"></div>`;
 return `<div class="vbx"><b>🛒 مهمة الشراء</b><div id="vbst">${vbStatus(N)}</div>
-<div class="kg">${num('vob','هتشتري بكتيري (سم)',o?o.bac:N.b.cm)}${num('vov','هتشتري فيروسي (سم)',o?o.vir:N.v.cm)}</div>
+<div class="kg">${num('vob','هتشتري بكتيري (سم)',o?o.bac:N.b.buy)}${num('vov','هتشتري فيروسي (سم)',o?o.vir:N.v.buy)}</div>
 ${o?'':'<button type="button" class="btn" data-act="vbadd" style="width:100%">➕ ضيفها لمهام اليوم والعامل</button>'}
 ${o?'<div class="kqa"><button type="button" data-act="vbok">✅ تم الشراء</button><button type="button" data-act="vbcancel">✖ إلغاء المهمة</button></div>':''}</div>`}
 function vacSet(o){const y=scrollY;S.cfg={...S.cfg,...o};qc();S.v++;
-if(vbE&&vbOrd()){const N=vacNeed();if(N.b.cm>0||N.v.cm>0)vbApply(N.b.cm,N.v.cm,true)}fillList();keepY(y)}
+if(vbE&&vbOrd()){const N=vacNeed();if(N.b.cm>0||N.v.cm>0)vbApply(N.b.buy,N.v.buy,true)}fillList();keepY(y)}
 function vacShare(){const t=vacNeedText(vacNeed()),copy=()=>navigator.clipboard.writeText(t).then(()=>toast('اتنسخ الملخص ✓'),()=>toast('مقدرتش أنسخ الملخص'));
 if(navigator.share)navigator.share({text:t}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy()}
 function drawVac(all,it,filtered){const el=$('#lst');if(!el)return;const c=S.cfg,T=T0();
@@ -1433,7 +1448,7 @@ let ok=false;try{const x=$('#trtx');if(x){x.removeAttribute('readonly');x.focus(
 if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}toast(ok?'اتنسخ التقرير — الصقه في المحادثة':'اضغط مطوّلاً على النص واختار نسخ');return}
 if(a==='shlink')return shareTasksLink();if(a==='shfile')return shxOpen('file');if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
-if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vbadd')return vbAdd();if(a==='vbcalc'){const N=vacNeed();if(vbApply(N.b.cm,N.v.cm,true))vacPatch();return}if(a==='vbok')return vbDone();if(a==='vbcancel')return vbCancel();if(a==='vbhave')return vbHave();if(a==='vbplan')return vbPlanOpen();if(a==='vbedit'){vbo=true;go('an','vac');vbE=true;const x=$('#vneed .vbx');if(x)x.scrollIntoView({block:'center'});return}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);
+if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vbadd')return vbAdd();if(a==='vbcalc'){const N=vacNeed();if(vbApply(N.b.buy,N.v.buy,true))vacPatch();return}if(a==='vbok')return vbDone();if(a==='vbcancel')return vbCancel();if(a==='stkadd')return stkBtn(false);if(a==='stkset')return stkBtn(true);if(a==='vbhave')return vbHave();if(a==='vbplan')return vbPlanOpen();if(a==='vbedit'){vbo=true;go('an','vac');vbE=true;const x=$('#vneed .vbx');if(x)x.scrollIntoView({block:'center'});return}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);
 if(a==='kitplus'){KF.list.push({r:'',tr:'',n:''});return kitFormDraw()}if(a==='kitrm'){KF.list.splice(+el.dataset.i,1);return kitFormDraw()}if(a==='kitsv')return kitFormSave();
 if(a==='kitdel'){if(!el.dataset.arm){el.dataset.arm='1';el.textContent='اضغط تاني للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent='↩ إلغاء'},3000);return}const e=kitRemove(el.dataset.id);if(e){toast(e);return}const y=scrollY;render();keepY(y);profRefresh();toast('اتلغت الحركة ✓');return}
 if(a==='shpv')return shView(!shOpen);

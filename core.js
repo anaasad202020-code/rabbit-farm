@@ -141,16 +141,11 @@ out.sort((x,y)=>x.d-y.d||String(x.a.c).localeCompare(String(y.a.c),'ar',{numeric
 return{list:out,waiting}}
 /* v138: تنبيه «محتاج تشتري لقاح» — الجرعات المستحقة خلال VacBuyAlert يوم ومش متغطية بشراء متأكد.
    null = مفيش تنبيه (متوقف / فيه مهمة شراء مفتوحة / مفيش جرعات / المشترى يكفي). المشترى بيتسحب منه لكل حيوان اتحصّن من يوم التأكيد. */
+/* v145: مخزون اللقاح = اللي اتضاف ناقص جرعات التحصينات المسجلة */
+function stock(c){let u={};try{u=JSON.parse(c.StkUse||'{}')}catch(e){}let b=+c.StkB||0,v=+c.StkV||0;for(const k in u){if(k.split('|')[1]==='vb')b-=u[k];else v-=u[k]}return{b:Math.max(0,Math.round(b*100)/100),v:Math.max(0,Math.round(v*100)/100)}}
 function vacBuy(S,c,T){const N=Math.min(30,Math.max(0,Math.round(+c.VacBuyAlert)||0));if(!N)return null;
-const id=Math.round(+c.VacOrdId)||0,done=Math.round(+c.VacOrdDone)||0;
-if(id>0&&!done&&((+c.VacOrdBac||0)>0||(+c.VacOrdVir||0)>0))return null;
-const until=id>0&&done>0?(Math.round(+c.VacOrdDate)||0)+(Math.round(+c.VacOrdDays)||0):-1;
-const list=vacPlan(S,c,T,N).list,out={N,first:null,b:null,v:null};
-for(const k of['b','v']){const f=k==='b'?'vb':'vv',dose=+(k==='b'?c.BacDose:c.VirDose)||0;if(!(dose>0))continue;
-let left=0;if(until>=T){let used=0;for(const a of[...(S.does||[]),...(S.bucks||[])]){const d=a?D(a[f]):null;if(d!=null&&d>=done)used++}
-left=Math.max(0,(+(k==='b'?c.VacOrdBac:c.VacOrdVir)||0)-used*dose)}
-let n=0,first=null;for(const x of list){if(x.k!==k)continue;if(x.d<=until&&left>=dose-1e-9){left-=dose;continue}n++;if(first==null||x.d<first)first=x.d}
-if(n){out[k]={n,cm:Math.round(n*dose*100)/100};if(out.first==null||first<out.first)out.first=first}}
+const out={N,first:null,b:null,v:null};
+for(const x of vacPlan(S,c,T,N).list){const o=out[x.k]||(out[x.k]={n:0,cm:0});o.n++;o.cm=Math.round(o.n*(+(x.k==='b'?c.BacDose:c.VirDose)||0)*100)/100;if(out.first==null||x.d<out.first)out.first=x.d}
 return out.first==null?null:out}
 /* ---------- v130: نفوق الصغار ونقلهم من أم لأم ---------- */
 const kitOpen=r=>!!r&&D(r.bd)!=null&&(r.wd==null||r.wd==='')&&(r.wc==null||r.wc==='');
@@ -234,7 +229,7 @@ for(const [nm,x] of[['البكتيري',v.b],['الفيروسي',v.v]]){const k=
 const poss=doe?'تحصينها':'تحصينه',pre=doe?'الأم كود':'الذكر كود',plur=doe?'الأمهات':'الذكور';
 if(late.length)put('1',0,(doe?'d':'k')+'l'+late.join(),'💉',poss+' '+late.join(' و')+' متأخر',pre,plur,String(a.c),'v|'+(doe?'d':'k')+'|'+a.c);
 if(soon.length)put('2',0,(doe?'d':'k')+'s'+soon.join(),'💉',poss+' '+soon.join(' و')+' قرب',pre,plur,String(a.c),'v|'+(doe?'d':'k')+'|'+a.c)}
-{const vb=A.vbuy;if(vb){const d=F(vb.first);put('1',-1,'vbuy','🛒','محتاج تشتري لقاح — أول تحصين يوم '+(+d.slice(8))+'/'+(+d.slice(5,7)),'المهمة','المهام','شراء اللقاح','vbuy|'+d)}}
+{const vb=A.vbuy;if(vb){const d=F(vb.first);put('1',-1,'vbuy','🛒','تحصين قرّب — أول ميعاد يوم '+(+d.slice(8))+'/'+(+d.slice(5,7)),'المهمة','المهام','شراء اللقاح','vbuy|'+d)}}
 {const sp=A.spray;if(sp&&(sp.k==='r'||sp.k==='y'))put(sp.k==='r'?'1':'2',5,'spray','🧴',sp.txt,'المهمة','المهام','رش الديزانون المطهر','sp|'+sp.next+'|'+sp.k)}
 for(const x of(A.kins||[])){const m=x&&x.r&&x.r.m;if(!has(m))continue;const b=has(x.r.b)?String(x.r.b):'',k=m+'|'+b;if(!seenK.has(k)){seenK.add(k);kins.push([String(m),b]);nset.add('k|'+k)}}
 for(const x of(A.ready||[])){if(x&&x.a&&has(x.a.c))put('4',0,'r','🐰','جاهزة للتلقيح','الأم كود','الأمهات',String(x.a.c),'r|'+x.a.c)}
@@ -596,4 +591,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitCheck,kitEffect,KDQ,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitCheck,kitEffect,KDQ,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
