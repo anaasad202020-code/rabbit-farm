@@ -9,9 +9,9 @@ header{background:#0c6a53;color:#fff;padding:16px 16px 14px}header h1{margin:0 0
 .t{font-size:17px;line-height:1.5;font-weight:500}.bs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 button,select{font:inherit}.bs button{flex:1;min-width:90px;border:2px solid #c9d6cf;background:#fff;color:#14241c;border-radius:12px;padding:11px 10px;font-size:16px}
 .bs button.on{background:#0c6a53;color:#fff;border-color:#0c6a53}.bs button.w.on{background:#b4520f;border-color:#b4520f}
-.rw{display:flex;align-items:center;gap:10px;margin-top:10px}.lb{min-width:92px;font-size:15px;color:#5f7066}
+.nok{flex:none;min-height:46px;border:0;border-radius:12px;padding:0 12px;background:#0b6b4f;color:#fff;font-size:15px;font-weight:700}.rw{display:flex;align-items:center;gap:10px;margin-top:10px}.lb{min-width:92px;font-size:15px;color:#5f7066}
 .sp{display:flex;align-items:center;gap:10px;flex:1}.sp b{min-width:34px;text-align:center;font-size:22px}.sp button{flex:0 0 46px;height:46px;border:2px solid #c9d6cf;background:#fff;border-radius:12px;font-size:24px;line-height:1}
-select,input.bi{flex:1;min-height:46px;border:2px solid #c9d6cf;border-radius:12px;padding:0 10px;background:#fff;font-size:16px}
+select,input.bi{flex:1;min-width:0;min-height:46px;border:2px solid #c9d6cf;border-radius:12px;padding:0 10px;background:#fff;font-size:16px}
 .er{color:#b42626;font-weight:700;margin-top:8px}.m{text-align:center;color:#5f7066;font-size:14px;margin:14px 0}
 footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
 footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#fff;font-size:19px;font-weight:700;padding:15px}footer button:disabled{background:#9aa9a1}
@@ -24,7 +24,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .kr{border:1px solid #d9e2dc;border-radius:12px;padding:8px;margin-top:8px}.kr .rw:has(select){flex-wrap:wrap}.kr select{flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid #c9d6ce}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 137</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 138</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -35,7 +35,7 @@ function g(i){return document.getElementById(i)}
 function esc(s){return String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;')}
 function bt(i,v,l,c){var on=S[i]&&S[i].st===v;return '<button data-a="st" data-i="'+i+'" data-v="'+v+'" class="'+(c||'')+(on?' on':'')+'">'+l+'</button>'}
 function sp(i,f,l){var x=S[i][f]||0;return '<div class="rw"><span class="lb">'+l+'</span><div class="sp"><button data-a="sp" data-i="'+i+'" data-f="'+f+'" data-d="-1">−</button><b>'+x+'</b><button data-a="sp" data-i="'+i+'" data-f="'+f+'" data-d="1">+</button></div></div>'}
-function bk(i){var s=S[i].b||'',o,j,b;if(!W.bucks.length)return '<div class="rw"><span class="lb">رقم الذكر</span><input class="bi" data-a="bs" data-i="'+i+'" value="'+esc(s)+'"></div>';
+function bk(i){var s=S[i].b||'',o,j,b;if(!W.bucks.length)return '<div class="rw"><span class="lb">رقم الذكر</span><input class="bi" data-a="bs" data-i="'+i+'" value="'+esc(s)+'" enterkeyhint="done"><button type="button" class="nok">✓ أوكي</button></div>';
 o='<option value="">— اختار الذكر —</option>';for(j=0;j<W.bucks.length;j++){b=W.bucks[j];o+='<option value="'+esc(b)+'"'+(b===s?' selected':'')+'>الذكر رقم '+esc(b)+'</option>'}
 return '<div class="rw"><span class="lb">الذكر</span><select data-a="bs" data-i="'+i+'">'+o+'</select></div>'}
 function lit(sel,f,i,j,skip){var o='<option value="">— اختار الأم —</option>',k,l;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(f==='r'&&l[2]===0)continue;if(f==='t'&&(l[4]||l[0]===skip))continue;
@@ -105,6 +105,9 @@ if(/Android/i.test(UA)&&!FBIN){var iu='intent:#Intent;action=android.intent.acti
 if(!NOINT){try{location.href=iu}catch(x){}}else{try{var fr=document.createElement('iframe');fr.style.cssText='display:none;width:0;height:0;border:0';fr.src=iu;document.body.appendChild(fr);setTimeout(function(){try{document.body.removeChild(fr)}catch(x){}},3000)}catch(x){}}
 setTimeout(function(){fb(m)},1500);return}
 fb(m)}
+document.addEventListener('mousedown',function(e){if(e.target.className==='nok')e.preventDefault()},true);
+document.addEventListener('click',function(e){if(e.target.className==='nok'&&e.target.previousElementSibling)e.target.previousElementSibling.blur()});
+document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t.getAttribute&&t.getAttribute('data-a')==='bs')t.blur()});
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
 if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,rows:[{r:'',t:'',n:1}],a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
