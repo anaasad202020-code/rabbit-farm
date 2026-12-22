@@ -21,9 +21,10 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .bx textarea{width:100%;font:inherit;font-size:14px;border:1px solid #d9e2dc;border-radius:10px;padding:8px}
 .ob{display:block;text-align:center;text-decoration:none;border:2px solid #c9d6cf;background:#fff;color:#14241c;border-radius:12px;padding:13px;font-size:17px;font-weight:700;width:100%}
 .ob.p{background:#0c6a53;color:#fff;border-color:#0c6a53}.ob.x{color:#5f7066;font-weight:500}.cm{color:#1f7a3f;font-weight:700;text-align:center}.nt{background:#fcf1cf;color:#5b4300;border-radius:10px;padding:10px;font-size:15px;line-height:1.7}details summary{padding:10px 2px;font-weight:700;cursor:pointer}details .ob{margin-top:8px}
+.kr{border:1px solid #d9e2dc;border-radius:12px;padding:8px;margin-top:8px}.kr .rw:has(select){flex-wrap:wrap}.kr select{flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid #c9d6ce}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 112</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 130</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -37,6 +38,18 @@ function sp(i,f,l){var x=S[i][f]||0;return '<div class="rw"><span class="lb">'+l
 function bk(i){var s=S[i].b||'',o,j,b;if(!W.bucks.length)return '<div class="rw"><span class="lb">رقم الذكر</span><input class="bi" data-a="bs" data-i="'+i+'" value="'+esc(s)+'"></div>';
 o='<option value="">— اختار الذكر —</option>';for(j=0;j<W.bucks.length;j++){b=W.bucks[j];o+='<option value="'+esc(b)+'"'+(b===s?' selected':'')+'>الذكر رقم '+esc(b)+'</option>'}
 return '<div class="rw"><span class="lb">الذكر</span><select data-a="bs" data-i="'+i+'">'+o+'</select></div>'}
+function lit(sel,f,i,j,skip){var o='<option value="">— اختار الأم —</option>',k,l;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(f==='r'&&l[2]===0)continue;if(f==='t'&&(l[4]||l[0]===skip))continue;
+o+='<option value="'+esc(l[0])+'"'+(l[0]===sel?' selected':'')+'>الأم '+esc(l[1])+(l[2]==null?' — ولادة جديدة':' — تحتها '+l[2]+' · عمرهم '+l[3]+' يوم')+'</option>'}
+return '<select data-a="ks" data-i="'+i+'" data-j="'+j+'" data-f="'+f+'">'+o+'</select>'}
+function kitBox(i,mv){var h='',j,x,L=S[i].rows;for(j=0;j<L.length;j++){x=L[j];h+='<div class="kr"><div class="rw"><span class="lb">'+(mv?'من':'من تحت')+'</span>'+lit(x.r,'r',i,j)+'</div>'+(mv?'<div class="rw"><span class="lb">إلى</span>'+lit(x.t,'t',i,j,x.r)+'</div>':'')+
+'<div class="rw"><span class="lb">'+(mv?'العدد المنقول':'عدد النافق')+'</span><div class="sp"><button data-a="kn" data-i="'+i+'" data-j="'+j+'" data-d="-1">−</button><b>'+x.n+'</b><button data-a="kn" data-i="'+i+'" data-j="'+j+'" data-d="1">+</button></div></div>'+(L.length>1?'<button class="ob x" data-a="kr" data-i="'+i+'" data-j="'+j+'">✕ شيل السطر</button>':'')+'</div>'}
+return h+'<button class="ob" data-a="ka" data-i="'+i+'">＋ '+(mv?'نقل تاني':'أم تانية')+'</button>'}
+function litBy(id){var k;for(k=0;k<W.lit.length;k++)if(W.lit[k][0]===id)return W.lit[k];return null}
+/* every line filled in, and no litter goes below zero once moves in/out and deaths are added up together */
+function kitCheckAll(){var i,j,t,s,x,bal={},used=[],a,b;for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i];if(!s||(s.st!=='K'&&s.st!=='M'))continue;
+for(j=0;j<s.rows.length;j++){x=s.rows[j];a=litBy(x.r);if(!a||(s.st==='M'&&!litBy(x.t))){E[i]='اختار الأم في كل سطر';break}if(!(x.n>0)){E[i]='حدّد العدد';break}
+bal[x.r]=(bal[x.r]||0)-x.n;used.push([i,x.r]);if(s.st==='M')bal[x.t]=(bal[x.t]||0)+x.n}}
+for(i=0;i<used.length;i++){a=litBy(used[i][1]);if(a&&a[2]!=null&&a[2]+bal[a[0]]<0)E[used[i][0]]='العدد أكبر من اللي تحت الأم '+a[1]+' ('+a[2]+')'}}
 function draw(){var h='',i,t,s,b,x,n=0,last='';
 for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i]||{};b='';x='';if(s.st)n++;
 if(t.g!==last){last=t.g;var cn=0,j;for(j=0;j<W.tasks.length;j++)if(W.tasks[j].g===last)cn++;h+='<div class="gh"><span>'+esc(last)+'</span><span>'+cn+'</span></div>'}
@@ -45,6 +58,8 @@ else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه',
 else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
 else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
 else if(t.k==='mate'){b=bt(i,'T','✅ تم التلقيح')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i)}
+else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','w');if(s.st==='K')x=kitBox(i,0)}
+else if(t.k==='kmove'){b=bt(i,'M','أيوه نقلت')+bt(i,'N','لأ','w');if(s.st==='M')x=kitBox(i,1)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
 h+='<div class="c'+(s.st?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
 g('app').innerHTML=h;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
@@ -55,19 +70,20 @@ if(t.k==='wean')return{r:'W'+s.c,tx:'تم الفطام ('+s.c+' صغار) ✅'};
 if(t.k==='p1')return s.st==='G'?{r:'G',tx:'حامل ✅'}:{r:'E',tx:'فاضية ⚠️'};
 if(t.k==='p2')return s.st==='L'?{r:'L',tx:'لسه عشار ✅'}:{r:'A',tx:'أجهضت ⚠️'};
 if(t.k==='mate')return{r:'T'+s.b,tx:'تم التلقيح (الذكر '+s.b+') ✅'};
+if(t.k==='kdeath'||t.k==='kmove'){if(s.st==='N')return{r:'N',tx:'لأ'};var v=[],w=[],j,x;for(j=0;j<s.rows.length;j++){x=s.rows[j];if(s.st==='K'){v.push(x.r+'*'+x.n);w.push('الأم '+litBy(x.r)[1]+': '+x.n)}else{v.push(x.r+'>'+x.t+'*'+x.n);w.push(x.n+' من الأم '+litBy(x.r)[1]+' للأم '+litBy(x.t)[1])}}return{r:s.st+v.join(','),tx:w.join('، ')+' ✅'}}
 return{r:'Y',tx:'تم ✅'}}
 function build(){var L=['📋 نتيجة مهام '+W.hd+' – '+W.lab],i,r,t,tk=[],id,done=0,pend=[],e=encodeURIComponent,last='',d6,t2;
 if(W.label)L.push('🔎 '+W.label);
 for(i=0;i<W.tasks.length;i++){t=W.tasks[i];r=res(i);if(!r){pend.push(i+1);continue}
 if(t.g!==last){last=t.g;L.push('',last)}
-L.push((i+1)+') '+t.lbl+' '+t.who+': '+r.tx);if(r.r!=='X')done++;
+L.push((i+1)+') '+t.lbl+(t.who?' '+t.who:'')+': '+r.tx);if(r.r!=='X')done++;
 id=[t.a,t.code,t.rid,t.x].map(e).join('/');if(id.charAt(id.length-1)==='/')id=id.slice(0,-1);
 tk.push(id+'='+e(r.r))}
 if(pend.length)L.push('','❓ ما اتردش عليها: '+pend.join('، '));
 L.push('','✅ اتنفّذ: '+done+' من '+W.tasks.length,'');
 d6=W.date.slice(2,4)+W.date.slice(5,7)+W.date.slice(8,10);t2=tk.join(';');
 L.push('RF2|'+d6+'|'+t2+'|'+hs(d6+'|'+t2));return L.join(nl)}
-function check(){var i,s,f=-1;E={};for(i=0;i<W.tasks.length;i++){s=S[i];if(!s)continue;
+function check(){var i,s,f=-1;E={};kitCheckAll();for(i=0;i<W.tasks.length;i++){s=S[i];if(!s)continue;
 if(s.st==='B'&&!(s.a+s.d>0))E[i]='حدّد عدد المواليد (أحياء / نافق)';
 if(s.st==='T'&&!s.b)E[i]='اختار رقم الذكر'}
 for(i in E){if(f<0||+i<f)f=+i}return f}
@@ -90,18 +106,21 @@ if(!NOINT){try{location.href=iu}catch(x){}}else{try{var fr=document.createElemen
 setTimeout(function(){fb(m)},1500);return}
 fb(m)}
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
-if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
+if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,rows:[{r:'',t:'',n:1}],a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
+else if(a==='ka'){S[i].rows.push({r:'',t:'',n:1});delete E[i];sv();draw()}
+else if(a==='kr'){S[i].rows.splice(+el.getAttribute('data-j'),1);delete E[i];sv();draw()}
+else if(a==='kn'){var x=S[i].rows[+el.getAttribute('data-j')];x.n=Math.max(1,x.n+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
 else if(a==='send')send();else if(a==='cl')g('ov').hidden=true;else if(a==='cp')cp();else if(a==='cpl')cpl(el)});
-document.addEventListener('change',function(e){var el=e.target,i;if(el.getAttribute&&el.getAttribute('data-a')==='bs'){i=+el.getAttribute('data-i');S[i].b=el.value;delete E[i];sv();draw()}});
-function init(){K='rf_w2_'+W.date+'_'+W.tasks.length+'_'+hs(W.tasks.map(function(t){return t.a+t.code+t.rid}).join('|'));
+document.addEventListener('change',function(e){var el=e.target,i;if(el.getAttribute&&el.getAttribute('data-a')==='ks'){i=+el.getAttribute('data-i');var x=S[i].rows[+el.getAttribute('data-j')];x[el.getAttribute('data-f')]=el.value;if(x.t===x.r)x.t='';delete E[i];sv();draw();return}if(el.getAttribute&&el.getAttribute('data-a')==='bs'){i=+el.getAttribute('data-i');S[i].b=el.value;delete E[i];sv();draw()}});
+function init(){W.lit=W.lit||[];K='rf_w2_'+W.date+'_'+W.tasks.length+'_'+hs(W.tasks.map(function(t){return t.a+t.code+t.rid}).join('|'));
 try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){S={}}
 g('h1').textContent='📋 مهام '+W.hd;g('h2').textContent='🗓 '+W.lab;g('h3').textContent=W.label?'🔎 '+W.label:'';g('h3').hidden=!W.label;draw()}
 function fail(t){g('app').innerHTML='<div class="c"><div class="er">'+esc(t)+'</div></div>';g('sd').disabled=true}
 function b2u(s){var b,u,i;s=s.split('-').join('+').split('_').join('/');while(s.length%4)s+='=';b=atob(s);u=new Uint8Array(b.length);for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-function dfl(a,c,x){var G={birth:'🐇 متابعة الولادة','birth-s':'🧰 تجهيز الولادة',wean:'🍼 الفطام','wean-b':'🍼 الفطام','wean-s':'🧰 تجهيز الفطام',p1:'🔍 الجسة الأولى','p1-s':'🧰 تجهيز الجسة الأولى',p2:'🔍 الجسة التانية','p2-s':'🧰 تجهيز الجسة التانية',ag:'🐰 التلقيح',rd:'🐰 التلقيح',sm:'🧰 تجهيز للتلقيح',spray:'🧴 رش الديزانون المطهر'},L={birth:'متابعة ولادة','birth-s':'تجهيز الولادة',wean:'فطام خلفة','wean-b':'فطام خلفة','wean-s':'تجهيز فطام خلفة',p1:'الجسة الأولى','p1-s':'تجهيز الجسة الأولى',p2:'الجسة التانية','p2-s':'تجهيز الجسة التانية',inj:'حقنة المضاد الحيوي والفيتامينات','inj-ab':'حقنة المضاد الحيوي','inj-vt':'حقنة الفيتامينات',vac:'تحصين',kin:'مراجعة القرابة',rd:'تلقيح',ag:'تلقيح من جديد',sm:'تجهيز للتلقيح',spray:'رش الديزانون المطهر'},l=(L[a]||'إجراء')+(a==='vac'?((x||'').split('-')[1]==='b'?' بكتيري':' فيروسي'):'');
-return{g:G[a]||'',k:a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done',lbl:l,who:a==='spray'?'المزرعة':(/^bucks/.test(x||'')?'الذكر رقم ':'الأم رقم ')+c}}
-function ex(o){if(!o||o.v!==3)return o;var r={v:2,date:o.d,lab:o.l,hd:o.h,label:o.s,bucks:o.b||[],tasks:[]},i,t,d,e;for(i=0;i<o.t.length;i++){t=o.t[i];d=dfl(t[0],t[1],t[3]);e=t[6]||{};r.tasks.push({n:i+1,a:t[0],code:t[1],rid:t[2],x:t[3],al:t[4],txt:t[5],g:e.g!=null?e.g:d.g,k:e.k!=null?e.k:d.k,who:e.who!=null?e.who:d.who,lbl:e.lbl!=null?e.lbl:d.lbl})}return r}
+function dfl(a,c,x){var G={birth:'🐇 متابعة الولادة','birth-s':'🧰 تجهيز الولادة',wean:'🍼 الفطام','wean-b':'🍼 الفطام','wean-s':'🧰 تجهيز الفطام',p1:'🔍 الجسة الأولى','p1-s':'🧰 تجهيز الجسة الأولى',p2:'🔍 الجسة التانية','p2-s':'🧰 تجهيز الجسة التانية',ag:'🐰 التلقيح',rd:'🐰 التلقيح',sm:'🧰 تجهيز للتلقيح',spray:'🧴 رش الديزانون المطهر',kdeath:'🍼 متابعة الخلفة اليومية',kmove:'🍼 متابعة الخلفة اليومية'},L={kdeath:'نفوق الصغار',kmove:'نقل الصغار',birth:'متابعة ولادة','birth-s':'تجهيز الولادة',wean:'فطام خلفة','wean-b':'فطام خلفة','wean-s':'تجهيز فطام خلفة',p1:'الجسة الأولى','p1-s':'تجهيز الجسة الأولى',p2:'الجسة التانية','p2-s':'تجهيز الجسة التانية',inj:'حقنة المضاد الحيوي والفيتامينات','inj-ab':'حقنة المضاد الحيوي','inj-vt':'حقنة الفيتامينات',vac:'تحصين',kin:'مراجعة القرابة',rd:'تلقيح',ag:'تلقيح من جديد',sm:'تجهيز للتلقيح',spray:'رش الديزانون المطهر'},l=(L[a]||'إجراء')+(a==='vac'?((x||'').split('-')[1]==='b'?' بكتيري':' فيروسي'):'');
+return{g:G[a]||'',k:(a==='kdeath'||a==='kmove')?a:a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done',lbl:l,who:(a==='kdeath'||a==='kmove')?'':a==='spray'?'المزرعة':(/^bucks/.test(x||'')?'الذكر رقم ':'الأم رقم ')+c}}
+function ex(o){if(!o||o.v!==3)return o;var r={v:2,date:o.d,lab:o.l,hd:o.h,label:o.s,bucks:o.b||[],lit:o.q||[],tasks:[]},i,t,d,e;for(i=0;i<o.t.length;i++){t=o.t[i];d=dfl(t[0],t[1],t[3]);e=t[6]||{};r.tasks.push({n:i+1,a:t[0],code:t[1],rid:t[2],x:t[3],al:t[4],txt:t[5],g:e.g!=null?e.g:d.g,k:e.k!=null?e.k:d.k,who:e.who!=null?e.who:d.who,lbl:e.lbl!=null?e.lbl:d.lbl})}return r}
 function boot(){var m,k,u;if(W){init();return}
 m=(location.hash||'').slice(1);k=m.charAt(0);
 if(m.charAt(1)!=='='||(k!=='d'&&k!=='c')){fail('اللينك ناقص — اطلب من صاحب المزرعة يبعته تاني');return}
