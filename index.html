@@ -338,7 +338,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='138';
+const VER='139';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -591,7 +591,7 @@ if(o.fm&&typeof o.fm==='object')for(const k of Object.keys(o.fm)){const v=o.fm[k
 if(Number.isFinite(o.tfX))tfX=o.tfX;if(Number.isFinite(o.y)&&o.y>0)pendY=o.y}catch(e){}}
 addEventListener('scroll',e=>{clearTimeout(uiT);uiT=setTimeout(uiSave,e&&e.target&&e.target.id==='tfb'?100:200)},{passive:true,capture:true});addEventListener('pagehide',uiSave);
 function keepY(y){const f=()=>{try{scrollTo(0,y)}catch(e){}};f();requestAnimationFrame(f);setTimeout(f,120);setTimeout(f,350);setTimeout(f,800)}
-function go(tb,sb,fl){tab=tb;if(sb)sub[tb]=sb;q='';flt=fl||'';fm={};tl=20;pg=1;render();try{scrollTo(0,0)}catch(e){}}
+function go(tb,sb,fl){vbE=false;tab=tb;if(sb)sub[tb]=sb;q='';flt=fl||'';fm={};tl=20;pg=1;render();try{scrollTo(0,0)}catch(e){}}
 
 /* ---------- views ---------- */
 const fx=x=>esc(x).replace(/\d{4}-\d{2}-\d{2}/g,'<bdi dir="ltr" class="dt">$&</bdi>');
@@ -627,11 +627,18 @@ const vbTxt=x=>[x.bac>0?'بكتيري <b>'+nf(x.bac)+' سم</b>':'',x.vir>0?'ف�
 const vbCard=(x,LN,n0)=>`<div class="cd mg sv-u" id="vbc"><div class="row mh"><b>🛒 شراء اللقاح</b><span class="ch c-r">🔴 مطلوب</span></div><div class="mc vb">${LN&&LN[0]?acl([[LN[0],n0]]):''}<div class="bt">${LN&&LN[0]?'':vbTxt(x)}<div class="mu">${x.date?'اتضافت المهمة '+esc(F(x.date)):''}</div></div><div class="kqa"><button type="button" data-act="vbok">✅ تم الشراء</button><button type="button" data-act="vbedit">✏️ تعديل</button></div></div></div>`;
 const vbKeys=['VacOrdId','VacOrdBac','VacOrdVir','VacOrdDays','VacOrdDate','VacOrdDone'];
 /* set the order keys, with undo that only acts if nothing else changed them since */
-function vbSet(o,msg){const old={},nw={...o};for(const k of vbKeys)old[k]=+S.cfg[k]||0;
-const put=v=>{const y=scrollY;S.cfg={...S.cfg,...v};qc();S.v++;notifSoon();render();keepY(y)};put(nw);
+function vbSet(o,msg,soft){const old={},nw={...o};for(const k of vbKeys)old[k]=+S.cfg[k]||0;
+const put=(v,s)=>{const y=scrollY;S.cfg={...S.cfg,...v};qc();S.v++;notifSoon();if(s)return;render();keepY(y)};put(nw,soft);
 toast(msg,()=>{if((+S.cfg.VacOrdId||0)===(nw.VacOrdId??old.VacOrdId))put(old)})}
 function vbAdd(){const bac=+($('#vob')||{}).value||0,vir=+($('#vov')||{}).value||0;if(bac<0||vir<0||!(bac>0||vir>0)||!isFinite(bac+vir))return toast('اكتب الكمية اللي هتتشرى (رقم أكبر من صفر)');
 const N=vacNeed(),had=vbOrd();vbo=true;vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+S.cfg.VacOrdId||0)+1),VacOrdBac:R2(bac),VacOrdVir:R2(vir),VacOrdDays:N.H,VacOrdDate:T0(),VacOrdDone:0},had?'اتحدّثت مهمة الشراء ✓':'اتضافت لمهام اليوم ✓')}
+/* v139: while a task exists, a confirmed change updates it at once. vbE = the user came in through «✏️ تعديل», so a new dose/duration updates the amounts too */
+let vbE=false;
+function vbApply(bac,vir,soft){const o=vbOrd();if(!o)return;if(bac<0||vir<0||!(bac>0||vir>0)||!isFinite(bac+vir))return toast('الكمية لازم تكون أكبر من صفر — المهمة زي ما هي');
+bac=R2(bac);vir=R2(vir);if(bac===o.bac&&vir===o.vir)return;const N=vacNeed();
+vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+S.cfg.VacOrdId||0)+1),VacOrdBac:bac,VacOrdVir:vir,VacOrdDays:N.H,VacOrdDate:T0(),VacOrdDone:0},'اتحدّثت مهمة الشراء ✓',soft);return true}
+/* typed amounts: no full redraw, so the second box keeps its focus while the user moves to it */
+function vbTyped(){if(!vbApply(+($('#vob')||{}).value||0,+($('#vov')||{}).value||0,true))return;const e=$('#vbcur'),o=vbOrd();if(e&&o)e.innerHTML='متضافة للمهام: '+vbTxt(o)}
 const vbDone=()=>vbSet({VacOrdDone:T0()},'تم تأكيد الشراء ✓');
 const vbCancel=()=>vbSet({VacOrdId:0,VacOrdDone:0},'اتلغت مهمة الشراء');
 /* v138: automatic «buy vaccine» alert on the today screen */
@@ -1223,11 +1230,12 @@ ${vbBox(N)}
 <div class="mu sm">الحساب للأمهات والذكور من السجلات الحالية بنفس قواعد التحصين. أي ولادة أو تلقيح أو تحصين جديد بيغيّر الرقم، فاحسب تاني قبل ما تشتري.</div></details>`}
 function vbBox(N){const o=vbOrd(),num=(id,l,v)=>`<div class="fl"><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${v}"></div>`;
 const diff=o&&(o.bac!==N.b.cm||o.vir!==N.v.cm);
-return `<div class="vbx"><b>🛒 مهمة الشراء</b>${o?`<div class="mu sm">متضافة للمهام: ${vbTxt(o)}</div>`:''}${diff?`<div class="mu sm">المحسوب دلوقتي: بكتيري ${nf(N.b.cm)} سم · فيروسي ${nf(N.v.cm)} سم</div>`:''}
+return `<div class="vbx"><b>🛒 مهمة الشراء</b>${o?`<div class="mu sm" id="vbcur">متضافة للمهام: ${vbTxt(o)}</div>`:''}${diff?`<div class="mu sm">المحسوب دلوقتي: بكتيري ${nf(N.b.cm)} سم · فيروسي ${nf(N.v.cm)} سم</div>`:''}
 <div class="kg">${num('vob','هتشتري بكتيري (سم)',o?o.bac:N.b.cm)}${num('vov','هتشتري فيروسي (سم)',o?o.vir:N.v.cm)}</div>
 <button type="button" class="btn" data-act="vbadd" style="width:100%">${o?'حدّث مهمة الشراء':'➕ ضيفها لمهام اليوم والعامل'}</button>
 ${o?'<div class="kqa"><button type="button" data-act="vbok">✅ تم الشراء</button><button type="button" data-act="vbcancel">✖ إلغاء المهمة</button></div>':''}</div>`}
-function vacSet(o){const y=scrollY;S.cfg={...S.cfg,...o};qc();S.v++;fillList();keepY(y)}
+function vacSet(o){const y=scrollY;S.cfg={...S.cfg,...o};qc();S.v++;
+if(vbE&&vbOrd()){const N=vacNeed();if(N.b.cm>0||N.v.cm>0)vbApply(N.b.cm,N.v.cm,true)}fillList();keepY(y)}
 function vacInput(id,val){const v=+val;
 if(val===''||!isFinite(v)||v<=0||(id==='vpn'&&(!Number.isInteger(v)||v>90))){toast(id==='vpn'?'المدة لازم من 1 لـ 90 يوم':'الجرعة لازم رقم أكبر من صفر');return fillList()}
 vacSet({[id==='vpn'?'VacPlanDays':id==='vpb'?'BacDose':'VirDose']:v})}
@@ -1412,7 +1420,7 @@ let ok=false;try{const x=$('#trtx');if(x){x.removeAttribute('readonly');x.focus(
 if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}toast(ok?'اتنسخ التقرير — الصقه في المحادثة':'اضغط مطوّلاً على النص واختار نسخ');return}
 if(a==='shlink')return shareTasksLink();if(a==='shfile')return shxOpen('file');if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
-if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vbadd')return vbAdd();if(a==='vbok')return vbDone();if(a==='vbcancel')return vbCancel();if(a==='vbhave')return vbHave();if(a==='vbplan')return vbPlanOpen();if(a==='vbedit'){vbo=true;go('an','vac');const x=$('#vneed .vbx');if(x)x.scrollIntoView({block:'center'});return}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);
+if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vbadd')return vbAdd();if(a==='vbok')return vbDone();if(a==='vbcancel')return vbCancel();if(a==='vbhave')return vbHave();if(a==='vbplan')return vbPlanOpen();if(a==='vbedit'){vbo=true;go('an','vac');vbE=true;const x=$('#vneed .vbx');if(x)x.scrollIntoView({block:'center'});return}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);
 if(a==='kitplus'){KF.list.push({r:'',tr:'',n:''});return kitFormDraw()}if(a==='kitrm'){KF.list.splice(+el.dataset.i,1);return kitFormDraw()}if(a==='kitsv')return kitFormSave();
 if(a==='kitdel'){if(!el.dataset.arm){el.dataset.arm='1';el.textContent='اضغط تاني للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent='↩ إلغاء'},3000);return}const e=kitRemove(el.dataset.id);if(e){toast(e);return}const y=scrollY;render();keepY(y);profRefresh();toast('اتلغت الحركة ✓');return}
 if(a==='shpv')return shView(!shOpen);
@@ -1503,15 +1511,18 @@ if(t.id==='q'){q=t.value;pg=1;clearTimeout(qt);qt=setTimeout(fillList,150)}
 else if(t.id==='tq'){tq=t.value;tl=20;clearTimeout(qt);qt=setTimeout(fillToday,150)}
 else if(t.id==='kf'||t.id==='kt'){kr.f=($('#kf')||{}).value||'';kr.t=($('#kt')||{}).value||'';kpg=1;krSave();clearTimeout(qt);qt=setTimeout(fillKids,150)}
 else if(FS&&t.closest&&t.closest('#fm'))pv()});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pvd&&FS&&FS.prof){return profVac(t.dataset.pvd,t.value)}if(/^vp[nbv]$/.test(t.id))return vacInput(t.id,t.type==='checkbox'?t.checked:t.value);if(t.id==='hs'){hs=t.value;pg=1;return fillList()}if(t.id==='spl'){return setSpray(t.value)}if(t.id==='sdi'){const v=t.value;sd=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>todayS()?v:'';tl=20;refreshToday(1);return}if(t.id==='flt'){flt=t.value;pg=1;fillList()}else if(t.id==='ks'){kr.s=['age','m','n'].includes(t.value)?t.value:'age';kpg=1;krSave();fillKids()}else if(t.dataset&&(t.dataset.fm!==undefined||t.dataset.fmd!==undefined)){fm[t.dataset.fm!==undefined?t.dataset.fm:t.dataset.fmd]=t.value;pg=1;fillList();updFx()}else if(t.dataset&&t.dataset.cfg){}else if(t.id==='rf'){if(t.files&&t.files[0])pickFile(t.files[0])}else if(FS&&t.closest&&t.closest('#fm'))pv()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pvd&&FS&&FS.prof){return profVac(t.dataset.pvd,t.value)}if(t.id==='vob'||t.id==='vov')return vbTyped();if(/^vp[nbv]$/.test(t.id))return vacInput(t.id,t.type==='checkbox'?t.checked:t.value);if(t.id==='hs'){hs=t.value;pg=1;return fillList()}if(t.id==='spl'){return setSpray(t.value)}if(t.id==='sdi'){const v=t.value;sd=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>todayS()?v:'';tl=20;refreshToday(1);return}if(t.id==='flt'){flt=t.value;pg=1;fillList()}else if(t.id==='ks'){kr.s=['age','m','n'].includes(t.value)?t.value:'age';kpg=1;krSave();fillKids()}else if(t.dataset&&(t.dataset.fm!==undefined||t.dataset.fmd!==undefined)){fm[t.dataset.fm!==undefined?t.dataset.fm:t.dataset.fmd]=t.value;pg=1;fillList();updFx()}else if(t.dataset&&t.dataset.cfg){}else if(t.id==='rf'){if(t.files&&t.files[0])pickFile(t.files[0])}else if(FS&&t.closest&&t.closest('#fm'))pv()});
 /* v138: every hand-typed number gets its own OK button — applies it at once, no need to tap elsewhere */
 const NUMSEL='input[type=number],input[type=tel],input[inputmode=numeric],input[inputmode=decimal]';
 function okWrap(){for(const i of document.querySelectorAll(NUMSEL)){const p=i.parentNode;if(!p||p.classList.contains('nwrap'))continue;const f=document.activeElement===i,w=document.createElement('span'),b=document.createElement('button');w.className='nwrap';b.type='button';b.className='nok';b.textContent='✓ أوكي';i.setAttribute('enterkeyhint','done');p.insertBefore(w,i);w.append(i,b);if(f)i.focus()}}
-function okNum(i){const id=i.id,k=i.dataset.cfg,val=i.value,v=+val,y=scrollY;i.blur();
+function okNum(i){const id=i.id,k=i.dataset.cfg,val=i.value,v=+val,y=scrollY,o=vbOrd(),amt=id==='vob'||id==='vov',calc=/^vp[nbv]$/.test(id);
+/* with a task open, the change event (fired by blur) saves and shows its own message; don't cover it (it holds «تراجع») */
+const same=val===i.defaultValue;i.blur();
+if(o&&(amt||(calc&&vbE))){if(same)toast('محفوظ ✓');return}
 if(k){const cur=/Pct$/.test(k)?Math.round(S.cfg[k]*100):S.cfg[k];if(val===''||v!==cur){saveAllCfg();keepY(y)}else toast('محفوظ ✓');return}
 if(id==='kf'||id==='kt'){clearTimeout(qt);fillKids();const r=$('#kres');if(r)r.scrollIntoView({block:'start',behavior:'smooth'});return}
 if(/^vp[nbv]$/.test(id)){if(val!==''&&v>0&&(id!=='vpn'||(Number.isInteger(v)&&v<=90)))toast('اتحسبت ✓');return}
-if(id==='vob'||id==='vov')toast(vbOrd()?'تمام — دوس «حدّث مهمة الشراء»':'تمام — دوس «ضيفها لمهام اليوم والعامل»')}
+if(amt)toast('تمام — دوس «ضيفها لمهام اليوم والعامل»')}
 new MutationObserver(okWrap).observe(document.body,{childList:true,subtree:true});okWrap();
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.nok'))e.preventDefault()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nok');if(b&&b.previousElementSibling)okNum(b.previousElementSibling)});
