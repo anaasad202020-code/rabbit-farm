@@ -183,13 +183,17 @@ button.cd.mg .tg{margin:10px 0 0}
 .vg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.vg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:6px 4px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--ink);font:inherit;cursor:pointer;line-height:1.3}.vg b{font-size:14.5px}.vg small{font-size:11.5px;color:var(--mu);text-align:center}
 .vclr{border:0;background:none;color:var(--pr);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 
-.vt.v3{grid-template-columns:repeat(3,1fr)}.vt .t-g b{color:var(--gc)}.vt .t-o b{color:var(--oc)}
+.vt.v3{grid-template-columns:repeat(3,1fr)}.vt.v5{grid-template-columns:repeat(5,1fr);gap:5px}.vt.v5 span{font-size:11px}.vt .t-g b{color:var(--gc)}.vt .t-o b{color:var(--oc)}
 .seg.hq{flex-wrap:wrap;overflow:visible}.seg.hq button{flex:1 0 auto;min-height:36px;padding:4px 10px;font-size:13.5px}.hq button small{margin-inline-start:6px;opacity:.75}
 .cd.hc{border-inline-start:5px solid var(--ln);padding:10px 12px}.cd.hc.sv-u{border-inline-start-color:var(--rc)}.cd.hc.sv-s{border-inline-start-color:var(--yc)}.cd.hc.sv-g{border-inline-start-color:var(--gc)}
 .hc .mh{align-items:center;gap:8px}.hwho{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.hwho b{font-size:17px}.hwho small{font-size:12.5px;color:var(--mu)}
 .hst{display:block;margin-top:6px;font-size:14px;font-weight:600}.hst small{display:block;font-weight:400;font-size:12.5px;color:var(--mu)}.hst.t-g{color:var(--gc)}.hst.t-y{color:var(--yc)}.hst.t-r{color:var(--rc)}.hst.t-n{color:var(--mu)}
 .hsg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.hsg>div{display:flex;flex-direction:column;align-items:center;background:var(--bg);border-radius:9px;padding:4px 2px;text-align:center}.hsg b{font-size:15.5px}.hsg span{font-size:11px;color:var(--mu)}
 #hs{max-width:42%}
+.vneed>summary{display:flex;flex-direction:column;gap:2px}.vnh{font-weight:400;font-size:14px;color:var(--mu)}.vnh b{color:var(--pr);font-size:16px}
+.seg.vnc{margin-top:8px}.seg.vnc button{flex:1}
+.vnbs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.vnb{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12.5px;color:var(--mu)}.vnb>b{font-size:30px;color:var(--pr);line-height:1.25}.vnb>b small{font-size:14px}.vnmx{color:var(--yc)}.vnb ul{list-style:none;padding:6px 0 0;margin:6px 0 0;border-top:1px solid var(--ln);width:100%}
+.vnl{margin:8px 0}.vnr{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;padding:5px 0;border-top:1px solid var(--ln);font-size:13.5px}
 </style>
 </head>
 <body>
@@ -331,7 +335,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='132';
+const VER='136';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1033,7 +1037,7 @@ ${off?'':`<div class="kfacts">${vacPill('بكتيري',a.vb,b)}${vacPill('فير
 function drawHerd(t,all,it,filtered,sorted){const el=$('#lst');if(!el)return;const isD=t==='does',qk=isD?'rp':'av';
 const has_=(x,v)=>{const m=x.a[qk];return Array.isArray(m)?m.includes(v):m===v};
 const tile=([v,ic,l,k])=>{const n=all.filter(x=>has_(x,v)).length,on=fm[qk]===v;return `<button type="button" data-act="hq" data-k="${qk}" data-v="${v}" class="t-${k}${on?' on':''}" aria-pressed="${on}"><b>${n}</b><span>${ic} ${l}</span></button>`};
-const TL=isD?[['ready','🟢','جاهزة للتلقيح','g'],['mated','⏳','مستنية الجسة','y'],['preg','🤰','حامل','b'],['nurse','🍼','مرضعة','o']]:[['avail','🟢','متاح للتلقيح','g'],['rest','⏳','بيرتاح','y'],['new','⚪','لسه ما لقّحش','n']];
+const TL=isD?[['ready','🟢','جاهزة للتلقيح','g'],['mated','⏳','مستنية الجسة','y'],['preg','🤰','حامل','b'],['nurse','🍼','مرضعة','o'],['both','🤰🍼','حامل ومرضعة','g']]:[['avail','🟢','متاح للتلقيح','g'],['rest','⏳','بيرتاح','y'],['new','⚪','لسه ما لقّحش','n']];
 const chip=([f,l])=>{const n=f?all.filter(x=>x.f.includes(f)).length:all.length;if(f==='a'&&n===all.length&&flt!=='a')return '';return `<button type="button" data-act="vflt" data-f="${f}" class="${flt===f?'on':''}" aria-pressed="${flt===f}">${l}<small>${n}</small></button>`};
 let N=0,S_=0,NT=0,WS=0,WA=0,AS=0,AN=0;for(const{o}of it){const x=o.x;N+=x.n;S_+=x.s||0;NT+=x.nt||0;WS+=x.wS||0;WA+=x.wA||0;AS+=x.aS||0;AN+=x.aN||0}
 const on=it.filter(x=>!x.o.off).length,off=it.length-on,box=(z,l)=>`<div><b>${z}</b><span>${l}</span></div>`;
@@ -1042,7 +1046,7 @@ let L=it;if(!sorted&&hs!=='c'){const val=x=>{const y=x.o.x;return hs==='avg'?y.a
 L=it.slice().sort((p,q2)=>{const a=val(p),b=val(q2);return a==null?(b==null?0:1):b==null?-1:(a-b)*dir})}
 if(!sorted)L=L.filter(x=>!x.o.off).concat(L.filter(x=>x.o.off));
 const sh=L.slice(0,pg*30);
-el.innerHTML=`<div class="vt${TL.length===3?' v3':''}">${TL.map(tile).join('')}</div><div class="seg hq">${[['','الكل'],['a','نشطة'],['v','💉 تحصين مستحق'],['n','⚪ غير مسجّل'],['w','⚠ للمراجعة']].map(chip).join('')}</div>${hero}`+
+el.innerHTML=`<div class="vt${TL.length===3?' v3':TL.length===5?' v5':''}">${TL.map(tile).join('')}</div><div class="seg hq">${[['','الكل'],['a','نشطة'],['v','💉 تحصين مستحق'],['n','⚪ غير مسجّل'],['w','⚠ للمراجعة']].map(chip).join('')}</div>${hero}`+
 (filtered?`<div class="rc">${nf(it.length)} نتيجة · <button type="button" class="vclr" data-act="hclr">عرض الكل</button></div>`:'')+
 (sh.length?sh.map(x=>x.h).join(''):`<div class="empty">${all.length?'مفيش نتائج مطابقة':'لسه مفيش بيانات — اضغط ＋ للإضافة'}</div>`)+(L.length>sh.length?`<button class="lnk" data-more="1">عرض المزيد (${L.length-sh.length})</button>`:'')}
 const prow=(l,v)=>v==null||v===''?'':`<div class="pr"><span>${l}</span><b>${v}</b></div>`;
@@ -1165,10 +1169,40 @@ el.innerHTML=`${hero}${body}${R.list.length>sh.length?`<button class="lnk" data-
 <div class="mu" style="margin-top:8px">العدد = المفطومين لو الفطام اتسجّل، وإلا اللي تحت الأم دلوقتي (بعد النافق والنقل). متوسط العمر محسوب لكل صغير.</div>${warn}`}
 /* ---------- v131: القطيع ← التحصينات: مقسومة حسب المطلوب، والمؤجل/غير المسجّل في مربعات صغيرة ---------- */
 const VN={vb:'بكتيري',vv:'فيروسي'};
+/* ---------- v134: 🧮 كمية اللقاح المطلوبة خلال فترة ---------- */
+let vbo=false,vbl=false;
+const WHY={now:'مطلوب دلوقتي',due:'معاده جوه الفترة',maybe:'حسب نتيجة الجسة',unrec:'مالوش تاريخ — يتحصّن دلوقتي'};
+function vacNeed(){const c=S.cfg,T=T0(),H=Math.min(90,Math.max(1,Math.round(+c.VacPlanDays)||30)),dose={b:+c.BacDose||0,v:+c.VirDose||0},P=Core.vacPlan(view(),c,T,H),list=P.list,noDate=x=>!x.a[x.k==='b'?'vb':'vv'];
+const sum=k=>{const L=list.filter(x=>x.k===k),by={now:0,due:0,maybe:0,unrec:0};for(const x of L)by[x.why]++;const does=L.filter(x=>x.t==='does').length;const dS=L.filter(x=>x.t==='does').length;return{n:L.length,cm:R2(L.length*dose[k]),maybe:R2(by.maybe*dose[k]),noDate:new Set(L.filter(noDate).map(x=>x.t+x.a.id)).size,by,does:dS,bucks:L.length-dS}};
+return{H,T,dose,list,waiting:P.waiting,b:sum('b'),v:sum('v')}}
+function vacNeedText(N){const l=(n,z)=>`${n}: ${nf(z.cm)} سم (${z.n} جرعة: ${z.does} أمهات + ${z.bucks} ذكور)${z.maybe?' — منها '+nf(z.maybe)+' سم حسب نتيجة الجسة':''}`;
+return `احتياج اللقاح لمدة ${N.H} يوم (من ${Core.F(N.T)} إلى ${Core.F(N.T+N.H)})\n${l('البكتيري',N.b)}\n${l('الفيروسي',N.v)}`}
+function vacNeedHTML(N){const H=N.H;
+const box=(k,title,z)=>`<div class="vnb"><span>💉 ${title}</span><b>${nf(z.cm)} <small>سم</small></b><span>${z.n} جرعة × ${nf(N.dose[k])} سم</span><span>${z.does} أمهات · ${z.bucks} ذكور</span>${z.maybe?`<span class="vnmx">منها ${nf(z.maybe)} سم حسب الجسة</span>`:''}${z.noDate?`<span>فيهم ${z.noDate} مالهمش تاريخ تحصين</span>`:''}<ul>${Object.keys(WHY).filter(w=>z.by[w]).map(w=>`<li>${WHY[w]}: <b>${z.by[w]}</b></li>`).join('')}</ul></div>`;
+const chips=[30,45,60].map(d=>`<button type="button" data-act="vpd" data-v="${d}" class="${H===d?'on':''}" aria-pressed="${H===d}">${d} يوم</button>`).join('');
+const num=(id,l,v,step)=>`<div class="fl"><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${v}"></div>`;
+const rows_=N.list.map(x=>`<div class="vnr"><span>${x.t==='does'?'الأم':'الذكر'} ${esc(Core.cnum(x.a.c))}</span><span>${x.k==='b'?'بكتيري':'فيروسي'}</span><span class="mu">${(x.why==='maybe'?(x.if==='empty'?'لو فاضية ':'لو حامل '):'')+(x.d===N.T?'النهاردة':dm(x.d))+(x.a[x.k==='b'?'vb':'vv']?'':' · بلا تاريخ')}</span></div>`).join('');
+return `<details class="fx vneed" id="vneed"${vbo?' open':''}><summary id="vns">🧮 كمية اللقاح لمدة ${H} يوم<span class="vnh">بكتيري <b>${nf(N.b.cm)}</b> سم · فيروسي <b>${nf(N.v.cm)}</b> سم</span></summary>
+<div class="seg vnc">${chips}</div>${num('vpn','أو مدة تانية (من 1 لـ 90 يوم)',H,1)}
+<div class="mu sm">من النهاردة لحد ${esc(Core.F(N.T+H))}</div><div class="vnbs">${box('b','البكتيري',N.b)}${box('v','الفيروسي',N.v)}</div>
+${N.b.maybe?`<div class="mu sm">الإجمالي شامل ${nf(N.b.maybe)} سم لأمهات لسه ما اتجستش، ممكن ما تحتاجهاش حسب النتيجة.</div>`:''}
+${N.waiting?`<div class="mu sm">⏸ ${N.waiting} أم تحصينها مستحق في الفترة دي بس التطبيق مأجله لولادة لسه مش معروفة — مش محسوبة.</div>`:''}
+
+<div class="kg">${num('vpb','جرعة البكتيري (سم)',N.dose.b,.1)}${num('vpv','جرعة الفيروسي (سم)',N.dose.v,.1)}</div>
+<details class="vnl" id="vnl"${vbl?' open':''}><summary>📋 التفاصيل (${N.list.length} جرعة)</summary>${rows_||'<div class="mu">مفيش جرعات في المدة دي.</div>'}</details>
+<button type="button" class="btn s" data-act="vpshare" style="width:100%">📤 ابعت الملخص</button>
+<div class="mu sm">الحساب للأمهات والذكور من السجلات الحالية بنفس قواعد التحصين. أي ولادة أو تلقيح أو تحصين جديد بيغيّر الرقم، فاحسب تاني قبل ما تشتري.</div></details>`}
+function vacSet(o){const y=scrollY;S.cfg={...S.cfg,...o};qc();S.v++;fillList();keepY(y)}
+function vacInput(id,val){const v=+val;
+if(val===''||!isFinite(v)||v<=0||(id==='vpn'&&(!Number.isInteger(v)||v>90))){toast(id==='vpn'?'المدة لازم من 1 لـ 90 يوم':'الجرعة لازم رقم أكبر من صفر');return fillList()}
+vacSet({[id==='vpn'?'VacPlanDays':id==='vpb'?'BacDose':'VirDose']:v})}
+function vacShare(){const t=vacNeedText(vacNeed()),copy=()=>navigator.clipboard.writeText(t).then(()=>toast('اتنسخ الملخص ✓'),()=>toast('مقدرتش أنسخ الملخص'));
+if(navigator.share)navigator.share({text:t}).catch(e=>{if(!e||e.name!=='AbortError')copy()});else copy()}
 function drawVac(all,it,filtered){const el=$('#lst');if(!el)return;const c=S.cfg,T=T0();
 const cnt=k=>all.filter(x=>x.f.includes(k)).length;
 const tile=(f,ic,l,k)=>`<button type="button" data-act="vflt" data-f="${f}" class="t-${k}${flt===f?' on':''}" aria-pressed="${flt===f}"><b>${cnt(f)}</b><span>${ic} ${l}</span></button>`;
 const tiles=`<div class="vt">${tile('l','🔴','مطلوب','r')}${tile('s','🟡','قريب','y')}${tile('h','⏸','مؤجل','b')}${tile('n','⚪','غير مسجّل','n')}</div>`;
+const NP=vacNeed(),first=new Map();for(const x of NP.list){const key=x.t+'|'+x.a.id+'|'+x.k;if(!first.has(key))first.set(key,x)}
 const vk=fm.vk||'',only=vk?(vk[0]==='b'?'vb':'vv'):'',sec=flt||({bf:'l',bl:'l',vl:'l',bs:'s',vs:'s',bh:'h',bn:'n',vn:'n'})[vk]||'';
 const L=x=>[['vb',x.o.b],['vv',x.o.v]].filter(([f])=>!only||f===only);
 const nm=x=>(x.o.t==='does'?'الأم ':'الذكر ')+esc(Core.cnum(x.o.a.c));
@@ -1183,6 +1217,7 @@ const cards=(title,list,keys,k)=>{if(!list.length)return '';const m=pg*30;return
 const grid=(title,list,sub,hint)=>{if(!list.length)return '';const m=pg*60;return head(title,list.length,hint)+`<div class="vg">${list.slice(0,m).map(x=>chip(x,sub(x))).join('')}</div>`+more(list.length,m)};
 const has_=(x,k)=>L(x).some(([,y])=>y.st[1]===k);
 let h='';
+const o0=$('#vneed'),o1=$('#vnl');if(o0)vbo=o0.open;if(o1)vbl=o1.open;
 if(!sec||sec==='l')h+=cards('🔴 مطلوب دلوقتي',it.filter(x=>has_(x,'r')),['r','y'],'r');
 if(!sec||sec==='s')h+=cards('🟡 قرب موعده',it.filter(x=>has_(x,'y')&&(sec==='s'||!has_(x,'r'))),['y'],'y');
 if((!sec||sec==='h')&&only!=='vv'){const H=it.filter(x=>x.o.b.hold),pr=H.filter(x=>x.o.b.preg),un=H.filter(x=>x.o.b.untested),ot=H.filter(x=>!x.o.b.preg&&!x.o.b.untested);
@@ -1190,10 +1225,10 @@ h+=grid('🤰 عشار — البكتيري بعد الولادة',pr,x=>x.o.b.p
 h+=grid('⏳ مستنية نتيجة الجسة — البكتيري مؤجل',un,x=>{const d=x.o.b.pf+c.FirstTestDays;return d>T?'جسّها '+sdm(d):'الجسة مستحقة'},'سجّل نتيجة الجسة والتطبيق هيحدد التحصين.');
 h+=grid('⏸ مستنية ولادة — البكتيري مؤجل',ot,x=>'بعد الولادة','')}
 if(!sec||sec==='n')for(const f of['vb','vv']){if(only&&f!==only)continue;const k=f==='vb'?'b':'v';
-h+=grid('⚪ لم يُسجَّل تحصين '+VN[f],it.filter(x=>!x.o.a[f]),x=>{const y=x.o[k];return y.st[1]==='r'?'مطلوب':y.hold?'مؤجل':'سجّله'},sec==='n'||f==='vv'?'اضغط على الحيوان لو عايز تسجّل تاريخ تحصينه.':'')}
+h+=grid('⚪ لم يُسجَّل تحصين '+VN[f],it.filter(x=>!x.o.a[f]),x=>{const z=first.get(x.o.t+'|'+x.o.a.id+'|'+k);return !z?'مش خلال '+NP.H+' يوم':(z.why==='maybe'?'حسب الجسة · ':'')+(z.d===NP.T?'يتحصّن دلوقتي':'يتحصّن '+dm(z.d))},'المكتوب تحت كل رقم هو معاد احتياجه للقاح. اضغط على الحيوان لتسجيل تاريخ تحصينه.')}
 if(!sec){const ok=it.filter(x=>L(x).some(([f,y])=>y.st[1]==='g'&&!y.hold&&x.o.a[f]));if(ok.length){const o=$('#vok'),m=pg*60;
 h+=`<details class="fx" id="vok"${o&&o.open?' open':''}><summary>🟢 محصّن ولسه بدري (${ok.length})</summary><div class="vg">${ok.slice(0,m).map(x=>chip(x,L(x).filter(([f,y])=>y.st[1]==='g'&&!y.hold&&x.o.a[f]).map(([f,y])=>VN[f]+' '+sdm(y.next!=null?y.next:y.cyc)).join(' · '))).join('')}</div>${more(ok.length,m)}</details>`}}
-el.innerHTML=tiles+(filtered?`<div class="rc">${nf(it.length)} نتيجة${flt?' · <button type="button" class="vclr" data-act="vflt" data-f="">عرض الكل</button>':''}</div>`:'')+(h||`<div class="empty">${all.length?(flt==='l'&&!q&&!nFm()?'مفيش تحصين مطلوب 👌':'مفيش نتائج مطابقة'):'لسه مفيش حيوانات — أضفها من «الأمهات» و«الذكور»'}</div>`)}
+el.innerHTML=vacNeedHTML(NP)+tiles+(filtered?`<div class="rc">${nf(it.length)} نتيجة${flt?' · <button type="button" class="vclr" data-act="vflt" data-f="">عرض الكل</button>':''}</div>`:'')+(h||`<div class="empty">${all.length?(flt==='l'&&!q&&!nFm()?'مفيش تحصين مطلوب 👌':'مفيش نتائج مطابقة'):'لسه مفيش حيوانات — أضفها من «الأمهات» و«الذكور»'}</div>`)}
 function earlyV(){return `<h3>🔔 التنبيهات المبكرة للولادة والفطام</h3><div class="cd">${CFGE.map(([k,l,u,h])=>`<div class="fl"><label for="e_${k}">${l} (${u})</label><input id="e_${k}" type="number" inputmode="numeric" min="0" step="1" data-cfg="${k}" value="${S.cfg[k]}"><div class="mu fh" style="margin-top:6px">${esc(h)}</div><div class="mu fh" id="eh_${k}"><b>${esc(earlyHint(k,S.cfg[k]))}</b></div></div>`).join('')}<button class="btn" style="width:100%" data-act="svc">حفظ التنبيهات المبكرة</button></div>`}
 function setV(){const ts=Object.keys(S.ch).map(t=>[t,rows(t).length]);const kb=Math.round(JSON.stringify(Object.keys(S.ch).map(t=>rows(t))).length/1024);
 const tx=cur==='ok'?'كل البيانات محفوظة على الجهاز وعلى حسابك.':cur==='busy'?'جارٍ الحفظ…':cur==='loc'?'كل البيانات محفوظة على جهازك وتشتغل بدون إنترنت. خد نسخة احتياطية كل فترة وابعتها لنفسك.':'تعذّر الحفظ — نزّل نسخة احتياطية الآن.';
@@ -1342,7 +1377,7 @@ let ok=false;try{const x=$('#trtx');if(x){x.removeAttribute('readonly');x.focus(
 if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}toast(ok?'اتنسخ التقرير — الصقه في المحادثة':'اضغط مطوّلاً على النص واختار نسخ');return}
 if(a==='shlink')return shareTasksLink();if(a==='shfile')return shxOpen('file');if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
-if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);
+if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);
 if(a==='kitplus'){KF.list.push({r:'',tr:'',n:''});return kitFormDraw()}if(a==='kitrm'){KF.list.splice(+el.dataset.i,1);return kitFormDraw()}if(a==='kitsv')return kitFormSave();
 if(a==='kitdel'){if(!el.dataset.arm){el.dataset.arm='1';el.textContent='اضغط تاني للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent='↩ إلغاء'},3000);return}const e=kitRemove(el.dataset.id);if(e){toast(e);return}const y=scrollY;render();keepY(y);profRefresh();toast('اتلغت الحركة ✓');return}
 if(a==='shpv')return shView(!shOpen);
@@ -1433,7 +1468,7 @@ if(t.id==='q'){q=t.value;pg=1;clearTimeout(qt);qt=setTimeout(fillList,150)}
 else if(t.id==='tq'){tq=t.value;tl=20;clearTimeout(qt);qt=setTimeout(fillToday,150)}
 else if(t.id==='kf'||t.id==='kt'){kr.f=($('#kf')||{}).value||'';kr.t=($('#kt')||{}).value||'';kpg=1;krSave();clearTimeout(qt);qt=setTimeout(fillKids,150)}
 else if(FS&&t.closest&&t.closest('#fm'))pv()});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pvd&&FS&&FS.prof){return profVac(t.dataset.pvd,t.value)}if(t.id==='hs'){hs=t.value;pg=1;return fillList()}if(t.id==='spl'){return setSpray(t.value)}if(t.id==='sdi'){const v=t.value;sd=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>todayS()?v:'';tl=20;refreshToday(1);return}if(t.id==='flt'){flt=t.value;pg=1;fillList()}else if(t.id==='ks'){kr.s=['age','m','n'].includes(t.value)?t.value:'age';kpg=1;krSave();fillKids()}else if(t.dataset&&(t.dataset.fm!==undefined||t.dataset.fmd!==undefined)){fm[t.dataset.fm!==undefined?t.dataset.fm:t.dataset.fmd]=t.value;pg=1;fillList();updFx()}else if(t.dataset&&t.dataset.cfg){}else if(t.id==='rf'){if(t.files&&t.files[0])pickFile(t.files[0])}else if(FS&&t.closest&&t.closest('#fm'))pv()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pvd&&FS&&FS.prof){return profVac(t.dataset.pvd,t.value)}if(/^vp[nbv]$/.test(t.id))return vacInput(t.id,t.type==='checkbox'?t.checked:t.value);if(t.id==='hs'){hs=t.value;pg=1;return fillList()}if(t.id==='spl'){return setSpray(t.value)}if(t.id==='sdi'){const v=t.value;sd=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>todayS()?v:'';tl=20;refreshToday(1);return}if(t.id==='flt'){flt=t.value;pg=1;fillList()}else if(t.id==='ks'){kr.s=['age','m','n'].includes(t.value)?t.value:'age';kpg=1;krSave();fillKids()}else if(t.dataset&&(t.dataset.fm!==undefined||t.dataset.fmd!==undefined)){fm[t.dataset.fm!==undefined?t.dataset.fm:t.dataset.fmd]=t.value;pg=1;fillList();updFx()}else if(t.dataset&&t.dataset.cfg){}else if(t.id==='rf'){if(t.files&&t.files[0])pickFile(t.files[0])}else if(FS&&t.closest&&t.closest('#fm'))pv()});
 document.addEventListener('visibilitychange',()=>{tr('الصفحة بقت '+document.visibilityState);if(document.hidden)return;syncAll();notifyDue();if(!FS)render();checkDay()});
 /* v48: a new day (after 12 midnight) refreshes everything by itself: checked every 15 s, when the app comes back to the screen, when the phone wakes the page, and right after a form is closed. Before, if a form was open at midnight the refresh was skipped and never retried until you pulled to refresh. */
 function checkDay(){const n=todayS();if(n===dayKey)return;if(FS||!ready)return;dayKey=n;dropT();render()}

@@ -1,7 +1,7 @@
 var Core=(function(){
 'use strict';
 const P='عشار',E='فاضي',AB='أجهضت';
-const DEF={FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,BacEarlyDays:20,KitNoDeath:0,KitNoMove:0};
+const DEF={FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,BacEarlyDays:20,KitNoDeath:0,KitNoMove:0};
 const CH=250;
 const SRC=['','من المزرعة','من الخارج'];
 const AN=(s,l)=>[['c',l,'txt',1],['bd','تاريخ الميلاد/الإدخال','date'],['sl','السلالة','txt'],['s','الحالة',s],['src','المصدر',SRC],['gm','كود الأم الوالدة (الجدة)','txt'],['gf','كود الأب الوالد (الجد)','txt'],['vb','آخر تحصين بكتيري','date'],['vv','آخر تحصين فيروسي','date'],['nt','ملاحظات','txt']];
@@ -111,6 +111,34 @@ if(D(a.vb)>=g.bd||!fit(g.bd+BAC_FROM)||T>end)return missed?emptyNow():wait();
 const start=g.bd+BAC_FROM;
 if(T<start)return{next:start,until:end,post:true,st:T>=start-A?['🟡 قرب موعده (بعد الولادة)','y']:['🟢 لسه بدري','g']};
 return{next:T,until:end,post:true,win:true,st:['🔴 حصّن الآن (بعد الولادة)','r']}}
+/* ---------- v135: احتياج اللقاح خلال فترة — بنفس قواعد التطبيق يوم بيوم ---------- */
+/* Viral (all) and buck bacterial = the plain cycle, like vac(). Doe bacterial = bacVac() itself run for every day of the period; each red day is
+   counted as a vaccination recorded that day. What has not happened yet is played forward on a copy of the doe's own records:
+   pregnant → birth on the expected date; mated and not palpated → BOTH results (pregnant / empty) from the palpation date.
+   A dose needed under both results is certain; a dose needed under only one is why:'maybe' (if = which result). */
+function vacPlan(S,c,T,H){const end=T+H,out=[],bcy=Math.max(1,Math.round(+c.BacterialVaccineCycle)||90),vcy=Math.max(1,Math.round(+c.ViralVaccineCycle)||180),gest=+c.GestationDays||DEF.GestationDays;
+const add=(a,t,k,d,why,extra)=>out.push({a,t,k,d,why,...extra});
+const cyc=(a,t,k,last,len)=>{const l=D(last);let d=l==null?T:Math.max(T,l+len),why=l==null?'unrec':l+len<=T?'now':'due';while(d<=end){add(a,t,k,d,why);d+=len;why='due'}};
+const mine=new Map();for(const r of S.br||[]){if(!r||!has(r.m))continue;let l=mine.get(r.m);if(!l)mine.set(r.m,l=[]);l.push(r)}
+/* phases = [[from day, records]] in order */
+const play=(a,phases)=>{const days=[];let vb=a.vb,i=0;for(let t=T;t<=end;t++){while(i+1<phases.length&&phases[i+1][0]<=t)i++;
+if(bacVac({...a,vb},phases[i][1],c,t).st[1]==='r'){days.push(t);vb=F(t)}}return days};
+const swap=(br,old,now)=>br.map(r=>r===old?now:r);
+let waiting=0;
+for(const a of S.bucks||[]){if(!a||!act(a))continue;cyc(a,'bucks','b',a.vb,bcy);cyc(a,'bucks','v',a.vv,vcy)}
+for(const a of S.does||[]){if(!a||!act(a))continue;cyc(a,'does','v',a.vv,vcy);
+const br=(mine.get(a.c)||[]).slice(),g=pregMap(br,T).get(a.c);let n=0;
+const openAt=(day,f)=>br.find(r=>D(r.bd)==null&&D(r.d)===day&&f(r));
+const born=(recs,rec,from)=>{const bd=Math.max(from,D(rec.d)+gest);return[bd,swap(recs,rec,{...rec,bd:F(bd)})]};
+const preg=g&&g.preg?openAt(g.d,r=>r.r1===P&&!isDone(r)):null;
+const wait=!preg&&g&&!g.preg&&g.mu!=null&&g.mu===g.md&&(g.bd==null||g.mu>=g.bd)&&T-g.mu<=c.MaxBirthDays?openAt(g.mu,r=>!has(r.r1)&&!isDone(r)):null;
+if(wait){const tt=Math.max(T,g.mu+(+c.FirstTestDays||0)),yes={...wait,r1:P},brY=swap(br,wait,yes),brE=swap(br,wait,{...wait,r1:E});
+const Y=play(a,[[T,br],[tt,brY],born(brY,yes,tt)]),N=play(a,[[T,br],[tt,brE]]),long=Y.length>N.length?Y:N,short=long===Y?N:Y;
+long.forEach((d,i)=>{if(i<short.length)add(a,'does','b',Math.min(d,short[i]),'due',{both:true});else add(a,'does','b',d,'maybe',{if:long===Y?'preg':'empty'})});n=long.length}
+else{const days=play(a,preg?[[T,br],born(br,preg,T)]:[[T,br]]);for(const d of days)add(a,'does','b',d,d===T?'now':'due');n=days.length}
+const l=D(a.vb);if(!n&&l!=null&&l+bcy<=end)waiting++}
+out.sort((x,y)=>x.d-y.d||String(x.a.c).localeCompare(String(y.a.c),'ar',{numeric:true}));
+return{list:out,waiting}}
 /* ---------- v130: نفوق الصغار ونقلهم من أم لأم ---------- */
 const kitOpen=r=>!!r&&D(r.bd)!=null&&(r.wd==null||r.wd==='')&&(r.wc==null||r.wc==='');
 const cn0=k=>{k=String(k==null?'':k).replace(/\s+/g,' ').trim();return k.replace(/^\D+/,'')||k};
@@ -553,4 +581,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitCheck,kitEffect,KDQ,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{vacPlan,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitCheck,kitEffect,KDQ,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
