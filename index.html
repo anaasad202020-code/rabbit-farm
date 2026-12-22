@@ -194,9 +194,12 @@ button.cd.mg .tg{margin:10px 0 0}
 .seg.vnc{margin-top:8px}.seg.vnc button{flex:1}
 .vnbs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.vnb{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12.5px;color:var(--mu)}.vnb>b{font-size:30px;color:var(--pr);line-height:1.25}.vnb>b small{font-size:14px}.vnmx{color:var(--yc)}.vnb ul{list-style:none;padding:6px 0 0;margin:6px 0 0;border-top:1px solid var(--ln);width:100%}
 .vnl{margin:8px 0}.vnr{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;padding:5px 0;border-top:1px solid var(--ln);font-size:13.5px}
-.nwrap{display:flex;gap:6px;align-items:stretch;width:100%;min-width:0}.nwrap>input{flex:1;min-width:0}.nok{flex:none;min-height:40px;border:0;border-radius:12px;padding:0 10px;background:var(--pr);color:var(--pt);font:inherit;font-size:14px;font-weight:700;white-space:nowrap}.imi .nwrap{width:auto}.imi .nwrap>input{flex:none;width:84px}
 .vbx{border-top:1px solid var(--ln);margin:10px 0;padding-top:10px}.vbx .kg{margin:6px 0}.vbx>.kqa{margin-top:8px}
 #toast #un{white-space:nowrap;flex:none}
+#npad{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--sf);border-top:1px solid var(--ln);box-shadow:0 -6px 18px rgba(0,0,0,.25);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));user-select:none;touch-action:manipulation}
+.nph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 auto 8px;max-width:520px;font-size:14px;color:var(--mu)}.nph bdi{font-size:24px;font-weight:700;color:var(--ink);min-width:80px;text-align:center;border-bottom:2px solid var(--pr)}.nph bdi.sel{background:var(--gb)}
+.npg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;direction:ltr;max-width:520px;margin:0 auto}#npad button{min-height:48px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:22px;font-weight:700}#npad button:active{opacity:.6}
+#npad .npok{display:block;width:100%;max-width:520px;margin:8px auto 0;background:var(--pr);color:var(--pt);border-color:var(--pr)}
 </style>
 </head>
 <body>
@@ -338,7 +341,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='142';
+const VER='143';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -574,8 +577,8 @@ let tt=0;
 function toast(m,undo){tr('toast: '+m+(undo?' [زرار تراجع]':''));try{SFX.toast(m)}catch(_){}const e=$('#toast');e.innerHTML='<span>'+esc(m)+'</span>'+(undo?'<button id="un">تراجع</button>':'');e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},undo?3500:2000);e.onclick=()=>{e.hidden=true};if(undo)$('#un').onclick=()=>{e.hidden=true;tr('>>> ضغط تراجع');undo()}}
 function showSheet(){$('#sheet').hidden=false;try{history.pushState({s:1},'')}catch(e){}}
 function hideSheet(){$('#sheet').hidden=true;FS=null;SHS=null;KF=null;try{checkDay()}catch(e){}}
-function closeSheet(){if(history.state&&history.state.s)history.back();else hideSheet()}
-addEventListener('popstate',()=>{if(!$('#sheet').hidden)hideSheet()});
+function closeSheet(){if(!kpEl.hidden){kpClose(true);/* one step back over both the pad and the sheet */if(history.state&&history.state.k&&history.state.s)return history.go(-2)}if(history.state&&history.state.s)history.back();else hideSheet()}
+addEventListener('popstate',()=>{if(kpSkip){kpSkip=false;return}if(!kpEl.hidden)return kpClose(true);if(!$('#sheet').hidden)hideSheet()});
 const curT=()=>tab==='br'?'br':tab==='an'?(sub.an==='kits'?null:sub.an):tab==='acc'&&sub.acc!=='sum'?sub.acc:null;
 /* the screen you are on is remembered, so a pull-to-refresh, an app update or the phone reopening the page brings you back to the same tab, filter, search and scroll position (kept for 2 hours) */
 const UIK='rf_ui',UIAGE=72e5;let pendY=null,uiT=0;
@@ -1523,19 +1526,41 @@ else if(t.id==='tq'){tq=t.value;tl=20;clearTimeout(qt);qt=setTimeout(fillToday,1
 else if(t.id==='kf'||t.id==='kt'){kr.f=($('#kf')||{}).value||'';kr.t=($('#kt')||{}).value||'';kpg=1;krSave();clearTimeout(qt);qt=setTimeout(fillKids,150)}
 else if(FS&&t.closest&&t.closest('#fm'))pv()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pvd&&FS&&FS.prof){return profVac(t.dataset.pvd,t.value)}if(/^(vp[nbv]|vo[bv])$/.test(t.id))return vacDone(t.id);if(t.id==='hs'){hs=t.value;pg=1;return fillList()}if(t.id==='spl'){return setSpray(t.value)}if(t.id==='sdi'){const v=t.value;sd=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>todayS()?v:'';tl=20;refreshToday(1);return}if(t.id==='flt'){flt=t.value;pg=1;fillList()}else if(t.id==='ks'){kr.s=['age','m','n'].includes(t.value)?t.value:'age';kpg=1;krSave();fillKids()}else if(t.dataset&&(t.dataset.fm!==undefined||t.dataset.fmd!==undefined)){fm[t.dataset.fm!==undefined?t.dataset.fm:t.dataset.fmd]=t.value;pg=1;fillList();updFx()}else if(t.dataset&&t.dataset.cfg){}else if(t.id==='rf'){if(t.files&&t.files[0])pickFile(t.files[0])}else if(FS&&t.closest&&t.closest('#fm'))pv()});
-/* v138: every hand-typed number gets its own OK button — applies it at once, no need to tap elsewhere */
+/* v143: the app's own number pad. The phone keyboard can't be given an OK button, so every typed number uses this pad (inputmode=none keeps the phone keyboard closed) */
 const NUMSEL='input[type=number],input[type=tel],input[inputmode=numeric],input[inputmode=decimal]';
-function okWrap(){for(const i of document.querySelectorAll(NUMSEL)){const p=i.parentNode;if(!p||p.classList.contains('nwrap'))continue;const f=document.activeElement===i,w=document.createElement('span'),b=document.createElement('button');w.className='nwrap';b.type='button';b.className='nok';b.textContent='✓ أوكي';i.setAttribute('enterkeyhint','done');p.insertBefore(w,i);w.append(i,b);if(f)i.focus()}}
-function okNum(i){const id=i.id,k=i.dataset.cfg,val=i.value,v=+val,y=scrollY;
-/* v142: vaccine boxes save while typing; OK just confirms on the button itself and closes the keyboard */
-if(/^(vp[nbv]|vo[bv])$/.test(id)){vacDone(id);const good=i.value===val&&val!=='';i.blur();const b=i.nextElementSibling;if(good&&b){b.textContent='✓ تمام';setTimeout(()=>{b.textContent='✓ أوكي'},1200)}return}
-i.blur();
-if(k){const cur=/Pct$/.test(k)?Math.round(S.cfg[k]*100):S.cfg[k];if(val===''||v!==cur){saveAllCfg();keepY(y)}else toast('محفوظ ✓');return}
+const kpEl=document.createElement('div');kpEl.id='npad';kpEl.hidden=true;document.body.appendChild(kpEl);
+let kpI=null,kpBuf='',kpFresh=true,kpDirty=false,kpSkip=false;
+function kpPrep(){for(const i of document.querySelectorAll(NUMSEL)){if(i.dataset.kp||i.readOnly)continue;i.dataset.kp=i.type==='tel'?'tel':i.getAttribute('inputmode')==='decimal'?'dec':'int';i.setAttribute('inputmode','none')}
+if(kpI&&!kpI.isConnected)kpClose()}
+function kpShow(){const v=$('#npv');if(v){v.textContent=kpBuf||' ';v.classList.toggle('sel',kpFresh&&!!kpBuf)}}
+function kpPad(){const h=kpEl.hidden?'':kpEl.offsetHeight+'px';document.body.style.paddingBottom=h;const s=$('#sheet');if(s)s.style.paddingBottom=h;const t=$('#toast');if(t)t.style.bottom=h?kpEl.offsetHeight+8+'px':''}
+function kpOpen(i){if(i===kpI&&!kpEl.hidden)return;if(kpI&&kpI!==i)kpCommit();const was=!kpEl.hidden;kpI=i;kpBuf=i.value;kpFresh=true;kpDirty=false;
+const m=i.dataset.kp,x=m==='dec'?'.':m==='tel'?'+':'',l=(i.id&&document.querySelector('label[for="'+i.id+'"]'))||i.previousElementSibling;
+const k=c=>c?`<button type="button" data-npk="${c}">${c}</button>`:'<span></span>';
+kpEl.innerHTML=`<div class="nph"><span>${esc(l&&l.textContent||'')}</span><bdi dir="ltr" id="npv"></bdi></div><div class="npg">${['1','2','3','4','5','6','7','8','9',x,'0'].map(k).join('')}<button type="button" data-npk="del" aria-label="مسح">⌫</button></div><button type="button" class="npok" data-npk="ok">✓ أوكي</button>`;
+kpEl.hidden=false;kpShow();kpPad();
+if(!was)try{history.pushState({s:history.state&&history.state.s,k:1},'')}catch(e){}
+setTimeout(()=>{if(kpI===i&&i.isConnected)i.scrollIntoView({block:'center'})},30)}
+function kpCommit(){if(kpI&&kpDirty&&kpI.isConnected){kpDirty=false;kpI.dispatchEvent(new Event('change',{bubbles:true}))}}
+function kpClose(fromBack){if(kpEl.hidden)return;kpCommit();const i=kpI;kpEl.hidden=true;kpI=null;kpPad();if(i&&document.activeElement===i)i.blur();
+if(!fromBack&&history.state&&history.state.k){kpSkip=true;history.back()}}
+function kpKey(c){const i=kpI;if(!i||!i.isConnected)return kpClose();if(c==='ok')return kpOk();
+let b=kpBuf;if(c==='del')b=b.slice(0,-1);else{if(kpFresh)b='';if(c==='.'){if(b.includes('.'))return;b=(b||'0')+'.'}else if(c==='+'){if(b)return;b='+'}else b+=c}
+if(i.maxLength>0&&b.length>i.maxLength)return;
+kpBuf=b;kpFresh=false;kpDirty=true;i.value=b.endsWith('.')?b.slice(0,-1):b;kpShow();i.dispatchEvent(new Event('input',{bubbles:true}))}
+function kpOk(){const i=kpI;if(!i)return;const id=i.id,k=i.dataset.cfg,val=i.value,y=scrollY;kpClose();
+if(k){const cur=/Pct$/.test(k)?Math.round(S.cfg[k]*100):S.cfg[k];if(val===''||Number(val)!==cur){saveAllCfg();keepY(y)}return}
 if(id==='kf'||id==='kt'){clearTimeout(qt);fillKids();const r=$('#kres');if(r)r.scrollIntoView({block:'start',behavior:'smooth'})}}
-new MutationObserver(okWrap).observe(document.body,{childList:true,subtree:true});okWrap();
-document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.nok'))e.preventDefault()},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.nok');if(b&&b.previousElementSibling)okNum(b.previousElementSibling)});
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.matches&&t.matches(NUMSEL)){e.preventDefault();okNum(t)}});
+new MutationObserver(kpPrep).observe(document.body,{childList:true,subtree:true});kpPrep();
+kpEl.addEventListener('mousedown',e=>e.preventDefault());
+kpEl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-npk]');if(b)kpKey(b.dataset.npk)});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.kp)kpOpen(t)});
+document.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.kp)kpOpen(t)});
+/* leaving the box saves it; the pad closes a moment later so the button that was tapped does not move from under the finger */
+document.addEventListener('focusout',e=>{const t=e.target;if(t!==kpI)return;kpCommit();setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.kp)&&kpI===t)kpClose()},250)});
+/* a real keyboard (computer) still works */
+document.addEventListener('input',e=>{if(e.isTrusted&&e.target===kpI){kpBuf=kpI.value;kpFresh=false;kpShow()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===kpI){e.preventDefault();kpOk()}});
 document.addEventListener('visibilitychange',()=>{tr('الصفحة بقت '+document.visibilityState);if(document.hidden)return;syncAll();notifyDue();if(!FS)render();checkDay()});
 /* v48: a new day (after 12 midnight) refreshes everything by itself: checked every 15 s, when the app comes back to the screen, when the phone wakes the page, and right after a form is closed. Before, if a form was open at midnight the refresh was skipped and never retried until you pulled to refresh. */
 function checkDay(){const n=todayS();if(n===dayKey)return;if(FS||!ready)return;dayKey=n;dropT();render()}
