@@ -341,7 +341,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='143';
+const VER='144';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1529,8 +1529,11 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 /* v143: the app's own number pad. The phone keyboard can't be given an OK button, so every typed number uses this pad (inputmode=none keeps the phone keyboard closed) */
 const NUMSEL='input[type=number],input[type=tel],input[inputmode=numeric],input[inputmode=decimal]';
 const kpEl=document.createElement('div');kpEl.id='npad';kpEl.hidden=true;document.body.appendChild(kpEl);
+const KPTOUCH=matchMedia('(pointer:coarse)').matches;
 let kpI=null,kpBuf='',kpFresh=true,kpDirty=false,kpSkip=false;
-function kpPrep(){for(const i of document.querySelectorAll(NUMSEL)){if(i.dataset.kp||i.readOnly)continue;i.dataset.kp=i.type==='tel'?'tel':i.getAttribute('inputmode')==='decimal'?'dec':'int';i.setAttribute('inputmode','none')}
+function kpPrep(){for(const i of document.querySelectorAll(NUMSEL)){if(i.dataset.kp||i.readOnly)continue;i.dataset.kp=i.type==='tel'?'tel':i.getAttribute('inputmode')==='decimal'?'dec':'int';i.setAttribute('inputmode','none');
+/* v144: Samsung keyboard can ignore inputmode=none; a read-only box never opens any phone keyboard (the pad still writes into it) */
+if(KPTOUCH)i.readOnly=true}
 if(kpI&&!kpI.isConnected)kpClose()}
 function kpShow(){const v=$('#npv');if(v){v.textContent=kpBuf||' ';v.classList.toggle('sel',kpFresh&&!!kpBuf)}}
 function kpPad(){const h=kpEl.hidden?'':kpEl.offsetHeight+'px';document.body.style.paddingBottom=h;const s=$('#sheet');if(s)s.style.paddingBottom=h;const t=$('#toast');if(t)t.style.bottom=h?kpEl.offsetHeight+8+'px':''}
