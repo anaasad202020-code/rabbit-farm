@@ -249,7 +249,7 @@ button.cd.mg .tg{margin:10px 0 0}
 body.on-today #sync.c-n{display:none}
 .hero:empty{display:none}
 .tpn #tfb{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;overflow-x:auto}
-</style>
+#tfb [hidden]{display:none!important}</style>
 </head>
 <body>
 <header class="bar"><h1 id="ttl"></h1><button id="sync" class="pill c-n" data-tab="set">…</button></header>
@@ -390,7 +390,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='157';
+const VER='158';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -766,7 +766,9 @@ const VB=vbOrd()&&(!tf||tf==='vbuy')&&(!ts||ts==='u')&&qok('شراء لقاح ب
 return{VB,KD,SP,CU:byM(CU,x=>x.m),CS:byM(CS,x=>x.m),VA:VA.slice().sort((x,y)=>(x.t==='does'?0:1)-(y.t==='does'?0:1)||cmpC(x.a.c,y.a.c)),KN:byM(KN,x=>x.r.m),RD:byM(RD,x=>x.a.c),AG:byM(AG,x=>x.a.c),SM:byM(SM,x=>x.a.c),vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length+SP.length+KD.length+VB.length}}
 /* v46: ONE number for everything: how many numbered tasks the share message holds for (top box, action chip, search). The top boxes, the action chips and «المعروض» all use it, and they are re-counted on every tap (no refresh needed) */
 const itemsN=(a,g,tk)=>Core.viewItems(todayL(a,g,tk),TS(),{}).length;
-function updCounts(){document.querySelectorAll('#kp3 [data-ts]').forEach(b=>{const x=b.querySelector('b');if(x)x.textContent=itemsN(b.dataset.ts,tf,null)});document.querySelectorAll('#tfb [data-tf]').forEach(b=>{const g=b.dataset.tf,n=itemsN(ts,g,null),f=TF.find(y=>y[0]===g);b.innerHTML=esc(f?f[1]:'')+(n?'<small>'+n+'</small>':'')})}
+/* v158: the action row follows the top row: a chip shows only when it has work under the chosen top box (الكل always shows); if the chosen chip has no work left it falls back to الكل */
+const tfLive=(g,s)=>!g||itemsN(s,g,null)>0||todayL(s,g,null).tot>0;
+function updCounts(){if(tf&&!tfLive(tf,ts)){tf='';document.querySelectorAll('[data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===''))}document.querySelectorAll('#kp3 [data-ts]').forEach(b=>{const x=b.querySelector('b');if(x)x.textContent=itemsN(b.dataset.ts,tf,null)});document.querySelectorAll('#tfb [data-tf]').forEach(b=>{const g=b.dataset.tf,n=itemsN(ts,g,null),f=TF.find(y=>y[0]===g);b.hidden=!tfLive(g,ts);b.innerHTML=esc(f?f[1]:'')+(n?'<small>'+n+'</small>':'')})}
 const gOf2=g=>g==='p1'||g==='p2'||g==='birth'||g==='wean'||g==='inj';
 const kitL=()=>memo('al-kl'+todayS()+'|'+SDV(),()=>Core.kitLitters(view(),S.cfg,TS()));
 const TA=()=>memo('al'+todayS()+'|'+SDV(),()=>alerts(view(),S.cfg,TS()));
@@ -1113,8 +1115,8 @@ function todayV(){const c=S.cfg,T=TS();const A=TA();
 let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
 try{$('#ttl').innerHTML='اليوم <small class="tdd">'+esc(dt)+'</small>'}catch(e){}
-const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
-let h=`<div class="tdy"><div class="hero">${A.cu.length?`<h2>${A.cu.length} حالة تحتاج إجراء ${dayWord()}</h2>`:''}</div><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${vbAlert()}${shareCard()}${importCard()}`;
+const cn={},lv={};for(const [g] of TF){cn[g]=itemsN(ts,g,null);lv[g]=tfLive(g,ts)}if(tf&&!lv[tf]){tf='';uiSave()}
+let h=`<div class="tdy"><div class="hero">${A.cu.length?`<h2>${A.cu.length} حالة تحتاج إجراء ${dayWord()}</h2>`:''}</div><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}"${lv[g]?'':' hidden'} class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${vbAlert()}${shareCard()}${importCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 h+=`<div class="tsr"><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><button type="button" class="tmv" data-act="ksm">🎯 نقل صغار حسب العمر</button></div><div id="tres"></div>`;
 return h+'</div>'}
