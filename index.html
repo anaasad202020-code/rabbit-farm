@@ -244,6 +244,11 @@ button.cd.mg .tg{margin:10px 0 0}
 .tdy .bkw .acts .btn{min-height:38px;padding:4px 12px;font-size:13.5px}
 .tdy #imc{padding:8px 10px}.tdy #imc .acts{margin:0}.tdy #imc .btn{min-height:40px;padding:4px 10px;font-size:13.5px}
 .tdy .rc{margin-top:10px}
+/* v157: today tab — title+date in the top bar, no «saved on device only» pill, action chips in two rows */
+.bar h1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.bar h1 .tdd{font-size:13px;font-weight:500;opacity:.9}
+body.on-today #sync.c-n{display:none}
+.hero:empty{display:none}
+.tpn #tfb{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;overflow-x:auto}
 </style>
 </head>
 <body>
@@ -385,7 +390,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='156';
+const VER='157';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1107,8 +1112,9 @@ function setSpray(v){const d=Core.D(v),old=S.cfg.SprayLast||0;if(d==null||d>T0()
 function todayV(){const c=S.cfg,T=TS();const A=TA();
 let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
+try{$('#ttl').innerHTML='اليوم <small class="tdd">'+esc(dt)+'</small>'}catch(e){}
 const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
-let h=`<div class="tdy"><div class="hero"><small>${esc(dt)}</small>${A.cu.length?`<h2>${A.cu.length} حالة تحتاج إجراء ${dayWord()}</h2>`:''}</div><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${vbAlert()}${shareCard()}${importCard()}`;
+let h=`<div class="tdy"><div class="hero">${A.cu.length?`<h2>${A.cu.length} حالة تحتاج إجراء ${dayWord()}</h2>`:''}</div><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${vbAlert()}${shareCard()}${importCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 h+=`<div class="tsr"><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><button type="button" class="tmv" data-act="ksm">🎯 نقل صغار حسب العمر</button></div><div id="tres"></div>`;
 return h+'</div>'}
@@ -1375,7 +1381,7 @@ return sprayInfo()+`<h3>الحفظ والنسخ الاحتياطي</h3><div clas
 ${notifV()}${sfxV()}${earlyV()}<h3>الإعدادات</h3>${CFGL.map(([k,l,u])=>{const p=/Pct$/.test(k);return `<div class="fl"><label>${l} (${u})</label><input type="number" inputmode="decimal" min="0" step="any" data-cfg="${k}" value="${p?Math.round(S.cfg[k]*100):S.cfg[k]}"></div>`}).join('')}<button class="btn" style="width:100%;margin-bottom:10px" data-act="svc">حفظ الإعدادات</button><button class="btn s" data-act="rst">استرجاع القيم الافتراضية</button>${traceV()}<h3>عن التطبيق</h3><div class="cd"><b>النسخة ${VER}</b><div class="mu">آخر نسخة احتياطية: ${(()=>{const a=bkAge();return a?new Date(a.l).toLocaleDateString('ar-EG-u-nu-latn'):'لسه'})()}</div><div class="mu">التخزين الدائم: <span id="pst">…</span></div><div class="mu">آخر تشغيل: ${bootMs} ms${skipTotal()?` · ⚠ ${skipTotal()} سجل تالف اتخطّى عرضه`:''}</div><details class="mu"><summary>معلومات تقنية</summary><pre style="direction:ltr;white-space:pre-wrap;font-size:11px">${esc(diag.join('\n'))}</pre></details><div class="mu">لو التطبيق مش بيظهر آخر التعديلات اضغط «تحديث التطبيق». بياناتك مش بتتمسح.</div></div><div class="acts"><button class="btn s" data-act="upd">تحديث التطبيق</button><button class="btn s" data-act="rawbk">نسخة طوارئ</button></div><div class="acts"><button class="btn s" data-act="fupd">تحديث إجباري (لو التحديث العادي ما نفعش)</button></div>`}
 function render(){const _r0=performance.now();try{return render0()}finally{const d=performance.now()-_r0;if(TRON&&d>60)tr('رسم الشاشة أخد '+Math.round(d)+'ms')}}
 function render0(){try{const nd=todayS();if(nd!==dayKey){dayKey=nd;dropT()}const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;renderMain();const b2=$('#tfb');if(b2&&tfX)b2.scrollLeft=tfX;uiSave();if(pendY!=null&&ready&&!loadErr){const y=pendY;pendY=null;keepY(y)}}catch(e){dg('render failed: '+(e&&e.message));const m=document.getElementById('main');if(m)m.innerHTML=`<div class="er">⚠ حصلت مشكلة في عرض الشاشة دي</div><div class="cd"><b>بياناتك على الجهاز سليمة</b><div class="mu">جرّب تفتح شاشة تانية من تحت. لو المشكلة فضلت، خد نسخة طوارئ وابعت لي صورة الشاشة دي.</div><div class="mu">السبب: ${esc(String((e&&e.message)||e).slice(0,140))}</div></div><div class="acts"><button class="btn" data-act="rerender">إعادة المحاولة</button><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button></div>`}}
-function renderMain(){$('#ttl').textContent=TABS.find(x=>x[0]===tab)[1];
+function renderMain(){$('#ttl').textContent=TABS.find(x=>x[0]===tab)[1];document.body.classList.toggle('on-today',tab==='today');
 $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}" class="${k===tab?'on':''}"><span>${i}</span>${l}</button>`).join('');
 if(!ready){$('#main').innerHTML=slow?`<div class="cd"><b>التحميل بياخد وقت أطول من المعتاد…</b><div class="mu">الخطوة: ${esc(STEPN[bootStep]||bootStep)}. بياناتك سليمة، استنى شوية.</div></div><div class="acts"><button class="btn" data-act="retry">إعادة المحاولة</button><button class="btn s" data-act="reload">إعادة تحميل الصفحة</button></div><div class="acts"><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button></div>`:'<div class="empty">جارٍ التحميل…</div>';return}
 if(loadErr){$('#main').innerHTML=`<div class="er">⚠ تعذّر تحميل بياناتك من الجهاز</div><div class="cd"><b>بياناتك غالبًا لسه محفوظة</b><div class="mu">ماتمسحش بيانات المتصفح ولا تحذف التطبيق. اقفل التطبيق تمامًا وافتحه تاني.</div><div class="mu">السبب: ${esc(String(loadErr).startsWith('timeout:')?'التحميل اتأخر جدًا (الخطوة: '+(STEPN[String(loadErr).slice(8)]||String(loadErr).slice(8))+')':String(loadErr).slice(0,120))}</div></div><div class="acts"><button class="btn" data-act="retry">إعادة المحاولة</button><button class="btn s" data-act="reload">إعادة تحميل الصفحة</button></div><div class="acts"><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button><button class="btn s" data-act="nosave">كمّل بدون حفظ (مش مستحسن)</button></div>`;return}
