@@ -200,6 +200,30 @@ button.cd.mg .tg{margin:10px 0 0}
 .nph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 auto 8px;max-width:520px;font-size:14px;color:var(--mu)}.nph bdi{font-size:24px;font-weight:700;color:var(--ink);min-width:80px;text-align:center;border-bottom:2px solid var(--pr)}.nph bdi.sel{background:var(--gb)}
 .npg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;direction:ltr;max-width:520px;margin:0 auto}#npad button{min-height:48px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:22px;font-weight:700}#npad button:active{opacity:.6}
 #npad .npok{display:block;width:100%;max-width:520px;margin:8px auto 0;background:var(--pr);color:var(--pt);border-color:var(--pr)}
+
+/* v152: Today tab redesign — every rule is scoped to .tdy */
+.tdy .hero{background:var(--pr);color:var(--pt);border-radius:22px;padding:16px 18px 46px;margin-top:4px}
+.tdy .hero small{color:inherit;opacity:.85;font-size:14px}.tdy .hero h2{font-size:25px;font-weight:800;margin-top:4px}
+.tdy .kp3{position:relative;gap:0;margin:-32px 10px 14px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:0 8px 20px rgba(8,45,33,.14);overflow:hidden}
+.tdy .kp3 button.k{background:var(--sf);border-radius:0;min-height:76px;justify-content:center;padding:8px 2px;box-shadow:none}
+.tdy .kp3 button.k+button.k{border-inline-start:1px solid var(--ln)}
+.tdy .kp3 .k b{font-size:27px;line-height:1.15;font-weight:800}.tdy .kp3 .k span{font-size:12px;color:var(--ink);text-align:center;line-height:1.3}
+.tdy .kp3 button.k.on{box-shadow:inset 0 -4px 0 currentColor}
+.tdy .kp3 .k.c-r.on{background:var(--rb)}.tdy .kp3 .k.c-y.on{background:var(--yb)}.tdy .kp3 .k.c-o.on{background:var(--ob)}.tdy .kp3 .k.c-b.on{background:var(--bb)}
+.tdy #shc{border-radius:18px;padding:14px}.tdy #shc .shq{background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.tdy #shc .shq .btn:not(.on){background:transparent;border-color:transparent}.tdy #shc .shq input{min-height:42px;border:0}
+.tdy #shc .acts{margin:8px 0 0}
+.tdy>.kqa button{min-height:46px;border-radius:14px;background:var(--sf);font-weight:700}
+.tdy h3{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--ink);margin:24px 2px 10px}
+.tdy h3:after{content:"";flex:1;height:2px;border-radius:2px;background:var(--ln)}
+.tdy h3 small{font-size:13px;min-width:26px;text-align:center;border-radius:99px;background:var(--nb);color:var(--nc);padding:0 8px}
+.tdy #tfb{flex-wrap:wrap;overflow:visible}.tdy #tfb button{flex:1 0 auto;border-radius:12px}
+.tdy .tq input{min-height:48px;border-radius:14px}
+.tdy .cd.mg[class*=sv-]{border-width:1px;border-inline-start-width:6px;border-radius:18px;box-shadow:0 3px 10px rgba(8,45,33,.09);margin-bottom:14px}
+.tdy .cd.mg[class*=sv-] .mh{border-bottom-width:1px}
+.tdy #kitc .mc{padding:12px 0 0;margin-top:12px}.tdy #kitc .mc:first-child{border-top:0;margin-top:0}
+.tdy #kitc .kbt .tg{margin:6px 0 0}.tdy #kitc .kbt .tg:after{content:none}
+.tdy #kitc .kbt .tg.kno{flex:.45;background:var(--sf);color:var(--ink);border:2px solid var(--ln)}
 </style>
 </head>
 <body>
@@ -341,7 +365,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='151';
+const VER='153';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -694,6 +718,10 @@ const TS=()=>SDV()?D(SDV()):T0();
 const dayWord=()=>{const n=TS()-T0();return n<=0?'اليوم':n===1?'بكره':'يوم '+F(TS())};
 const dropT=()=>{for(const k of Object.keys(C))if(/^(al|ms)/.test(k))delete C[k]};
 const mateSoon=()=>memo('ms'+todayS()+'|'+SDV(),()=>{const c=S.cfg,T=TS(),W=Math.max(0,+c.AlertWindow||0);if(!W)return[];return Core.doeAvail(view(),c,T+W).ok.filter(x=>x.since>T&&(x.kind==='birth'||(x.kind==='first'&&x.a.bd))).map(x=>({a:x.a,from:x.since,why:x.kind==='first'?'التلقيح الأول':'بعد الولادة'}))});
+/* v152: a daily question is answered for a day once a movement or a «لأ» is recorded for it */
+const kitDone=k=>{const d=k==='death',T=TS();return (Math.round(+S.cfg[d?'KitNoDeath':'KitNoMove'])||0)===T||rows('kl').some(e=>e.ty===(d?'نفوق':'نقل')&&Core.D(e.d)===T)};
+/* v153: a question still unanswered for that day goes with EVERY list sent to the worker, whatever the filter; an answered one is not sent */
+const wkAll=L=>{const KD=Core.KDQ.filter(q=>!kitDone(q.k));return{...L,KD,tot:L.tot-L.KD.length+KD.length}};
 const cmpC=(a,b)=>String(Core.cnum(a)).localeCompare(String(Core.cnum(b)),'ar',{numeric:true});
 function todayL(ts,tf,tk){const A=TA(),qok=code=>!tk||!tk.length||Core.searchOk({ids:String(code)},tk);
 const fc=L=>L.filter(cs=>qok(cs.m)).map(cs=>caseFilt(cs,ts,tf)).filter(Boolean),allC=A.cu.concat(A.cs),cg=!tf||gOf2(tf);
@@ -707,7 +735,7 @@ const RD=mNow?A.ready.filter(x=>qok(x.a.c)):[],AG=mNow?A.again.filter(x=>qok(x.a
 /* v72: every list small to large by animal number */
 const sp=A.spray,SP=sp&&(sp.k==='r'||sp.k==='y')&&(!tf||tf==='spray')&&(!ts||(ts==='u'&&sp.k==='r')||(ts==='s'&&sp.k==='y'))&&qok('رش ديزانون مطهر مزرعة')?[sp]:[];
 const byM=(L,f)=>L.slice().sort((x,y)=>cmpC(f(x),f(y)));
-const KD=!ts&&(!tf||tf==='kits')&&qok('متابعة الخلفه نفوق نقل صغار')&&kitL().length?Core.KDQ:[];
+const KD=(!ts||ts==='u')&&(!tf||tf==='kits')&&qok('متابعة الخلفه نفوق نقل صغار')?Core.KDQ.filter(q=>!kitDone(q.k)):[];
 /* v137: the purchase order stays until it is confirmed */
 const VB=vbOrd()&&(!tf||tf==='vbuy')&&(!ts||ts==='u')&&qok('شراء لقاح بكتيري فيروسي مزرعة')?[vbOrd()]:[];
 return{VB,KD,SP,CU:byM(CU,x=>x.m),CS:byM(CS,x=>x.m),VA:VA.slice().sort((x,y)=>(x.t==='does'?0:1)-(y.t==='does'?0:1)||cmpC(x.a.c,y.a.c)),KN:byM(KN,x=>x.r.m),RD:byM(RD,x=>x.a.c),AG:byM(AG,x=>x.a.c),SM:byM(SM,x=>x.a.c),vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length+SP.length+KD.length+VB.length}}
@@ -727,7 +755,7 @@ const shxName=k=>{const d=SHXD.find(x=>x[0]===k);return d?(k==='urgent'||k==='ki
 const shxL=k=>todayL(k==='urgent'?'u':k==='kits'?'':'s',k==='urgent'?'':k,Core.searchTokens(tq));
 const SHK=['VB','KD','SP','CU','CS','VA','KN','RD','AG','SM'];
 function shMerge(Ls){const r={vp:Ls[0].vp};let n=0;for(const k of SHK){const s=new Set(),o=[];for(const L of Ls)for(const x of(L[k]||[]))if(!s.has(x)){s.add(x);o.push(x)}r[k]=o;n+=o.length}r.tot=n;return r}
-function shList(){const B=todayL(ts,tf,Core.searchTokens(tq));return SHX.length?shMerge([B].concat(SHX.map(shxL))):B}
+function shList(){const B=todayL(ts,tf,Core.searchTokens(tq));return wkAll(SHX.length?shMerge([B].concat(SHX.map(shxL))):B)}
 function shLabel(){const p=shBase().concat(SHX.map(shxName));if(SHX.length&&!shBase().length)p.unshift('الكل');return p.length?'المعروض: '+p.join(' + ').replace(/ • /g,' • '):''}
 const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم',group:1}};
 function shText(){return Core.viewText(shList(),TS(),shOpts())}
@@ -797,8 +825,8 @@ shImgs(1).then(c=>{const g2=$('#shi');if(!g2||!shOpen)return;g2.innerHTML=c.u.ma
 function shxCalc(){const T=TS(),tk=Core.searchTokens(tq),key=ts+'|'+tf+'|'+tq+'|'+sd+'|'+todayS();
 let oc=SHS&&SHS.oc&&SHS.oc.key===key?SHS.oc:null;
 /* v116: the counts of all 9 add-on options are computed once per open sheet (every tap used to recompute them 2-3 times) */
-if(!oc){const B=todayL(ts,tf,tk),bi=Core.viewItems(B,T,{}),bs=new Set(bi.map(x=>x.txt)),lm={};
-const opts=SHXD.filter(d=>!(d[0]==='urgent'&&ts==='u')&&d[0]!==tf).map(d=>{const L=lm[d[0]]=shxL(d[0]);return{k:d[0],nm:d[1],n:Core.viewItems(L,T,{}).filter(x=>!bs.has(x.txt)).length}});
+if(!oc){const B=wkAll(todayL(ts,tf,tk)),bi=Core.viewItems(B,T,{}),bs=new Set(bi.map(x=>x.txt)),lm={};
+const opts=SHXD.filter(d=>!(d[0]==='urgent'&&ts==='u')&&d[0]!==tf&&d[0]!=='kits').map(d=>{const L=lm[d[0]]=shxL(d[0]);return{k:d[0],nm:d[1],n:Core.viewItems(L,T,{}).filter(x=>!bs.has(x.txt)).length}});
 oc={key,B,bn:bi.length,opts,lm};if(SHS)SHS.oc=oc}
 const opts=oc.opts,sel=SHS?SHS.sel.filter(k=>opts.some(o=>o.k===k&&o.n>0)):[];
 const tot=sel.length?Core.viewItems(shMerge([oc.B].concat(sel.map(k=>oc.lm[k]||shxL(k)))),T,{}).length:oc.bn;
@@ -1033,11 +1061,9 @@ draw()}
 /* apply one movement (validated against the CURRENT data) and keep it in the log */
 function kitAdd(ev){const off=offSet(),e=Core.kitCheck(ev,brGet,T0(),off);if(e)return e;const x=Core.kitEffect(ev,brGet,1);if(x.err)return x.err;for(const r of x.recs)put('br',r);put('kl',ev);return ''}
 function kitRemove(id){const ev=byId('kl').get(id);if(!ev)return 'الحركة دي اتلغت قبل كده';const x=Core.kitEffect(ev,brGet,-1);if(x.err)return x.err;for(const r of x.recs)put('br',r);del('kl',id);return ''}
-function kitCard(items,n0){const today=todayS(),T=T0(),fut=!!SDV(),ev=rows('kl').filter(e=>e.d===today);
-const q=(it,k)=>{const death=k==='death',ty=death?'نفوق':'نقل',L=ev.filter(e=>e.ty===ty),no=(Math.round(+S.cfg[death?'KitNoDeath':'KitNoMove'])||0)===T,sum=L.reduce((a,e)=>a+e.n,0);
-const st=L.length?'✓ اتسجّل النهاردة: '+kitWord(sum):no?(death?'✓ لأ، مفيش نافق النهاردة':'✓ لأ، مفيش نقل النهاردة'):'لسه ما اتجاوبش النهاردة';
-return `<div class="mc vb">${it?acl([[it[0],it[1]]]):''}${fut?'':`<div class="mu">${st}</div>${L.map(e=>evRow(e)).join('')}<div class="kbt"><button type="button" class="tg" data-act="kitopen" data-k="${k}">${L.length?'＋ سجّل كمان':'أيوه، سجّل'}</button>${L.length?'':`<button type="button" class="tg" data-act="kitno" data-k="${k}">لأ</button>`}</div>`}</div>`};
-return `<h3>🍼 متابعة الخلفة اليومية</h3><div class="cd mg sv-g" id="kitc">${q(items[0]&&[items[0],n0],'death')}${q(items[1]&&[items[1],n0+1],'move')}</div>`}
+function kitCard(items,n0){const fut=!!SDV();
+const q=(it,i)=>{const k=it.a==='kdeath'?'death':'move';return `<div class="mc vb">${acl([[it,n0+i]])}${fut?'':`<div class="kbt"><button type="button" class="tg" data-act="kitopen" data-k="${k}">أيوه، سجّل</button><button type="button" class="tg kno" data-act="kitno" data-k="${k}">لأ</button></div>`}</div>`};
+return `<h3>🔴 عاجل: متابعة الخلفة اليومية <small>${items.length}</small></h3><div class="cd mg sv-u" id="kitc">${items.map(q).join('')}</div>`}
 function kitNo(k){const key=k==='death'?'KitNoDeath':'KitNoMove',old=S.cfg[key]||0;const set=v=>{const y=scrollY;S.cfg={...S.cfg,[key]:v};qc();S.v++;render();keepY(y)};set(T0());toast('تمام، اتسجّل «لأ» ✓',()=>set(old))}
 function kitOpenForm(k,r){if(!ready)return;if(r&&!Core.kitLitters(view(),S.cfg,T0()).some(l=>l.rid===r&&(k!=='move'||l.n>0))){r='';toast('البطن دي مش متاحة للحركة — اختار من القايمة')}KF={k,d:todayS(),list:[{r:r||'',tr:'',n:''}],err:''};FS={kit:1,y:scrollY};$('#sht').textContent=k==='death'?'🕊 صغار نفقت':'🔁 نقل صغار من أم لأم';kitFormDraw();showSheet()}
 function kitFormDraw(){const lit=Core.kitLitters(view(),S.cfg,T0()),off=offSet();
@@ -1061,11 +1087,11 @@ function setSpray(v){const d=Core.D(v),old=S.cfg.SprayLast||0;if(d==null||d>T0()
 function todayV(){const c=S.cfg,T=TS();const A=TA();
 let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
-let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء '+dayWord():'مفيش حالات عاجلة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${vbAlert()}${shareCard()}${importCard()}`;
+let h=`<div class="tdy"><div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء '+dayWord():'مفيش أمهات عليها إجراء عاجل '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${vbAlert()}${shareCard()}${importCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
 h+=`<div class="kqa"><button type="button" data-act="ksm">🎯 نقل صغار حسب العمر</button></div><h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
-return h}
+return h+'</div>'}
 const mateCard=(x,LN,old,n0,sv)=>{const soon=sv==='gs';sv='g';const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[];return `<button type="button" class="cd mg sv-${sv}" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row mh"><b>الأم ${esc(Core.cnum(x.a.c))}</b><span class="ch c-${SVH[sv][1]}">${soon?'🟢 هتجهز قريب':'🟢 جاهزة للتلقيح'}</span></div><div class="mb">${acl(A)}${old&&!hasN?`<div class="mu">${old.replace(/^\s*·\s*/,'').replace(/ — اضغط لتسجيل تلقيح$/,'')}</div>`:''}<div class="tg"><span>🐰 تسجيل تلقيح</span></div></div></button>`};
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),fullCs=x=>A.cases.find(y=>y.m===x.m)||x,tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
 const L0=todayL(ts,tf,tk),{CU,CS,VA,KN,RD,AG,SM,SP,KD,VB}=L0;
