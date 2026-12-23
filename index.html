@@ -401,7 +401,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='167';
+const VER='168';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -940,7 +940,7 @@ async function shareTasksFile(){dropT();
 try{const data=tasksData();if(!data)return;const html=await workerHtml();
 if(!html||html.indexOf('W=null,')<0){toast('ملف تنفيذ المهام (worker.html) مش موجود جنب index.html — ارفعه على GitHub');return}
 const js=JSON.stringify(data).split('<').join('\\u003c').split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
-const out=html.replace('W=null,',()=>'W='+js+',');
+const out=html.replace('W=null,',()=>'W='+js+',').replace(/(· نسخة )\d+(<\/div>)/,(m,a,b)=>a+VER+b);
 let lk='';try{if(/^https?:$/.test(location.protocol)){lk=await tasksLink(data);}}catch(e){lk=''}
 const name='rabbit-tasks-'+data.date+'.html',f=new File([out],name,{type:'text/html'}),tx='افتح الملف في Chrome ونفّذ المهام ثم دوس «إرسال النتيجة»'+(lk?'\nلو الملف ماتفتحش، افتح اللينك ده: '+lk:'');
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'المهام المطلوبة',text:tx});return}}catch(e){if(e&&e.name==='AbortError')return}
