@@ -223,6 +223,27 @@ button.cd.mg .tg{margin:10px 0 0}
 .tdy #kitc .acl .ch.ln{font-size:13.5px}
 .tdy #kitc .kbt .tg{min-height:40px;margin:0;font-size:14.5px}.tdy #kitc .kbt .tg:after{content:none}
 .tdy #kitc .kbt .tg.kno{flex:.45;background:var(--sf);color:var(--ink);border:1px solid var(--ln)}
+/* v155: counters + filter bar in one panel at the top of Today; scoped to .tdy */
+.tdy .hero{padding:0 4px 10px}.tdy .hero small{font-size:14px;font-weight:700;color:var(--ink)}
+.tdy .tpn{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:8px;margin-bottom:8px;box-shadow:0 3px 12px rgba(8,45,33,.08)}
+.tdy .tpn .kp3{gap:6px;margin:0;background:none;border:0;border-radius:0;overflow:visible}
+.tdy .tpn .kp3 button.k{border:1px solid transparent;border-radius:12px;min-height:58px}
+.tdy .tpn .kp3 button.k.c-r{background:var(--rb)}.tdy .tpn .kp3 button.k.c-y{background:var(--yb)}.tdy .tpn .kp3 button.k.c-o{background:var(--ob)}.tdy .tpn .kp3 button.k.c-b{background:var(--bb)}
+.tdy .tpn .kp3 button.k.on{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.tdy .tpn .kp3 .k b{font-size:22px}.tdy .tpn .kp3 .k span{font-weight:700}
+.tdy .tpn #tfb{margin:8px 0 0;padding:8px 0 2px;border-top:1px solid var(--ln)}
+.tdy .tpn #tfb button{flex:none;min-height:38px;padding:4px 14px;background:var(--bg);font-weight:500}
+.tdy .tpn #tfb button.on{background:var(--pr);border-color:var(--pr);color:var(--pt);font-weight:700}
+.tdy .tpn #tfb button small{min-width:22px;height:22px;padding:0 6px;font-size:13px}
+.tdy .tpn #tfb button.on small{background:var(--sf);color:var(--ink)}
+.tdy .tsr{display:flex;gap:6px;align-items:stretch;margin:12px 0 8px}.tdy .tsr .tq{flex:1;min-width:0;margin:0}
+.tdy .tsr .tq input{width:100%;height:100%;border-radius:12px}
+.tdy .tmv{flex:none;max-width:46%;min-height:42px;padding:4px 10px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tdy .bkw .cd{margin:0;border-color:var(--yc);background:var(--yb);border-radius:14px 14px 0 0;border-bottom:0;padding:8px 12px;font-size:14px}
+.tdy .bkw .acts{margin:0 0 8px;padding:0 12px 10px;background:var(--yb);border:1px solid var(--yc);border-top:0;border-radius:0 0 14px 14px}
+.tdy .bkw .acts .btn{min-height:38px;padding:4px 12px;font-size:13.5px}
+.tdy #imc{padding:8px 10px}.tdy #imc .acts{margin:0}.tdy #imc .btn{min-height:40px;padding:4px 10px;font-size:13.5px}
+.tdy .rc{margin-top:10px}
 </style>
 </head>
 <body>
@@ -364,7 +385,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='154';
+const VER='156';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -699,7 +720,7 @@ const vbDone=()=>{const o=vbOrd();if(!o)return;const old={};for(const k of['StkO
 const vbCancel=()=>vbSet({VacOrdId:0,VacOrdDone:0},'اتلغت مهمة الشراء');
 /* v138: automatic «buy vaccine» alert on the today screen */
 function vbAlert(){if(SDV())return '';const x=Core.vacBuy(view(),S.cfg,T0());if(!x)return '';const T=T0();
-return `<div class="cd mg sv-s" id="vba"><div class="row mh"><b>💉 تحصين قرّب</b><span class="ch c-y">🔔 تنبيه</span></div><div class="mc vb"><div class="bt">أول تحصين: <b>${esc(F(x.first))+' (بعد '+Core.dys(x.first-T)+')'}</b><div class="mu">المطلوب خلال ${Core.dys(x.N)}: ${[x.b?'بكتيري '+nf(x.b.cm)+' سم ('+x.b.n+' جرعة)':'',x.v?'فيروسي '+nf(x.v.cm)+' سم ('+x.v.n+' جرعة)':''].filter(Boolean).join(' · ')}</div>${+S.cfg.StkOn>0?'<div class="mu">مخزونك: بكتيري '+nf(Core.stock(S.cfg).b)+' سم · فيروسي '+nf(Core.stock(S.cfg).v)+' سم</div>':''}</div></div><button type="button" class="btn" data-act="vbplan" style="width:100%">🧮 حدد المدة واعرف الكمية</button></div></div>`}
+return `<div class="cd mg sv-s" id="vba"><div class="row mh"><b>💉 تحصين قرّب</b><span class="ch c-y">🔔 تنبيه</span></div><div class="mc vb"><div class="bt">أول تحصين: <b>${esc(F(x.first))+' (بعد '+Core.dys(x.first-T)+')'}</b><div class="mu">المطلوب خلال ${Core.dys(x.N)}${x.now?' (شامل المستحق النهاردة)':''}: ${[x.b?'بكتيري '+nf(x.b.cm)+' سم ('+x.b.n+' جرعة)':'',x.v?'فيروسي '+nf(x.v.cm)+' سم ('+x.v.n+' جرعة)':''].filter(Boolean).join(' · ')}</div>${+S.cfg.StkOn>0?'<div class="mu">مخزونك: بكتيري '+nf(Core.stock(S.cfg).b)+' سم · فيروسي '+nf(Core.stock(S.cfg).v)+' سم</div>':''}</div></div><button type="button" class="btn" data-act="vbplan" style="width:100%">🧮 حدد المدة واعرف الكمية</button></div>`}
 function vbHave(){const c=S.cfg,T=T0(),H=Math.min(90,Math.max(1,Math.round(+c.VacPlanDays)||30,Math.min(30,Math.round(+c.VacBuyAlert)||0))),L=Core.vacPlan(view(),c,T,H).list,cm=k=>R2(L.filter(x=>x.k===k).length*(+(k==='b'?c.BacDose:c.VirDose)||0));
 vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+c.VacOrdId||0)+1),VacOrdBac:cm('b'),VacOrdVir:cm('v'),VacOrdDays:H,VacOrdDate:T,VacOrdDone:T},'تمام — مش هنبهك تاني لمدة '+H+' يوم إلا لو الاحتياج زاد ✓')}
 function vbPlanOpen(){vbo=true;go('an','vac');const f=()=>{const x=$('#vneed');if(x)x.scrollIntoView({block:'start'})};f();setTimeout(f,120)}
@@ -1086,10 +1107,10 @@ function setSpray(v){const d=Core.D(v),old=S.cfg.SprayLast||0;if(d==null||d>T0()
 function todayV(){const c=S.cfg,T=TS();const A=TA();
 let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
-let h=`<div class="tdy"><div class="hero"><small>${esc(dt)}</small>${A.cu.length?`<h2>${A.cu.length} حالة تحتاج إجراء ${dayWord()}</h2>`:''}</div><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${vbAlert()}${shareCard()}${importCard()}`;
-if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
-h+=`<div class="kqa"><button type="button" data-act="ksm">🎯 نقل صغار حسب العمر</button></div><h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
+let h=`<div class="tdy"><div class="hero"><small>${esc(dt)}</small>${A.cu.length?`<h2>${A.cu.length} حالة تحتاج إجراء ${dayWord()}</h2>`:''}</div><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${vbAlert()}${shareCard()}${importCard()}`;
+if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
+h+=`<div class="tsr"><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><button type="button" class="tmv" data-act="ksm">🎯 نقل صغار حسب العمر</button></div><div id="tres"></div>`;
 return h+'</div>'}
 const mateCard=(x,LN,old,n0,sv)=>{const soon=sv==='gs';sv='g';const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[];return `<button type="button" class="cd mg sv-${sv}" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row mh"><b>الأم ${esc(Core.cnum(x.a.c))}</b><span class="ch c-${SVH[sv][1]}">${soon?'🟢 هتجهز قريب':'🟢 جاهزة للتلقيح'}</span></div><div class="mb">${acl(A)}${old&&!hasN?`<div class="mu">${old.replace(/^\s*·\s*/,'').replace(/ — اضغط لتسجيل تلقيح$/,'')}</div>`:''}<div class="tg"><span>🐰 تسجيل تلقيح</span></div></div></button>`};
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),fullCs=x=>A.cases.find(y=>y.m===x.m)||x,tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);

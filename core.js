@@ -144,8 +144,8 @@ return{list:out,waiting}}
 /* v145: مخزون اللقاح = اللي اتضاف ناقص جرعات التحصينات المسجلة */
 function stock(c){let u={};try{u=JSON.parse(c.StkUse||'{}')}catch(e){}let b=+c.StkB||0,v=+c.StkV||0;for(const k in u){if(k.split('|')[1]==='vb')b-=u[k];else v-=u[k]}return{b:Math.max(0,Math.round(b*100)/100),v:Math.max(0,Math.round(v*100)/100)}}
 function vacBuy(S,c,T){const N=Math.min(30,Math.max(0,Math.round(+c.VacBuyAlert)||0));if(!N)return null;
-const out={N,first:null,b:null,v:null};
-for(const x of vacPlan(S,c,T,N).list){if(x.d<=T||x.d>T+N)continue;const o=out[x.k]||(out[x.k]={n:0,cm:0});o.n++;o.cm=Math.round(o.n*(+(x.k==='b'?c.BacDose:c.VirDose)||0)*100)/100;if(out.first==null||x.d<out.first)out.first=x.d}
+const out={N,first:null,now:false,b:null,v:null};
+for(const x of vacPlan(S,c,T,N).list){/* v156: the amounts are the same as the calculator for N days (today and overdue doses included); «first» stays the first UPCOMING date, which is what raises the alert */if(x.d>T+N)continue;const o=out[x.k]||(out[x.k]={n:0,cm:0});o.n++;o.cm=Math.round(o.n*(+(x.k==='b'?c.BacDose:c.VirDose)||0)*100)/100;if(x.d<=T)out.now=true;else if(out.first==null||x.d<out.first)out.first=x.d}
 return out.first==null?null:out}
 /* ---------- v130: نفوق الصغار ونقلهم من أم لأم ---------- */
 const kitOpen=r=>!!r&&D(r.bd)!=null&&(r.wd==null||r.wd==='')&&(r.wc==null||r.wc==='');
