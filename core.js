@@ -1,7 +1,7 @@
 var Core=(function(){
 'use strict';
 const P='عشار',E='فاضي',AB='أجهضت';
-const DEF={FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,VacOrdId:0,VacOrdBac:0,VacOrdVir:0,VacOrdDays:0,VacOrdDate:0,VacOrdDone:0,VacBuyAlert:3,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,BacEarlyDays:20,KitNoDeath:0,KitNoMove:0};
+const DEF={FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,VacOrdId:0,VacOrdBac:0,VacOrdVir:0,VacOrdDays:0,VacOrdDate:0,VacOrdDone:0,VacBuyAlert:3,VacCover:30,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,BacEarlyDays:20,KitNoDeath:0,KitNoMove:0};
 const CH=250;
 const SRC=['','من المزرعة','من الخارج'];
 const AN=(s,l)=>[['c',l,'txt',1],['bd','تاريخ الميلاد/الإدخال','date'],['sl','السلالة','txt'],['s','الحالة',s],['src','المصدر',SRC],['gm','كود الأم الوالدة (الجدة)','txt'],['gf','كود الأب الوالد (الجد)','txt'],['vb','آخر تحصين بكتيري','date'],['vv','آخر تحصين فيروسي','date'],['nt','ملاحظات','txt']];
@@ -139,13 +139,13 @@ else{const days=play(a,preg?[[T,br],born(br,preg,T)]:[[T,br]]);for(const d of da
 const l=D(a.vb);if(!n&&l!=null&&l+bcy<=end)waiting++}
 out.sort((x,y)=>x.d-y.d||String(x.a.c).localeCompare(String(y.a.c),'ar',{numeric:true}));
 return{list:out,waiting}}
-/* v138: تنبيه «محتاج تشتري لقاح» — الجرعات المستحقة خلال VacBuyAlert يوم ومش متغطية بشراء متأكد.
-   null = مفيش تنبيه (متوقف / فيه مهمة شراء مفتوحة / مفيش جرعات / المشترى يكفي). المشترى بيتسحب منه لكل حيوان اتحصّن من يوم التأكيد. */
 /* v145: مخزون اللقاح = اللي اتضاف ناقص جرعات التحصينات المسجلة */
 function stock(c){let u={};try{u=JSON.parse(c.StkUse||'{}')}catch(e){}let b=+c.StkB||0,v=+c.StkV||0;for(const k in u){if(k.split('|')[1]==='vb')b-=u[k];else v-=u[k]}return{b:Math.max(0,Math.round(b*100)/100),v:Math.max(0,Math.round(v*100)/100)}}
-function vacBuy(S,c,T){const N=Math.min(30,Math.max(0,Math.round(+c.VacBuyAlert)||0));if(!N)return null;
-const out={N,first:null,now:false,b:null,v:null};
-for(const x of vacPlan(S,c,T,N).list){/* v156: the amounts are the same as the calculator for N days (today and overdue doses included); «first» stays the first UPCOMING date, which is what raises the alert */if(x.d>T+N)continue;const o=out[x.k]||(out[x.k]={n:0,cm:0});o.n++;o.cm=Math.round(o.n*(+(x.k==='b'?c.BacDose:c.VirDose)||0)*100)/100;if(x.d<=T)out.now=true;else if(out.first==null||x.d<out.first)out.first=x.d}
+/* v159: كارت «شراء اللقاح» = المخزون (من غير مهمة الشراء اللي لسه ما اتأكدتش) مش مغطي جرعات VacCover يوم الجاية (شامل المستحق والمتأخر). بيتحسب من جديد كل يوم. */
+function vacBuy(S,c,T){const N=Math.min(90,Math.max(0,Math.round(+c.VacCover)||0));if(!N)return null;
+const R=x=>Math.round(x*100)/100,have=+c.StkOn>0?stock(c):{b:0,v:0},list=vacPlan(S,c,T,N).list,out={N,first:null,b:null,v:null};
+for(const k of['b','v']){const L=list.filter(x=>x.k===k),need=R(L.length*(+(k==='b'?c.BacDose:c.VirDose)||0)),buy=R(need-have[k]);
+if(buy<=0)continue;out[k]={n:L.length,need,have:have[k],buy};for(const x of L){const d=Math.max(T,x.d);if(out.first==null||d<out.first)out.first=d}}
 return out.first==null?null:out}
 /* ---------- v130: نفوق الصغار ونقلهم من أم لأم ---------- */
 const kitOpen=r=>!!r&&D(r.bd)!=null&&(r.wd==null||r.wd==='')&&(r.wc==null||r.wc==='');
@@ -231,7 +231,7 @@ for(const [nm,x] of[['البكتيري',v.b],['الفيروسي',v.v]]){const k=
 const poss=doe?'تحصينها':'تحصينه',pre=doe?'الأم كود':'الذكر كود',plur=doe?'الأمهات':'الذكور';
 if(late.length)put('1',0,(doe?'d':'k')+'l'+late.join(),'💉',poss+' '+late.join(' و')+' متأخر',pre,plur,String(a.c),'v|'+(doe?'d':'k')+'|'+a.c);
 if(soon.length)put('2',0,(doe?'d':'k')+'s'+soon.join(),'💉',poss+' '+soon.join(' و')+' قرب',pre,plur,String(a.c),'v|'+(doe?'d':'k')+'|'+a.c)}
-{const vb=A.vbuy;if(vb){const d=F(vb.first);put('1',-1,'vbuy','🛒','تحصين قرّب — أول ميعاد يوم '+(+d.slice(8))+'/'+(+d.slice(5,7)),'المهمة','المهام','شراء اللقاح','vbuy|'+d)}}
+{const vb=A.vbuy;if(vb){const d=F(vb.first);put('1',-1,'vbuy','🛒','مخزون اللقاح مش مكفي '+vb.N+' يوم — ناقص '+[vb.b?'بكتيري '+vb.b.buy+' سم':'',vb.v?'فيروسي '+vb.v.buy+' سم':''].filter(Boolean).join(' و'),'المهمة','المهام','شراء اللقاح','vbuy|'+d)}}
 {const sp=A.spray;if(sp&&(sp.k==='r'||sp.k==='y'))put(sp.k==='r'?'1':'2',5,'spray','🧴',sp.txt,'المهمة','المهام','رش الديزانون المطهر','sp|'+sp.next+'|'+sp.k)}
 for(const x of(A.kins||[])){const m=x&&x.r&&x.r.m;if(!has(m))continue;const b=has(x.r.b)?String(x.r.b):'',k=m+'|'+b;if(!seenK.has(k)){seenK.add(k);kins.push([String(m),b]);nset.add('k|'+k)}}
 for(const x of(A.ready||[])){if(x&&x.a&&has(x.a.c))put('4',0,'r','🐰','جاهزة للتلقيح','الأم كود','الأمهات',String(x.a.c),'r|'+x.a.c)}
