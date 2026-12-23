@@ -341,7 +341,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='150';
+const VER='151';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1037,7 +1037,7 @@ function kitCard(items,n0){const today=todayS(),T=T0(),fut=!!SDV(),ev=rows('kl')
 const q=(it,k)=>{const death=k==='death',ty=death?'نفوق':'نقل',L=ev.filter(e=>e.ty===ty),no=(Math.round(+S.cfg[death?'KitNoDeath':'KitNoMove'])||0)===T,sum=L.reduce((a,e)=>a+e.n,0);
 const st=L.length?'✓ اتسجّل النهاردة: '+kitWord(sum):no?(death?'✓ لأ، مفيش نافق النهاردة':'✓ لأ، مفيش نقل النهاردة'):'لسه ما اتجاوبش النهاردة';
 return `<div class="mc vb">${it?acl([[it[0],it[1]]]):''}${fut?'':`<div class="mu">${st}</div>${L.map(e=>evRow(e)).join('')}<div class="kbt"><button type="button" class="tg" data-act="kitopen" data-k="${k}">${L.length?'＋ سجّل كمان':'أيوه، سجّل'}</button>${L.length?'':`<button type="button" class="tg" data-act="kitno" data-k="${k}">لأ</button>`}</div>`}</div>`};
-return `<h3>🍼 متابعة الخلفة اليومية</h3><div class="cd mg sv-g" id="kitc">${q(items[0]&&[items[0],n0],'death')}${q(items[1]&&[items[1],n0+1],'move')}<div class="kqa"><button type="button" data-act="ksm">🎯 نقل صغار حسب العمر</button></div></div>`}
+return `<h3>🍼 متابعة الخلفة اليومية</h3><div class="cd mg sv-g" id="kitc">${q(items[0]&&[items[0],n0],'death')}${q(items[1]&&[items[1],n0+1],'move')}</div>`}
 function kitNo(k){const key=k==='death'?'KitNoDeath':'KitNoMove',old=S.cfg[key]||0;const set=v=>{const y=scrollY;S.cfg={...S.cfg,[key]:v};qc();S.v++;render();keepY(y)};set(T0());toast('تمام، اتسجّل «لأ» ✓',()=>set(old))}
 function kitOpenForm(k,r){if(!ready)return;if(r&&!Core.kitLitters(view(),S.cfg,T0()).some(l=>l.rid===r&&(k!=='move'||l.n>0))){r='';toast('البطن دي مش متاحة للحركة — اختار من القايمة')}KF={k,d:todayS(),list:[{r:r||'',tr:'',n:''}],err:''};FS={kit:1,y:scrollY};$('#sht').textContent=k==='death'?'🕊 صغار نفقت':'🔁 نقل صغار من أم لأم';kitFormDraw();showSheet()}
 function kitFormDraw(){const lit=Core.kitLitters(view(),S.cfg,T0()),off=offSet();
@@ -1064,7 +1064,7 @@ const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" dat
 let h=`<div class="hero"><small>${esc(dt)}</small><h2>${A.cu.length?A.cu.length+' حالة تحتاج إجراء '+dayWord():'مفيش حالات عاجلة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')}</h2></div><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div>${lossBanner()}${skipWarn()}${bkWarn()}${vbAlert()}${shareCard()}${importCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 const cn={};for(const [g] of TF)cn[g]=itemsN(ts,g,null);
-h+=`<h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
+h+=`<div class="kqa"><button type="button" data-act="ksm">🎯 نقل صغار حسب العمر</button></div><h3>🎯 الإجراء المطلوب</h3><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}" class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><div id="tres"></div>`;
 return h}
 const mateCard=(x,LN,old,n0,sv)=>{const soon=sv==='gs';sv='g';const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[];return `<button type="button" class="cd mg sv-${sv}" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row mh"><b>الأم ${esc(Core.cnum(x.a.c))}</b><span class="ch c-${SVH[sv][1]}">${soon?'🟢 هتجهز قريب':'🟢 جاهزة للتلقيح'}</span></div><div class="mb">${acl(A)}${old&&!hasN?`<div class="mu">${old.replace(/^\s*·\s*/,'').replace(/ — اضغط لتسجيل تلقيح$/,'')}</div>`:''}<div class="tg"><span>🐰 تسجيل تلقيح</span></div></div></button>`};
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),fullCs=x=>A.cases.find(y=>y.m===x.m)||x,tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
