@@ -401,7 +401,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='168';
+const VER='169';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1148,7 +1148,7 @@ let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-l
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
 try{$('#ttl').innerHTML='اليوم <small class="tdd">'+esc(dt)+'</small>'}catch(e){}
 const cn={},lv={};for(const [g] of TF){cn[g]=itemsN(ts,g,null);lv[g]=tfLive(g,ts)}if(tf&&!lv[tf]){tf='';uiSave()}
-let h=`<div class="tdy"><div class="hero">${A.cu.length?`<h2>${A.cu.length} حالة تحتاج إجراء ${dayWord()}</h2>`:''}</div><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}"${lv[g]?'':' hidden'} class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${vbAlert()}${shareCard()}${importCard()}`;
+let h=`<div class="tdy"><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}"${lv[g]?'':' hidden'} class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${vbAlert()}${shareCard()}${importCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 h+=`<div class="tsr"><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><button type="button" class="tmv" data-act="khub">🍼 متابعة الخلفة</button></div><div id="tres"></div>`;
 return h+'</div>'}
