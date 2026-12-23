@@ -390,7 +390,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='162';
+const VER='163';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -728,7 +728,7 @@ const vbCancel=()=>vbSet({VacOrdId:0,VacOrdDone:0},'اتلغت مهمة الشر
 /* v138: automatic «buy vaccine» alert on the today screen */
 function vbAlert(){if(SDV())return '';const x=Core.vacBuy(view(),S.cfg,T0());if(!x)return '';const T=T0();
 const row=(n,z)=>z?`<div>${n}: <b>ناقصك ${nf(z.buy)} سم</b><div class="mu">المطلوب ${nf(z.need)} سم (${z.n} جرعة) · عندك ${nf(z.have)} سم</div></div>`:'';
-const o=vbOrd();if(o)return `<div class="cd mg sv-s" id="vba"><div class="row mh"><b>🛒 اخترت كمية اللقاح</b><span class="ch c-y">⏳ مستني تأكيد الشراء</span></div><div class="mc vb"><div class="bt">${vbTxt(o)}<div class="mu">لما تشتري أكد «تم الشراء»، أو سجّل الكمية في المخزون.</div>${(x.b&&o.bac<x.b.buy)||(x.v&&o.vir<x.v.buy)?'<div class="mu">⚠️ الكمية دي أقل من الناقص لتغطية '+Core.dys(x.N)+'.</div>':''}</div></div><button type="button" class="btn" data-act="vbedit" style="width:100%">✏️ تعديل الكمية</button></div>`;
+const o=vbOrd();if(o)return `<div class="cd mg sv-s" id="vba"><div class="row mh"><b>🛒 اخترت كمية اللقاح</b><span class="ch c-y">⏳ مستني تأكيد الشراء</span></div><div class="mc vb"><div class="bt">${vbTxt(o)}<div class="mu">الناقص دلوقتي لتغطية ${Core.dys(x.N)}: ${[x.b?'بكتيري '+nf(x.b.buy)+' سم':'',x.v?'فيروسي '+nf(x.v.buy)+' سم':''].filter(Boolean).join(' · ')}</div><div class="mu">لما تشتري أكد «تم الشراء»، أو سجّل الكمية في المخزون.</div>${(x.b&&o.bac<x.b.buy)||(x.v&&o.vir<x.v.buy)?'<div class="mu">⚠️ الكمية دي أقل من الناقص لتغطية '+Core.dys(x.N)+'.</div>':''}</div></div><button type="button" class="btn" data-act="vbedit" style="width:100%">✏️ تعديل الكمية</button></div>`;
 return `<div class="cd mg sv-u" id="vba"><div class="row mh"><b>🛒 اشتري لقاح</b><span class="ch c-r">🔴 المخزون مش مكفي</span></div><div class="mc vb"><div class="bt"><div class="mu">تغطية ${Core.dys(x.N)} من النهاردة</div>${row('بكتيري',x.b)}${row('فيروسي',x.v)}</div></div><button type="button" class="btn" data-act="vbplan" style="width:100%">🧮 افتح الحاسبة وحدد هتشتري كام</button></div>`}
 function vbHave(){const c=S.cfg,T=T0(),H=Math.min(90,Math.max(1,Math.round(+c.VacPlanDays)||30,Math.round(+c.VacCover)||0)),L=Core.vacPlan(view(),c,T,H).list,cm=k=>R2(L.filter(x=>x.k===k).length*(+(k==='b'?c.BacDose:c.VirDose)||0));
 vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+c.VacOrdId||0)+1),VacOrdBac:cm('b'),VacOrdVir:cm('v'),VacOrdDays:H,VacOrdDate:T,VacOrdDone:T},'تمام — مش هنبهك تاني لمدة '+H+' يوم إلا لو الاحتياج زاد ✓')}
@@ -1502,7 +1502,9 @@ if(nc.PoorRatePct>nc.GoodRatePct){toast('نسبة الضعيف لازم تكون
 if(nc.MinWeanDays>nc.WeaningAge){toast('أقل مدة للفطام لازم تكون أقل من أو تساوي سن الفطام');return}
 if(nc.MaxBirthDays<nc.GestationDays){toast('أقصى مدة للولادة لازم تكون أكبر من أو تساوي مدة الحمل');return}
 if(nc.BirthAlertDays>nc.GestationDays||nc.WeanBeforeBirthDays>nc.GestationDays){toast('أيام التنبيه المبكر لازم تكون أقل من أو تساوي مدة الحمل');return}
-S.cfg=nc;qc();S.v++;toast('تم حفظ الإعدادات ✓');render()}
+/* v163: تغيير مدة التغطية أو الجرعة بيلغي مهمة الشراء اللي لسه ما اتأكدتش، عشان الكارت يتحسب من جديد */
+const redo=!!vbOrd()&&['VacCover','BacDose','VirDose'].some(k=>+nc[k]!==+S.cfg[k]);if(redo){nc.VacOrdId=0;nc.VacOrdDone=0}
+S.cfg=nc;qc();S.v++;notifSoon();toast(redo?'تم الحفظ ✓ واتلغت مهمة الشراء القديمة — حدد الكمية من جديد':'تم حفظ الإعدادات ✓');render()}
 /* forced update: only if the internet really delivers a fresh index.html, drop the service worker + saved app copies and reload. Data (IndexedDB / localStorage) is never touched. If the download fails nothing is removed, so the app keeps working offline. */
 async function forceUpdate(){toast('جارٍ التحديث الإجباري…');clearTimeout(tt);
 try{const sig=AbortSignal.timeout?AbortSignal.timeout(25000):undefined;const r=await fetch('index.html?fu='+Date.now(),{cache:'reload',headers:{'x-rf-fresh':'1'},signal:sig});if(!r.ok)throw new Error(r.status);const c=await fetch('core.js?fu='+Date.now(),{cache:'reload',headers:{'x-rf-fresh':'1'},signal:sig});if(!c.ok)throw new Error(c.status)}
