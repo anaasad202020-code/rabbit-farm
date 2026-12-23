@@ -390,7 +390,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='158';
+const VER='162';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -716,9 +716,11 @@ function stkAdd(b,v){const on=+S.cfg.StkOn>0,h=Core.stock(S.cfg),raw=on?h:{b:0,v
 const used=f=>on?Object.keys(u).reduce((s,k)=>s+(k.split('|')[1]===f?u[k]:0),0):0;
 stkSave({StkOn:1,StkAt:on?S.cfg.StkAt:T0(),StkUse:on?S.cfg.StkUse:'{}',StkB:R2(Math.max(0,raw.b+b)+used('vb')),StkV:R2(Math.max(0,raw.v+v)+used('vv'))})}
 function stkBtn(set){const x=$('#stkb').value,y=$('#stkv').value,b=+x||0,v=+y||0;if(b<0||v<0||(x===''&&y===''))return toast('اكتب الكمية بالسنتي');
-const old={};for(const k of['StkOn','StkAt','StkUse','StkB','StkV'])old[k]=S.cfg[k];const h=Core.stock(S.cfg);
+const old={};for(const k of['StkOn','StkAt','StkUse','StkB','StkV','VacOrdDone'])old[k]=S.cfg[k];const h=Core.stock(S.cfg);
 if(set)stkSave({StkOn:1,StkAt:T0(),StkUse:'{}',StkB:x===''?h.b:b,StkV:y===''?h.v:v});else stkAdd(b,v);
-render();toast('اتحدّث المخزون ✓',()=>{stkSave(old);render()})}
+/* v162: المخزون المدخل بالإيد (زيادة، أو بقى مكفي) بيقفل مهمة الشراء المفتوحة. تصحيح المخزون لتحت مش بيقفلها */
+let closed=false;if(vbOrd()){const n=Core.stock(S.cfg);if(n.b>h.b||n.v>h.v||(+S.cfg.VacCover>0&&!Core.vacBuy(view(),S.cfg,T0()))){stkSave({VacOrdDone:T0()});closed=true}}
+render();toast(closed?'اتحدّث المخزون واتقفلت مهمة الشراء ✓':'اتحدّث المخزون ✓',()=>{stkSave(old);render()})}
 function stkHTML(){const on=+S.cfg.StkOn>0,h=Core.stock(S.cfg),num=(id,l)=>`<div class="fl"><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any"></div>`;
 return `<div class="vbx"><b>📦 مخزون اللقاح</b><div>${on?`عندك: بكتيري <b>${nf(h.b)} سم</b> · فيروسي <b>${nf(h.v)} سم</b>`:'لسه ما سجّلتش اللي عندك'}</div><div class="kg">${num('stkb','بكتيري (سم)')}${num('stkv','فيروسي (سم)')}</div><div class="kqa"><button type="button" data-act="stkadd">➕ اشتريت (ضيف)</button><button type="button" data-act="stkset">✏️ ده كل اللي عندي</button></div></div>`}
 const vbDone=()=>{const o=vbOrd();if(!o)return;const old={};for(const k of['StkOn','StkAt','StkUse','StkB','StkV','VacOrdDone'])old[k]=S.cfg[k];stkAdd(o.bac,o.vir);stkSave({VacOrdDone:T0()});render();toast('تم الشراء واتضاف للمخزون ✓',()=>{stkSave(old);render()})};
@@ -726,6 +728,7 @@ const vbCancel=()=>vbSet({VacOrdId:0,VacOrdDone:0},'اتلغت مهمة الشر
 /* v138: automatic «buy vaccine» alert on the today screen */
 function vbAlert(){if(SDV())return '';const x=Core.vacBuy(view(),S.cfg,T0());if(!x)return '';const T=T0();
 const row=(n,z)=>z?`<div>${n}: <b>ناقصك ${nf(z.buy)} سم</b><div class="mu">المطلوب ${nf(z.need)} سم (${z.n} جرعة) · عندك ${nf(z.have)} سم</div></div>`:'';
+const o=vbOrd();if(o)return `<div class="cd mg sv-s" id="vba"><div class="row mh"><b>🛒 اخترت كمية اللقاح</b><span class="ch c-y">⏳ مستني تأكيد الشراء</span></div><div class="mc vb"><div class="bt">${vbTxt(o)}<div class="mu">لما تشتري أكد «تم الشراء»، أو سجّل الكمية في المخزون.</div>${(x.b&&o.bac<x.b.buy)||(x.v&&o.vir<x.v.buy)?'<div class="mu">⚠️ الكمية دي أقل من الناقص لتغطية '+Core.dys(x.N)+'.</div>':''}</div></div><button type="button" class="btn" data-act="vbedit" style="width:100%">✏️ تعديل الكمية</button></div>`;
 return `<div class="cd mg sv-u" id="vba"><div class="row mh"><b>🛒 اشتري لقاح</b><span class="ch c-r">🔴 المخزون مش مكفي</span></div><div class="mc vb"><div class="bt"><div class="mu">تغطية ${Core.dys(x.N)} من النهاردة</div>${row('بكتيري',x.b)}${row('فيروسي',x.v)}</div></div><button type="button" class="btn" data-act="vbplan" style="width:100%">🧮 افتح الحاسبة وحدد هتشتري كام</button></div>`}
 function vbHave(){const c=S.cfg,T=T0(),H=Math.min(90,Math.max(1,Math.round(+c.VacPlanDays)||30,Math.round(+c.VacCover)||0)),L=Core.vacPlan(view(),c,T,H).list,cm=k=>R2(L.filter(x=>x.k===k).length*(+(k==='b'?c.BacDose:c.VirDose)||0));
 vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+c.VacOrdId||0)+1),VacOrdBac:cm('b'),VacOrdVir:cm('v'),VacOrdDays:H,VacOrdDate:T,VacOrdDone:T},'تمام — مش هنبهك تاني لمدة '+H+' يوم إلا لو الاحتياج زاد ✓')}
