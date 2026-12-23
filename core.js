@@ -458,6 +458,8 @@ if(!L){const bd=D(a.bd);if(bd!=null&&T<bd+c.FirstMatingAge){why='لسه صغير
 else{const r=L.r,bd=D(r.bd);
 if(r.r1===E){av=true;why='الجسة فاضي';kind='empty';since=L.d+c.FirstTestDays}
 else if(r.r2===AB){av=true;why='بعد إجهاض';kind='abort';since=L.d+c.SecondTestDays}
+/* v149: no live kits left (died / moved) = ready to mate at once */
+else if(bd!=null&&kitsNow(r)===0){av=true;why='معاش صغار تحتها — جاهزة فورًا';kind='birth';since=bd}
 else if(bd!=null){const from=bd+c.RemateDays;if(T>=from){av=true;why='بعد الولادة بـ '+(T-bd)+' يوم';kind='birth';since=from}else{why='بعد الولادة — متاحة بعد '+(from-T)+' يوم';kind='nursing'}}
 else{why='في دورة شغالة';kind='cycle'}}
 (av?ok:hide).push({a,why,kind,since})}
@@ -568,7 +570,7 @@ out.set(a.c,{text:lines.map(l=>(l.i?l.i+' ':'')+l.t).join(' · '),next:lines.map
 if(!L){const bd=D(a.bd);out.set(a.c,bd!=null&&T<bd+c.FirstMatingAge?one('⚪ لسه صغيرة','جاهزة للتلقيح بعد '+dys(bd+c.FirstMatingAge-T),'n'):one('🟢 جاهزة للتلقيح الأول','','g'));continue}
 const r=L.r,bd=D(r.bd),wd=D(r.wd);
 if(wd!=null)out.set(a.c,one('✅ فُطم صغارها '+ago(T-wd),'جاهزة للتلقيح من جديد','g'));
-else if(bd!=null){const age=T-bd;out.set(a.c,one('⚪ ولدت '+ago(age)+' ومفيش صغار أحياء',age>=c.RemateDays?'جاهزة للتلقيح من جديد':'جاهزة للتلقيح بعد '+dys(c.RemateDays-age),'n'))}
+else if(bd!=null){const age=T-bd;out.set(a.c,one('⚪ ولدت '+ago(age)+' ومفيش صغار أحياء',kitsNow(r)===0||age>=c.RemateDays?'جاهزة للتلقيح من جديد':'جاهزة للتلقيح بعد '+dys(c.RemateDays-age),'n'))}
 else if(r.r2===AB)out.set(a.c,one('⚠️ أجهضت','جاهزة للتلقيح من جديد','y'));
 else if(r.r1===E)out.set(a.c,one('⚪ فاضية (الجسة طلعت فاضي)','جاهزة للتلقيح من جديد','n'));
 else out.set(a.c,one('⏳ متلقحة '+ago(T-L.d),'','n'))}
