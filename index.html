@@ -401,7 +401,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='180';
+const VER='181';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1230,7 +1230,7 @@ function profBody(t,id){const a=byId(t).get(id);if(!a)return '<div class="empty"
 const c=S.cfg,T=T0(),isD=t==='does',X=(ST()[isD?'M':'B'][a.c])||Core.empty(c),{b,v}=vacOf(a,t),off=!act(a);
 const NWm=isD?Core.doeNow(view(),c,T):Core.buckNow(view(),c,Date.now()),nw=NWm.get(a.c)||{};
 const since=d=>{const x=D(d);if(x==null)return '';const n=T-x;return n<=0?'النهاردة':'من '+Core.dys(n)};
-const vb=(lb,f,last,cyc,x)=>`<div class="cd pvb"><div class="row"><b>💉 تحصين ${lb}</b><span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div>${prow('آخر تحصين',last?fx(last)+(since(last)?' <small>('+since(last)+')</small>':''):'لم يُسجَّل')}${prow('الدورة','كل '+cyc+' يوم')}${prow('الموعد الجاي',x.hold?(x.plan?fx(F(x.plan))+' إلى '+fx(F(x.plan+bacW()[1]-bacW()[0]))+' <small>(${bacTxt()} بعد الولادة المتوقعة)</small>':x.untested?'بعد نتيجة الجسة':bacTxt()+' بعد الولادة الجاية'):x.next?fx(F(x.next)):x.cyc?fx(F(x.cyc))+' <small>(يتاخد '+bacTxt()+' بعد ولادة)</small>':'—')}${x.preg?'<div class="mu">⚠️ الأم عشار — متتحقنش تحصين بكتيري دلوقتي</div>':''}${x.wrong?'<div class="mu">⚠️ التحصين ده اتسجّل وهي عشار — لو غلط امسح التاريخ</div>':''}<div class="fl"><label for="pv_${f}">تاريخ آخر تحصين (تقدر تعدّله)</label><input id="pv_${f}" type="date" data-pvd="${f}" value="${esc(last||'')}" max="${todayS()}"></div><div class="acts"><button type="button" class="btn" data-pvac="${f}">💉 حصّنت النهاردة</button>${last?`<button type="button" class="btn s" data-pclr="${f}">🗑 إلغاء التسجيل</button>`:''}</div></div>`;
+const vb=(lb,f,last,cyc,x)=>`<div class="cd pvb"><div class="row"><b>💉 تحصين ${lb}</b><span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div>${prow('آخر تحصين',last?fx(last)+(since(last)?' <small>('+since(last)+')</small>':''):'لم يُسجَّل')}${prow('الدورة','كل '+cyc+' يوم')}${prow('الموعد الجاي',x.hold?(x.plan?fx(F(x.plan))+' إلى '+fx(F(x.plan+bacW()[1]-bacW()[0]))+' <small>('+bacTxt()+' بعد الولادة المتوقعة)</small>':x.untested?'بعد نتيجة الجسة':bacTxt()+' بعد الولادة الجاية'):x.next?fx(F(x.next)):x.cyc?fx(F(x.cyc))+' <small>(يتاخد '+bacTxt()+' بعد ولادة)</small>':'—')}${x.preg?'<div class="mu">⚠️ الأم عشار — متتحقنش تحصين بكتيري دلوقتي</div>':''}${x.wrong?'<div class="mu">⚠️ التحصين ده اتسجّل وهي عشار — لو غلط امسح التاريخ</div>':''}<div class="fl"><label for="pv_${f}">تاريخ آخر تحصين (تقدر تعدّله)</label><input id="pv_${f}" type="date" data-pvd="${f}" value="${esc(last||'')}" max="${todayS()}"></div><div class="acts"><button type="button" class="btn" data-pvac="${f}">💉 حصّنت النهاردة</button>${last?`<button type="button" class="btn s" data-pclr="${f}">🗑 إلغاء التسجيل</button>`:''}</div></div>`;
 const cyc=rows('br').filter(r=>(isD?r.m:r.b)===a.c).sort((p,q2)=>p.d<q2.d?1:p.d>q2.d?-1:0);
 const cr=r=>{const o=calc(r,c,T),oth=isD?r.b:r.m;return `<button type="button" class="pcy" data-open="br|${esc(r.id)}"><b>${fx(r.d)} × ${isD?'الذكر':'الأم'} ${esc(Core.cnum(oth))}</b><span>${esc([o.st&&o.st[0],r.bd?'ولادة '+r.bd:'',r.al!=null?Core.kitsNow(r)+' حي':''].filter(Boolean).join(' · '))}</span></button>`};
 const sh=cyc.slice(0,8);
