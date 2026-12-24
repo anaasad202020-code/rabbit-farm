@@ -133,6 +133,10 @@ const vn=Math.max(v.next??T,T),bn=Math.max(b.next??T,T,lv==null?T:lv+G);
 if(Math.abs(vn-bn)<G)b=at(vn+G,'بعد الفيروسي بـ'+G+' أيام');
 else if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(bn,'بعد الفيروسي بـ'+G+' أيام');
 return{b,v}}
+/* v182: أم ما اتسجلهاش فيروسي قبل كده → فيروسي فورًا، والبكتيري بعده بـ G (إلا لو أخدت بكتيري من أقل من G يوم) */
+if(lv==null){if(lb!=null&&T<lb+G)v=at(lb+G,'بعد البكتيري بـ'+G+' أيام');
+else if(due(b)||(b.next!=null&&b.next<T+G))b=at(Math.max(b.next??T,T+G),'بعد الفيروسي بـ'+G+' أيام');
+return{b,v}}
 if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(Math.max(b.next??T,lv+G),'بعد الفيروسي بـ'+G+' أيام');
 if(lb!=null&&T<lb+G&&(due(v)||(v.next!=null&&v.next<lb+G)))v=at(Math.max(v.next??T,lb+G),'بعد البكتيري بـ'+G+' أيام');
 /* v175: البكتيري أولوية. الفيروسي يتبكّر (قبل رينج البكتيري بـG) أو يتأخر (بعده بـG) — الأقل فرق، ولو متساويين يتأخر (توفير لقاح) */
