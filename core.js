@@ -127,6 +127,12 @@ if(!G)return{b,v};
 if(isD&&lv!=null&&g&&!g.preg&&!b.untested&&g.bd!=null&&!(lb!=null&&lb>=g.bd)){const s=lv+G,end=g.bd+to;
 if(s>end&&T>end&&b.st[1]!=='r'){const mine=(br||[]).filter(r=>r&&r.m===a.c);if(bacVac(a,mine,c,g.bd+from).st[1]==='r')b=T>=s?{next:T,st:['🔴 حصّن الآن (اتأجل بسبب الفيروسي)','r']}:at(s,'بعد الفيروسي بـ'+G+' أيام')}}
 const due=x=>x.st[1]==='r'||x.st[1]==='y';
+/* v178: الذكر — أي تحصين ميعاده جه يفضل ظاهر لحد ما يتنفذ. مفيش تبكير/تأخير؛ الفاصل G بس، ولو الاتنين مستحقين اللي ميعاده الأقدم يفضل (ولو متساويين البكتيري) */
+if(!isD){if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(Math.max(b.next??T,lv+G),'بعد الفيروسي بـ'+G+' أيام');
+if(lb!=null&&T<lb+G&&(due(v)||(v.next!=null&&v.next<lb+G)))v=at(Math.max(v.next??T,lb+G),'بعد البكتيري بـ'+G+' أيام');
+if(b.st[1]==='r'&&v.st[1]==='r'){const db=lb==null?-1e9:lb+Math.max(1,Math.round(+c.BacterialVaccineCycle)||90),dv=lv==null?-1e9:lv+Math.max(1,Math.round(+c.ViralVaccineCycle)||180);
+if(dv<db)b=at(T+G,'بعد الفيروسي بـ'+G+' أيام');else v=at(T+G,'بعد البكتيري بـ'+G+' أيام')}
+return{b,v}}
 if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(Math.max(b.next??T,lv+G),'بعد الفيروسي بـ'+G+' أيام');
 if(lb!=null&&T<lb+G&&(due(v)||(v.next!=null&&v.next<lb+G)))v=at(Math.max(v.next??T,lb+G),'بعد البكتيري بـ'+G+' أيام');
 /* v175: البكتيري أولوية. الفيروسي يتبكّر (قبل رينج البكتيري بـG) أو يتأخر (بعده بـG) — الأقل فرق، ولو متساويين يتأخر (توفير لقاح) */
