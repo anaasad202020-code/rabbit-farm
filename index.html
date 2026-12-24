@@ -401,7 +401,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='169';
+const VER='177';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -410,7 +410,7 @@ const T0=()=>D(todayS());
 const NM={br:'تلقيح',does:'أم',bucks:'ذكر',sales:'عملية بيع',exp:'مصروف',cust:'زبون',kl:'حركة صغار'};
 const TABS=[['today','اليوم','🔔'],['br','التناسل','🐇'],['an','القطيع','📋'],['acc','الحسابات','💰'],['set','الإعدادات','⚙️']];
 const SUBS={an:[['does','الأمهات'],['bucks','الذكور'],['kits','المواليد'],['vac','التحصينات']],acc:[['sum','الملخص'],['sales','المبيعات'],['exp','المصروفات'],['cust','الزباين']]};
-const CFGL=[['FirstTestDays','الأيام حتى الجسة الأولى (بعد التلقيح)','يوم'],['SecondTestDays','الأيام حتى الجسة الثانية','يوم'],['GestationDays','مدة الحمل','يوم'],['MaxBirthDays','أقصى مدة من التلقيح للولادة (للتحقق)','يوم'],['WeaningAge','سن الفطام (من الولادة)','يوم'],['MinWeanDays','أقل مدة بين الولادة والفطام (للتحقق)','يوم'],['RemateDays','أيام بعد الولادة لحد ما الأم تبقى جاهزة للتلقيح من جديد','يوم'],['BuckRestHours','راحة الذكر بين تلقيحتين (٠ = من غير تحقق)','ساعة'],['BacterialVaccineCycle','دورة التحصين البكتيري','يوم'],['ViralVaccineCycle','دورة التحصين الفيروسي','يوم'],['BacEarlyDays','سقف تبكير التحصين البكتيري عن معاده (والنظام بيوازنه مع التأخير)','يوم'],['AlertWindow','نافذة التنبيه المبكر قبل الموعد','يوم'],['TargetSaleWeight','وزن البيع المستهدف','كجم'],['FirstMatingAge','سن جاهزية الأم للتلقيح الأول','يوم'],['MinAttempts','أقل عدد تلقيحات قبل التقييم','مرة'],['GoodRatePct','نسبة النجاح الممتازة','%'],['PoorRatePct','نسبة النجاح الضعيفة (للمراجعة)','%'],['SprayDays','رش الديزانون المطهر كل (٠ = متوقف)','يوم']];
+const CFGL=[['FirstTestDays','الأيام حتى الجسة الأولى (بعد التلقيح)','يوم'],['SecondTestDays','الأيام حتى الجسة الثانية','يوم'],['GestationDays','مدة الحمل','يوم'],['MaxBirthDays','أقصى مدة من التلقيح للولادة (للتحقق)','يوم'],['WeaningAge','سن الفطام (من الولادة)','يوم'],['MinWeanDays','أقل مدة بين الولادة والفطام (للتحقق)','يوم'],['RemateDays','أيام بعد الولادة لحد ما الأم تبقى جاهزة للتلقيح من جديد','يوم'],['BuckRestHours','راحة الذكر بين تلقيحتين (٠ = من غير تحقق)','ساعة'],['BacterialVaccineCycle','دورة التحصين البكتيري','يوم'],['BacVaccineFrom','البكتيري بعد الولادة: من يوم','يوم'],['BacVaccineTo','البكتيري بعد الولادة: لحد يوم','يوم'],['ViralVaccineCycle','دورة التحصين الفيروسي','يوم'],['VacGap','أقل مدة بين البكتيري والفيروسي','يوم'],['BacEarlyDays','سقف تبكير التحصين البكتيري عن معاده (والنظام بيوازنه مع التأخير)','يوم'],['AlertWindow','نافذة التنبيه المبكر قبل الموعد','يوم'],['TargetSaleWeight','وزن البيع المستهدف','كجم'],['FirstMatingAge','سن جاهزية الأم للتلقيح الأول','يوم'],['MinAttempts','أقل عدد تلقيحات قبل التقييم','مرة'],['GoodRatePct','نسبة النجاح الممتازة','%'],['PoorRatePct','نسبة النجاح الضعيفة (للمراجعة)','%'],['SprayDays','رش الديزانون المطهر كل (٠ = متوقف)','يوم']];
 const CFGE=[['BirthAlertDays','تنبيه قبل الولادة المتوقعة بـ','يوم','هيجيلك تنبيه أصفر قبل موعد الولادة بالأيام دي، بدل ما تعرف يوم الولادة نفسه. اكتب ٠ لو مش عايز تنبيه مبكر.'],['WeanBeforeBirthDays','تنبيه فطام صغار الأم المرضعة الحامل — قبل ولادتها الجاية بـ','يوم','لو الأم لسه بترضع وانت لقّحتها من جديد: هيجيلك تنبيه تفطم صغارها لما يفضل على ولادتها الجاية الأيام دي. اكتب ٠ لإيقاف التنبيه ده.'],['VacCover','مخزون اللقاح لازم يغطي','يوم','كل يوم التطبيق بيحسب اللقاح المطلوب للمدة دي. لو المخزون (من غير مهمة الشراء اللي لسه ما اتأكدتش) مش مكفي، يظهر كارت «اشتري لقاح». اكتب ٠ لإيقافه (أقصى رقم ٩٠).']];
 const ZOK=new Set([...CFGE.map(x=>x[0]),'SprayDays']);
 const earlyHint=(k,v)=>{const G=S.cfg.GestationDays;if(k==='VacCover')return v>0&&isFinite(v)?'حاليًا المخزون لازم يغطي '+Core.dys(Math.min(90,v))+' قدّام.':'التنبيه ده متوقف دلوقتي.';return v>0&&isFinite(v)?'حاليًا التنبيه بيظهر يوم '+(G-v)+' من التلقيح (مدة الحمل '+G+' يوم).':'التنبيه ده متوقف دلوقتي.'};
@@ -961,7 +961,7 @@ const row={i,it,lb:(WK_LBL[it.a]||'إجراء')+(it.a==='vac'?(/-b$/.test(it.x)?
 const fail=m=>{row.st='err';row.er=m;return row},dup=m=>{row.st='dup';row.rs=m;return row};
 const mk=(t,old,nw,isNew)=>{const e=validate(t,nw,isNew,old);if(e)return fail(e);
 if(t==='br'&&Core.isDone(nw)&&!(old&&Core.isDone(old)))row.w.push('الدورة هتتقفل بعد التسجيل — مش هتقدر تعدّل التواريخ والنتايج بعدها');
-row.st='ok';row.op={t,old:old||null,rec:nw,isNew:!!isNew,lb:row.lb};if(!off.has(i)){row.on=true;if(t==='br')Wk.set(nw.id,nw)}return row};
+row.st='ok';row.op={t,old:old||null,rec:nw,isNew:!!isNew,lb:row.lb};if(!off.has(i)){row.on=true;if(t==='br')Wk.set(nw.id,nw);else Wk.set(t+'|'+nw.id,nw)}return row};
 const rec=()=>{const r=it.rid?cur(it.rid):null;return r};
 const chk=r=>!r?'سجل التلقيح ده مش موجود في التطبيق':Core.cnum(r.m)!==String(it.code)?'الأم في السجل مش مطابقة لرقم المهمة':'';
 if(it.r==='X'){row.rs='لسه — هتفضل في مهام اليوم';return}
@@ -981,7 +981,8 @@ const miss=(it.a==='inj'?['ab','vt']:it.a==='inj-ab'?['ab']:['vt']).filter(k=>!r
 const pt={};miss.forEach(k=>pt[k]=date);return mk('br',r,clean('br',{...r,...pt}))}
 if(it.a==='vac'){if(it.r!=='Y')return fail('نتيجة غير متوقعة');const[tt,vk]=String(it.x).split('-');if(tt!=='does'&&tt!=='bucks')return fail('نوع التحصين غير معروف');
 const L=byNum(tt,it.code);row.rs='تم — بتاريخ '+F(D(date));if(L.length!==1)return fail(L.length?'في أكتر من حيوان بنفس الرقم':'الكود مش موجود في القطيع');
-const r=L[0],f=vk==='b'?'vb':'vv';if(r[f]&&D(r[f])>=D(date))return dup('التحصين متسجل قبل كده ('+F(D(r[f]))+')');{const pm=bacPregMsg(tt,r,f,date);if(pm)return fail(pm)}return mk(tt,r,clean(tt,{...r,[f]:date}))}
+/* v172: تحصينين لنفس الحيوان في رسالة واحدة: التاني يبني على التعديل الأول */
+const r=Wk.get(tt+'|'+L[0].id)||L[0],f=vk==='b'?'vb':'vv';if(r[f]&&D(r[f])>=D(date))return dup('التحصين متسجل قبل كده ('+F(D(r[f]))+')');{const pm=bacPregMsg(tt,r,f,date);if(pm)return fail(pm)}return mk(tt,r,clean(tt,{...r,[f]:date}))}
 if(it.a==='rd'||it.a==='ag'){if(it.r!=='T')return fail('نتيجة غير متوقعة');const b=o.b!=null?String(o.b):String(it.v||'');row.ed='mate';row.b=b;row.rs='تلقيح بالذكر '+(b||'؟');
 const L=byNum('does',it.code);if(L.length!==1)return fail(L.length?'في أكتر من أم بنفس الرقم':'الأم مش موجودة في القطيع');
 if(!b)return fail('اختار رقم الذكر');if(!codes('bucks')[b])return fail('الذكر ده مش موجود في القطيع');
@@ -1191,7 +1192,7 @@ return `<div class="tb"><input id="q" type="search" placeholder="بحث…" valu
 const sortD=(R,k)=>R.slice().sort((a,b)=>a[k]<b[k]?1:a[k]>b[k]?-1:0);
 /* v112: القطيع = the animal's own file (identity, vaccines, performance, cycle history); التناسل keeps the cycles. The list card shows the vaccines; tapping it opens the full file. */
 const ageTxt=bd=>{const b=D(bd);if(b==null)return '';const n=T0()-b;if(n<0)return '';if(n<60)return n===0?'اليوم':Core.dys(n);if(n<365)return Math.round(n/30.4)+' شهر';const y=Math.floor(n/365),m=Math.round((n-y*365)/30.4);return (y===1?'سنة':y===2?'سنتين':y+' سنين')+(m>0&&m<12?' و'+m+' شهر':'')};
-const vacOf=(a,t)=>{const c=S.cfg,T=T0();return{b:t==='does'?Core.bacVac(a,rows('br'),c,T):Core.vac(a.vb,c.BacterialVaccineCycle,c,T),v:Core.vac(a.vv,c.ViralVaccineCycle,c,T)}};
+const vacOf=(a,t)=>{const c=S.cfg,T=T0();return Core.vacState(a,t,rows('br'),c,T)};
 const vacFlags=(a,t)=>{const{b,v}=vacOf(a,t),s=[b.st[1],v.st[1]];return(s.includes('r')||s.includes('y')?'v':'')+(!a.vb||!a.vv?'n':'')};
 /* ---------- v132: القطيع ← الأمهات والذكور: مربعات حالة + ملخص أداء + كروت مختصرة (عرض بس، مفيش أي تعديل على البيانات) ---------- */
 let hs='c';
@@ -1229,7 +1230,7 @@ function profBody(t,id){const a=byId(t).get(id);if(!a)return '<div class="empty"
 const c=S.cfg,T=T0(),isD=t==='does',X=(ST()[isD?'M':'B'][a.c])||Core.empty(c),{b,v}=vacOf(a,t),off=!act(a);
 const NWm=isD?Core.doeNow(view(),c,T):Core.buckNow(view(),c,Date.now()),nw=NWm.get(a.c)||{};
 const since=d=>{const x=D(d);if(x==null)return '';const n=T-x;return n<=0?'النهاردة':'من '+Core.dys(n)};
-const vb=(lb,f,last,cyc,x)=>`<div class="cd pvb"><div class="row"><b>💉 تحصين ${lb}</b><span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div>${prow('آخر تحصين',last?fx(last)+(since(last)?' <small>('+since(last)+')</small>':''):'لم يُسجَّل')}${prow('الدورة','كل '+cyc+' يوم')}${prow('الموعد الجاي',x.hold?(x.plan?fx(F(x.plan))+' إلى '+fx(F(x.plan+BACW))+' <small>(يوم 4–6 بعد الولادة المتوقعة)</small>':x.untested?'بعد نتيجة الجسة':'يوم 4 لـ 6 بعد الولادة الجاية'):x.next?fx(F(x.next)):x.cyc?fx(F(x.cyc))+' <small>(يتاخد يوم 4–6 بعد ولادة)</small>':'—')}${x.preg?'<div class="mu">⚠️ الأم عشار — متتحقنش تحصين بكتيري دلوقتي</div>':''}${x.wrong?'<div class="mu">⚠️ التحصين ده اتسجّل وهي عشار — لو غلط امسح التاريخ</div>':''}<div class="fl"><label for="pv_${f}">تاريخ آخر تحصين (تقدر تعدّله)</label><input id="pv_${f}" type="date" data-pvd="${f}" value="${esc(last||'')}" max="${todayS()}"></div><div class="acts"><button type="button" class="btn" data-pvac="${f}">💉 حصّنت النهاردة</button>${last?`<button type="button" class="btn s" data-pclr="${f}">🗑 إلغاء التسجيل</button>`:''}</div></div>`;
+const vb=(lb,f,last,cyc,x)=>`<div class="cd pvb"><div class="row"><b>💉 تحصين ${lb}</b><span class="ch c-${x.st[1]}">${esc(x.st[0])}</span></div>${prow('آخر تحصين',last?fx(last)+(since(last)?' <small>('+since(last)+')</small>':''):'لم يُسجَّل')}${prow('الدورة','كل '+cyc+' يوم')}${prow('الموعد الجاي',x.hold?(x.plan?fx(F(x.plan))+' إلى '+fx(F(x.plan+bacW()[1]-bacW()[0]))+' <small>(${bacTxt()} بعد الولادة المتوقعة)</small>':x.untested?'بعد نتيجة الجسة':bacTxt()+' بعد الولادة الجاية'):x.next?fx(F(x.next)):x.cyc?fx(F(x.cyc))+' <small>(يتاخد '+bacTxt()+' بعد ولادة)</small>':'—')}${x.preg?'<div class="mu">⚠️ الأم عشار — متتحقنش تحصين بكتيري دلوقتي</div>':''}${x.wrong?'<div class="mu">⚠️ التحصين ده اتسجّل وهي عشار — لو غلط امسح التاريخ</div>':''}<div class="fl"><label for="pv_${f}">تاريخ آخر تحصين (تقدر تعدّله)</label><input id="pv_${f}" type="date" data-pvd="${f}" value="${esc(last||'')}" max="${todayS()}"></div><div class="acts"><button type="button" class="btn" data-pvac="${f}">💉 حصّنت النهاردة</button>${last?`<button type="button" class="btn s" data-pclr="${f}">🗑 إلغاء التسجيل</button>`:''}</div></div>`;
 const cyc=rows('br').filter(r=>(isD?r.m:r.b)===a.c).sort((p,q2)=>p.d<q2.d?1:p.d>q2.d?-1:0);
 const cr=r=>{const o=calc(r,c,T),oth=isD?r.b:r.m;return `<button type="button" class="pcy" data-open="br|${esc(r.id)}"><b>${fx(r.d)} × ${isD?'الذكر':'الأم'} ${esc(Core.cnum(oth))}</b><span>${esc([o.st&&o.st[0],r.bd?'ولادة '+r.bd:'',r.al!=null?Core.kitsNow(r)+' حي':''].filter(Boolean).join(' · '))}</span></button>`};
 const sh=cyc.slice(0,8);
@@ -1244,8 +1245,9 @@ ${lines?`<div class="cd"><div class="row"><b>الوضع الحالي</b></div>${
 <div class="acts"><button type="button" class="btn" data-act="pedit">✏️ تعديل البيانات</button></div>`}
 function profOpen(t,id){if(!ready)return;if(!byId(t).get(id))return;FS={prof:1,pt:t,pid:id,y:scrollY};$('#sht').textContent=(t==='does'?'ملف الأم':'ملف الذكر');$('#shb').innerHTML=profBody(t,id);showSheet()}
 function profRefresh(){if(!FS||!FS.prof)return;const b=$('#shb');if(!b)return;const y=b.scrollTop;b.innerHTML=profBody(FS.pt,FS.pid);b.scrollTop=y}
-const BACW=2;/* v127: التحصين البكتيري للأم ممنوع وهي عشار */
-function bacPregMsg(t,r,f,val){if(t!=='does'||f!=='vb'||!val)return '';const x=Core.bacVac(r,rows('br'),S.cfg,T0());if(x.untested&&D(val)>=x.pf)return 'الأم اتلقحت ولسه ما اتجستش — التحصين البكتيري مؤجل لحد نتيجة الجسة';return x.preg&&x.pf!=null&&D(val)>=x.pf?'الأم عشار — التحصين البكتيري ممنوع وهي حامل'+(x.plan?'. موعده من '+F(x.plan)+' (يوم 4–6 بعد الولادة)':''):''}
+const bacW=()=>Core.bacWin(S.cfg),bacTxt=()=>{const[f,t]=bacW();return f===t?'يوم '+f:'من يوم '+f+' لـ '+t};
+/* v127: التحصين البكتيري للأم ممنوع وهي عشار */
+function bacPregMsg(t,r,f,val){if(t!=='does'||f!=='vb'||!val)return '';const x=Core.bacVac(r,rows('br'),S.cfg,T0());if(x.untested&&D(val)>=x.pf)return 'الأم اتلقحت ولسه ما اتجستش — التحصين البكتيري مؤجل لحد نتيجة الجسة';return x.preg&&x.pf!=null&&D(val)>=x.pf?'الأم عشار — التحصين البكتيري ممنوع وهي حامل'+(x.plan?'. موعده من '+F(x.plan)+' ('+bacTxt()+' بعد الولادة)':''):''}
 function bacPregBlock(t,r,f,val){const m=bacPregMsg(t,r,f,val);if(m)toast(m);return !!m}
 function profVac(f,val){if(!FS||!FS.prof)return;const t=FS.pt,id=FS.pid,r=byId(t).get(id);if(!r)return;const old=r[f]; if(bacPregBlock(t,r,f,val))return profRefresh();
 if(val&&(D(val)==null||val>todayS())){toast('تاريخ التحصين لازم يكون صحيح ومش في المستقبل');return profRefresh()}
@@ -1385,7 +1387,7 @@ const vk=fm.vk||'',only=vk?(vk[0]==='b'?'vb':'vv'):'',sec=flt||({bf:'l',bl:'l',v
 const L=x=>[['vb',x.o.b],['vv',x.o.v]].filter(([f])=>!only||f===only);
 const nm=x=>(x.o.t==='does'?'الأم ':'الذكر ')+esc(Core.cnum(x.o.a.c));
 const line=(x,f,y)=>{const{a,t}=x.o,due=y.st[1]==='r';
-const why=due?(f==='vb'&&y.first?'لم تتحصّن قبل كده':f==='vb'&&y.empty?'فاضية — حصّنها قبل التلقيح':f==='vb'&&y.win?'بعد الولادة — آخر يوم '+sdm(y.until):y.next!=null&&y.next<T?'متأخر '+Core.dys(T-y.next):'موعده النهاردة'):'موعده '+sdm(y.next)+(y.next>T?' (بعد '+Core.dys(y.next-T)+')':'');
+const why=due?(f==='vb'&&y.first?(t==='does'?'لم تتحصّن قبل كده — حصّنها بكتيري قبل ما تلقّحها':'لم يتحصّن قبل كده'):f==='vb'&&y.empty?'فاضية — حصّنها قبل التلقيح':f==='vb'&&y.win?'بعد الولادة — آخر يوم '+sdm(y.until):y.next!=null&&y.next<T?'متأخر '+Core.dys(T-y.next):'موعده النهاردة'):'موعده '+sdm(y.next)+(y.next>T?' (بعد '+Core.dys(y.next-T)+')':'');
 return `<div class="vln"><div><b>💉 ${VN[f]}</b><div class="mu">${why}</div></div>${y.post&&!y.win?'':`<button type="button" class="btn vbt" data-vac="${t}|${esc(a.id)}|${f}">✓ حصّنت</button>`}</div>`};
 const card=(x,keys,k)=>`<div class="vc b-${k}"><button type="button" class="vnm" data-prof="${x.o.t}|${esc(x.o.a.id)}"><b>${nm(x)}</b><span class="mu">الملف ‹</span></button>${L(x).filter(([,y])=>keys.includes(y.st[1])).map(([f,y])=>line(x,f,y)).join('')}</div>`;
 const chip=(x,sub)=>`<button type="button" data-prof="${x.o.t}|${esc(x.o.a.id)}"><b>${nm(x)}</b><small>${sub}</small></button>`;
@@ -1530,8 +1532,9 @@ if(nc.PoorRatePct>nc.GoodRatePct){toast('نسبة الضعيف لازم تكون
 if(nc.MinWeanDays>nc.WeaningAge){toast('أقل مدة للفطام لازم تكون أقل من أو تساوي سن الفطام');return}
 if(nc.MaxBirthDays<nc.GestationDays){toast('أقصى مدة للولادة لازم تكون أكبر من أو تساوي مدة الحمل');return}
 if(nc.BirthAlertDays>nc.GestationDays||nc.WeanBeforeBirthDays>nc.GestationDays){toast('أيام التنبيه المبكر لازم تكون أقل من أو تساوي مدة الحمل');return}
+if(+nc.BacVaccineFrom<1||+nc.BacVaccineTo<+nc.BacVaccineFrom){toast('رينج البكتيري غلط: «من» يبدأ من ١، و«لحد» مايكونش أقل منه');return}
 /* v163: تغيير مدة التغطية أو الجرعة بيلغي مهمة الشراء اللي لسه ما اتأكدتش، عشان الكارت يتحسب من جديد */
-const redo=!!vbOrd()&&['VacCover','BacDose','VirDose'].some(k=>+nc[k]!==+S.cfg[k]);if(redo){nc.VacOrdId=0;nc.VacOrdDone=0}
+const redo=!!vbOrd()&&['VacCover','BacDose','VirDose','BacVaccineFrom','BacVaccineTo','VacGap'].some(k=>+nc[k]!==+S.cfg[k]);if(redo){nc.VacOrdId=0;nc.VacOrdDone=0}
 S.cfg=nc;qc();S.v++;notifSoon();toast(redo?'تم الحفظ ✓ واتلغت مهمة الشراء القديمة — حدد الكمية من جديد':'تم حفظ الإعدادات ✓');render()}
 /* forced update: only if the internet really delivers a fresh index.html, drop the service worker + saved app copies and reload. Data (IndexedDB / localStorage) is never touched. If the download fails nothing is removed, so the app keeps working offline. */
 async function forceUpdate(){toast('جارٍ التحديث الإجباري…');clearTimeout(tt);
