@@ -70,7 +70,7 @@ let PC=null;
 function pregMap(br,T){if(PC&&PC.br===br&&PC.n===br.length&&PC.T===T)return PC.v;const m=new Map();
 const get=k=>{let g=m.get(k);if(!g)m.set(k,g={bd:null,open:[],preg:false,d:null,md:null,me:false,mu:null});return g};
 for(const r of br){if(!r||!has(r.m))continue;const bd=D(r.bd),d=D(r.d);
-if(bd==null&&d!=null&&d<=T){const g=get(r.m),e=r.r1===E;if(!has(r.r1)&&!isDone(r)&&(g.mu==null||d>g.mu))g.mu=d;if(g.md==null||d>g.md){g.md=d;g.me=e}else if(d===g.md&&!e)g.me=false}
+if(bd==null&&d!=null&&d<=T){const g=get(r.m),e=r.r1===E||r.r2===AB; /* v180: الجسة التانية «أجهضت» = فاضية */if(!has(r.r1)&&!isDone(r)&&(g.mu==null||d>g.mu))g.mu=d;if(g.md==null||d>g.md){g.md=d;g.me=e}else if(d===g.md&&!e)g.me=false}
 if(bd!=null){if(bd<=T){const g=get(r.m);if(g.bd==null||bd>g.bd)g.bd=bd}}
 else if(d!=null&&d<=T&&r.r1===P&&!isDone(r))get(r.m).open.push(d)}
 /* an old pregnancy left open before a newer recorded birth is stale data, not a pregnancy */
@@ -114,7 +114,7 @@ if(T<start)return{next:start,until:end,post:true,st:T>=start-A?['🟡 قرب م�
 return{next:T,until:end,post:true,win:true,st:['🔴 حصّن الآن (بعد الولادة)','r']}}
 /* v173: حالة التحصينين مع بعض — كل التطبيق بيقرا من هنا
    1) تاريخ فاضي: الذكر → فورًا. الأم العشار أو المتلقحة من غير جسة → مؤجل (بعد الولادة في الرينج)، غير كده → فورًا.
-   2) أقل مدة بين البكتيري والفيروسي لنفس الحيوان = VacGap يوم. ولو الاتنين مستحقين مع بعض البكتيري الأول. */
+   2) أقل مدة بين البكتيري والفيروسي لنفس الحيوان = VacGap يوم. ولو الاتنين مستحقين مع بعض: الأم البكتيري الأول، والذكر الفيروسي الأول. */
 function vacState(a,t,br,c,T){const isD=t==='does',A=+c.AlertWindow||0,G=Math.max(0,Math.round(+(c.VacGap??DEF.VacGap))||0),[from,to]=bacWin(c),lb=D(a.vb),lv=D(a.vv);
 const now=()=>({next:T,first:true,st:['🔴 لم يتحصّن قبل كده — حصّن فورًا','r']});
 const at=(next,why)=>({next,gap:true,st:T>=next-A?['🟡 قرب موعده ('+why+')','y']:['🟢 '+why,'g']});
@@ -127,11 +127,11 @@ if(!G)return{b,v};
 if(isD&&lv!=null&&g&&!g.preg&&!b.untested&&g.bd!=null&&!(lb!=null&&lb>=g.bd)){const s=lv+G,end=g.bd+to;
 if(s>end&&T>end&&b.st[1]!=='r'){const mine=(br||[]).filter(r=>r&&r.m===a.c);if(bacVac(a,mine,c,g.bd+from).st[1]==='r')b=T>=s?{next:T,st:['🔴 حصّن الآن (اتأجل بسبب الفيروسي)','r']}:at(s,'بعد الفيروسي بـ'+G+' أيام')}}
 const due=x=>x.st[1]==='r'||x.st[1]==='y';
-/* v178: الذكر — أي تحصين ميعاده جه يفضل ظاهر لحد ما يتنفذ. مفيش تبكير/تأخير؛ الفاصل G بس، ولو الاتنين مستحقين اللي ميعاده الأقدم يفضل (ولو متساويين البكتيري) */
-if(!isD){if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(Math.max(b.next??T,lv+G),'بعد الفيروسي بـ'+G+' أيام');
-if(lb!=null&&T<lb+G&&(due(v)||(v.next!=null&&v.next<lb+G)))v=at(Math.max(v.next??T,lb+G),'بعد البكتيري بـ'+G+' أيام');
-if(b.st[1]==='r'&&v.st[1]==='r'){const db=lb==null?-1e9:lb+Math.max(1,Math.round(+c.BacterialVaccineCycle)||90),dv=lv==null?-1e9:lv+Math.max(1,Math.round(+c.ViralVaccineCycle)||180);
-if(dv<db)b=at(T+G,'بعد الفيروسي بـ'+G+' أيام');else v=at(T+G,'بعد البكتيري بـ'+G+' أيام')}
+/* v180: الذكر — الأولوية للفيروسي. لو معاد الاتنين أقرب من G لبعض: الفيروسي الأول والبكتيري بعده بـ G يوم على الأقل */
+if(!isD){if(lb!=null&&T<lb+G&&(due(v)||(v.next!=null&&v.next<lb+G)))v=at(Math.max(v.next??T,lb+G),'بعد البكتيري بـ'+G+' أيام');
+const vn=Math.max(v.next??T,T),bn=Math.max(b.next??T,T,lv==null?T:lv+G);
+if(Math.abs(vn-bn)<G)b=at(vn+G,'بعد الفيروسي بـ'+G+' أيام');
+else if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(bn,'بعد الفيروسي بـ'+G+' أيام');
 return{b,v}}
 if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(Math.max(b.next??T,lv+G),'بعد الفيروسي بـ'+G+' أيام');
 if(lb!=null&&T<lb+G&&(due(v)||(v.next!=null&&v.next<lb+G)))v=at(Math.max(v.next??T,lb+G),'بعد البكتيري بـ'+G+' أيام');
@@ -154,8 +154,8 @@ return{b,v}}
 /* ---------- v135: احتياج اللقاح خلال فترة — بنفس قواعد التطبيق يوم بيوم ---------- */
 /* Viral (all) and buck bacterial = the plain cycle, like vac(). Doe bacterial = bacVac() itself run for every day of the period; each red day is
    counted as a vaccination recorded that day. What has not happened yet is played forward on a copy of the doe's own records:
-   pregnant → birth on the expected date; mated and not palpated → BOTH results (pregnant / empty) from the palpation date.
-   A dose needed under both results is certain; a dose needed under only one is why:'maybe' (if = which result). */
+   pregnant → birth on the expected date; mated and not palpated → bacterial: played as pregnant only (v179: an empty result counts once it is recorded);
+   viral: BOTH results from the palpation date — needed under both is certain, under only one is why:'maybe' (if = which result). */
 function vacPlan(S,c,T,H){const end=T+H,out=[],bcy=Math.max(1,Math.round(+c.BacterialVaccineCycle)||90),gest=+c.GestationDays||DEF.GestationDays;
 const add=(a,t,k,d,why,extra)=>out.push({a,t,k,d,why,...extra});
 const mine=new Map();for(const r of S.br||[]){if(!r||!has(r.m))continue;let l=mine.get(r.m);if(!l)mine.set(r.m,l=[]);l.push(r)}
@@ -174,8 +174,10 @@ const preg=g&&g.preg?openAt(g.d,r=>r.r1===P&&!isDone(r)):null;
 const wait=!preg&&g&&!g.preg&&g.mu!=null&&g.mu===g.md&&(g.bd==null||g.mu>=g.bd)&&T-g.mu<=c.MaxBirthDays?openAt(g.mu,r=>!has(r.r1)&&!isDone(r)):null;
 if(wait){const tt=Math.max(T,g.mu+(+c.FirstTestDays||0)),yes={...wait,r1:P},brY=swap(br,wait,yes),brE=swap(br,wait,{...wait,r1:E});
 const Y=play(a,'does',[[T,br],[tt,brY],born(brY,yes,tt)]),N=play(a,'does',[[T,br],[tt,brE]]);
-for(const k of['b','v']){const long=Y[k].length>N[k].length?Y[k]:N[k],short=long===Y[k]?N[k]:Y[k];
-long.forEach((d,i)=>{if(i<short.length)add(a,'does',k,Math.min(d,short[i]),'due',{both:true});else add(a,'does',k,d,'maybe',{if:long===Y[k]?'preg':'empty'})});if(k==='b')n=long.length}}
+/* v179: البكتيري مايفترضش إنها هتطلع فاضية — جرعتها تدخل الحساب لما «فاضي» يتسجل فعلًا */
+put(a,'does','b',Y.b);n=Y.b.length;
+{const long=Y.v.length>N.v.length?Y.v:N.v,short=long===Y.v?N.v:Y.v;
+long.forEach((d,i)=>{if(i<short.length)add(a,'does','v',Math.min(d,short[i]),'due',{both:true});else add(a,'does','v',d,'maybe',{if:long===Y.v?'preg':'empty'})})}}
 else{const p=play(a,'does',preg?[[T,br],born(br,preg,T)]:[[T,br]]);put(a,'does','b',p.b);put(a,'does','v',p.v);n=p.b.length}
 const l=D(a.vb);if(!n&&l!=null&&l+bcy<=end)waiting++}
 out.sort((x,y)=>x.d-y.d||String(x.a.c).localeCompare(String(y.a.c),'ar',{numeric:true}));
