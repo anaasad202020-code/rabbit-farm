@@ -12,6 +12,9 @@ button,select{font:inherit}.bs button{flex:1;min-width:90px;border:2px solid #c9
 .nok{flex:none;min-height:46px;border:0;border-radius:12px;padding:0 12px;background:#0b6b4f;color:#fff;font-size:15px;font-weight:700}.rw{display:flex;align-items:center;gap:10px;margin-top:10px}.lb{min-width:92px;font-size:15px;color:#5f7066}
 .sp{display:flex;align-items:center;gap:10px;flex:1}.sp b{min-width:34px;text-align:center;font-size:22px}.sp button{flex:0 0 46px;height:46px;border:2px solid #c9d6cf;background:#fff;border-radius:12px;font-size:24px;line-height:1}
 select,input.bi{flex:1;min-width:0;min-height:46px;border:2px solid #c9d6cf;border-radius:12px;padding:0 10px;background:#fff;font-size:16px}
+.bs button.mv{flex:1 1 100%;background:#0c6a53;border-color:#0c6a53;color:#fff;font-size:19px;font-weight:700;padding:16px}.bs button.mvn{flex:1 1 100%;font-size:15px;padding:9px}.bs button.mv.on{box-shadow:0 0 0 3px #bfe6d0}
+.st{margin:16px 0 8px;font-weight:700;font-size:16px;color:#0c6a53}.ag{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ag label{min-width:0;font-size:14px;color:#5f7066}.ag input{display:block;width:100%;min-width:0;height:46px;margin-top:4px;border:2px solid #c9d6cf;border-radius:12px;text-align:center;font:inherit;font-size:18px}
+.mos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mo{min-width:0;border:2px solid #d9e2dc;background:#f7faf8;border-radius:12px;padding:10px 6px;color:#14241c;text-align:center}.mo b{display:block;font-size:18px}.mo span{display:block;font-size:13px;color:#5f7066}.mo em{display:block;font-style:normal;font-size:12px;font-weight:700;margin-top:4px}.mo.f{border-color:#0c6a53;background:#dff1e7}.mo.tt{border-color:#1f5fa8;background:#e2edfa}
 .er{color:#b42626;font-weight:700;margin-top:8px}.m{text-align:center;color:#5f7066;font-size:14px;margin:14px 0}
 footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
 footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#fff;font-size:19px;font-weight:700;padding:15px}footer button:disabled{background:#9aa9a1}
@@ -24,7 +27,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .kr{border:1px solid #d9e2dc;border-radius:12px;padding:8px;margin-top:8px}.kr .rw:has(select){flex-wrap:wrap}.kr select{flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid #c9d6ce}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 203</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 204</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -39,7 +42,11 @@ function bk(i){var s=S[i].b||'',o,j,b;if(!W.bucks.length)return '<div class="rw"
 o='<option value="">— اختار الذكر —</option>';for(j=0;j<W.bucks.length;j++){b=W.bucks[j];o+='<option value="'+esc(b)+'"'+(b===s?' selected':'')+'>الذكر رقم '+esc(b)+'</option>'}
 return '<div class="rw"><span class="lb">الذكر</span><select data-a="bs" data-i="'+i+'">'+o+'</select></div>'}
 function inAge(i,a){var s=S[i]||{},f=parseInt(s.af,10),t=parseInt(s.at,10);return !(f>=0&&a<f)&&!(t>=0&&a>t)}
-function ageBox(i){var s=S[i],h='<div class="kr"><div class="rw"><span class="lb">عمر الصغار من</span><input type="number" inputmode="numeric" data-ag="af" data-i="'+i+'" value="'+esc(s.af||'')+'" style="width:5em"> <span class="lb">إلى</span><input type="number" inputmode="numeric" data-ag="at" data-i="'+i+'" value="'+esc(s.at||'')+'" style="width:5em"></div>',k,l,n=0;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(l[2]!=null&&inAge(i,l[3])){n++;h+='<div>الأم '+esc(l[1])+' — تحتها '+l[2]+' · '+l[3]+' يوم</div>'}}return h+(n?'':'<div>مفيش أمهات في المدى ده</div>')+'</div>'}
+function ageBox(i){var s=S[i],x=s.rows[s.rows.length-1]||{},k,l,n=0,c='',inp=function(f,p){return '<input type="number" inputmode="numeric" data-ag="'+f+'" data-i="'+i+'" value="'+esc(s[f]||'')+'" placeholder="'+p+'">'};
+for(k=0;k<W.lit.length;k++){l=W.lit[k];if(l[2]==null||!inAge(i,l[3]))continue;n++;var from=x.r===l[0],to=x.t===l[0];
+c+='<button class="mo'+(from?' f':to?' tt':'')+'" data-a="pk" data-i="'+i+'" data-id="'+esc(l[0])+'"><b>الأم '+esc(l[1])+'</b><span>'+l[2]+' صغار · '+l[3]+' يوم</span>'+(from?'<em>هتنقل منها</em>':to?'<em>هتنقل لها</em>':'')+'</button>'}
+return '<div class="st">① عمر الصغار (لو عايز تحدد)</div><div class="ag"><label>من يوم'+inp('af','أي')+'</label><label>لحد يوم'+inp('at','أي')+'</label></div><div class="st">② دوس على الأم اللي هتنقل منها، وبعدها اللي هتنقل لها</div><div class="mos">'+(c||'<div>مفيش أمهات في العمر ده</div>')+'</div><div class="st">③ حدد العدد</div>'}
+function pick(i,id){var L=S[i].rows,x=L[L.length-1],l=litBy(id);if(!x||!l)return;if(x.r===id)x.r='';else if(x.t===id)x.t='';else if(!x.r&&l[2]>0)x.r=id;else if(!l[4])x.t=id;delete E[i];sv();draw()}
 document.addEventListener('change',function(e){var k=e.target.getAttribute('data-ag');if(k){S[e.target.getAttribute('data-i')][k]=e.target.value;sv();draw()}});
 function lit(sel,f,i,j,skip){var o='<option value="">— اختار الأم —</option>',k,l;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(W.tasks[i].k==='kmove'&&l[0]!==sel&&l[2]!=null&&!inAge(i,l[3]))continue;if(f==='r'&&l[2]===0)continue;if(f==='t'&&(l[4]||l[0]===skip))continue;
 o+='<option value="'+esc(l[0])+'"'+(l[0]===sel?' selected':'')+'>الأم '+esc(l[1])+(l[2]==null?' — ولادة جديدة':' — تحتها '+l[2]+' · عمرهم '+l[3]+' يوم')+'</option>'}
@@ -62,7 +69,7 @@ else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
 else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
 else if(t.k==='mate'){b=bt(i,'T','✅ تم التلقيح')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i)}
 else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','w');if(s.st==='K')x=kitBox(i,0)}
-else if(t.k==='kmove'){b=bt(i,'M','🍼 متابعة الخلفة — سجّل نقل')+bt(i,'N','مفيش نقل','w');if(s.st==='M')x=ageBox(i)+kitBox(i,1)}
+else if(t.k==='kmove'){b=bt(i,'M','👆 عايز تنقل خلفة؟ دوس هنا','mv')+bt(i,'N','لأ، مفيش نقل النهاردة','w mvn');if(s.st==='M')x=ageBox(i)+kitBox(i,1)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
 h+='<div class="c'+(s.st?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
 g('app').innerHTML=h;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
@@ -114,6 +121,7 @@ document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
 if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,rows:[{r:'',t:'',n:1}],a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
+else if(a==='pk')pick(i,el.getAttribute('data-id'));
 else if(a==='ka'){S[i].rows.push({r:'',t:'',n:1});delete E[i];sv();draw()}
 else if(a==='kr'){S[i].rows.splice(+el.getAttribute('data-j'),1);delete E[i];sv();draw()}
 else if(a==='kn'){var x=S[i].rows[+el.getAttribute('data-j')];x.n=Math.max(1,x.n+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
