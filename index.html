@@ -410,7 +410,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='209';
+const VER='210';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -810,7 +810,9 @@ const SHXD=[['urgent','العاجل'],['birth','الولادة'],['p1','الجس
 const shxName=k=>{const d=SHXD.find(x=>x[0]===k);return d?(k==='urgent'||k==='kits'?d[1]:d[1]+' (قريبة)'):''};
 const shxL=k=>todayL(k==='urgent'?'u':k==='kits'?'':'s',k==='urgent'?'':k,Core.searchTokens(tq));
 const SHK=['VB','KD','SP','CU','CS','VA','KN','RD','AG','SM'];
-function shMerge(Ls){const r={vp:Ls[0].vp};let n=0;for(const k of SHK){const s=new Set(),o=[];for(const L of Ls)for(const x of(L[k]||[]))if(!s.has(x)){s.add(x);o.push(x)}r[k]=o;n+=o.length}r.tot=n;return r}
+function shMerge(Ls){const r={vp:Ls[0].vp};let n=0;for(const k of SHK){const s=new Set(),o=[];for(const L of Ls)for(const x of(L[k]||[]))if(!s.has(x)){s.add(x);o.push(x)}r[k]=o;n+=o.length}r.tot=n;
+/* v210: vp بيحدد تحصينات العاجل (0) أو القريب (1)؛ لازم يتدمج من القوايم اللي فيها تحصينات، وإلا القريبة بتقع وقت الضم */
+const v=[...new Set(Ls.filter(L=>(L.VA||[]).length).map(L=>L.vp))];if(v.length)r.vp=v.length>1?null:v[0];return r}
 function shList(){const B=todayL(ts,tf,Core.searchTokens(tq));return wkAll(SHX.length?shMerge([B].concat(SHX.map(shxL))):B)}
 function shLabel(){const p=shBase().concat(SHX.map(shxName));if(SHX.length&&!shBase().length)p.unshift('الكل');return p.length?'المعروض: '+p.join(' + ').replace(/ • /g,' • '):''}
 const shOpts=()=>{const n=TS()-T0();return{label:shLabel(),tw:n<=0?'النهاردة':n===1?'بكره':'يوم '+F(TS()),hd:n<=0?'اليوم':n===1?'بكره':'يوم',group:1}};
