@@ -106,8 +106,10 @@ if(g&&g.preg){const exp=g.d+c.GestationDays;return wait({preg:true,pf:g.d,...(D(
 const isEmpty=!!g&&g.me&&(g.bd==null||g.md>=g.bd);
 /* معادها جه (أو قرب في حدود التبكير)، أو كان مستحق في آخر ولادة وما اتاخدش */
 const missed=isEmpty&&(fit(T,gest+BAC_FROM)||(g.bd!=null&&D(a.vb)!=null&&D(a.vb)<g.bd&&fit(g.bd+BAC_FROM))||(g.bd!=null&&D(a.vb)==null));
-if(!g||g.bd==null)return missed?emptyNow():wait();
 if(isEmpty&&missed)return emptyNow();
+/* v190: أم فاضية تحصينها فات ومفيش ولادة قريبة = البكتيري دلوقتي قبل التلقيح (مايتأجلش للولادة الجاية) */
+if(base.next!=null&&T>=base.next&&(!g||g.bd==null||T>g.bd+BAC_FROM+cap))return{next:T,overdue:true,st:['🔴 تحصينها متأخر — حصّنها قبل التلقيح','r']};
+if(!g||g.bd==null)return missed?emptyNow():wait();
 if(D(a.vb)>=g.bd||!fit(g.bd+BAC_FROM))return missed?emptyNow():wait();
 const start=g.bd+BAC_FROM;
 if(T<start)return{next:start,post:true,st:T>=start-A?['🟡 قرب موعده (بعد الولادة)','y']:['🟢 لسه بدري','g']};
@@ -132,7 +134,7 @@ else if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(bn,'بعد 
 return{b,v}}
 /* v182: أم ما اتسجلهاش فيروسي قبل كده → فيروسي فورًا، والبكتيري بعده بـ G (إلا لو أخدت بكتيري من أقل من G يوم) */
 /* v188: أم ما اتسجلهاش ولا تحصين → البكتيري الأول. متسجل لها بكتيري بس → الفيروسي (بعد G من البكتيري)، إلا لو البكتيري متأجل ومستحق (فاضية/بعد الولادة) فهو الأول */
-if(lv==null&&!(isD&&(b.empty||b.post||(lb==null&&b.st[1]==='r')))){if(lb!=null&&T<lb+G)v=at(lb+G,'بعد البكتيري بـ'+G+' أيام');
+if(lv==null&&!(isD&&(b.empty||b.overdue||b.post||(lb==null&&b.st[1]==='r')))){if(lb!=null&&T<lb+G)v=at(lb+G,'بعد البكتيري بـ'+G+' أيام');
 else if(due(b)||(b.next!=null&&b.next<T+G))b=at(Math.max(b.next??T,T+G),'بعد الفيروسي بـ'+G+' أيام');
 return{b,v}}
 if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(Math.max(b.next??T,lv+G),'بعد الفيروسي بـ'+G+' أيام');
@@ -157,12 +159,13 @@ return{b,v}}
    باقي الأمهات على المنطق العادي. base = اليوم العادي للتلقيح، bd = ولادة الدورة، failed = يوم التلقيح اللي طلع فاضي/أجهض. */
 const mateDays=c=>Math.max(0,Math.round(+(c.BacToMateDays??DEF.BacToMateDays))||0);
 function mateGate(a,br,c,T,base,bd,failed,fresh){const Y=mateDays(c),raw=bacVac(a,br,c,T);
-/* v188: أم ما اتلقحتش قبل كده وما اتسجلهاش أي تحصين: البكتيري الأول، والتلقيح بعده بـ Y */
-if(fresh){const l=D(a.vb),lv=D(a.vv);if(l==null&&lv==null)return{need:true,from:T+Y,vacd:false};
-return l!=null&&(lv==null||lv>=l)&&l<=T&&l+Y>base?{need:false,from:l+Y,vacd:true}:{need:false,from:base,vacd:false}}
-if(raw.post||raw.empty){const{b}=vacState(a,'does',br,c,T),at=Math.max(T,b.next??raw.next??T);return{need:true,from:at+Y,vacd:false}}
+/* v190: ما اتلقحتش قبل كده: لو البكتيري مطلوب ياخده الأول، والتلقيح بعده بـ Y */
+if(fresh){const l=D(a.vb);if(raw.st[1]==='r')return{need:true,from:T+Y,vacd:false};
+return l!=null&&l<=T&&l+Y>base?{need:false,from:l+Y,vacd:true}:{need:false,from:base,vacd:false}}
+/* v193: بعد الولادة التلقيح على النظام الأصلي. بس لو البكتيري اتسجل بعد ما ميعاد التلقيح جه (ولسه ما اتلقحتش) ياخد فترة راحة Y يوم */
+if(raw.empty||(raw.overdue&&bd==null)||(raw.first&&raw.st[1]==='r'&&bd==null)){const{b}=vacState(a,'does',br,c,T),at=Math.max(T,b.next??T);return{need:true,from:at+Y,vacd:false}}
 const l=D(a.vb);
-if(l!=null&&l<=T&&((bd!=null&&l>=bd)||(failed!=null&&l>failed)))return{need:false,from:l+Y,vacd:true};
+if(l!=null&&l<=T&&((bd!=null&&l>=base&&l+Y>base)||(failed!=null&&l>failed)))return{need:false,from:l+Y,vacd:true};
 return{need:false,from:base,vacd:false}}
 /* سطر «التلقيح امتى» اللي في كروت الأمهات */
 function mateLine(g,T,ready){return g.need?'محتاجة تحصين بكتيري قبل التلقيح':T>=g.from?ready:'جاهزة للتلقيح بعد '+dys(g.from-T)+(g.vacd?' (من التحصين البكتيري)':'')}
@@ -518,7 +521,7 @@ if(r.r1===E){av=true;why='الجسة فاضي';kind='empty';since=L.d+c.FirstTes
 else if(r.r2===AB){av=true;why='بعد إجهاض';kind='abort';since=L.d+c.SecondTestDays}
 /* v149: no live kits left (died / moved) = ready to mate at once */
 else if(bd!=null&&kitsNow(r)===0){av=true;why='معاش صغار تحتها — جاهزة فورًا';kind='birth';since=bd}
-else if(bd!=null){born=bd;const l=D(a.vb),from=l!=null&&l>=bd&&l<=T?l+mateDays(c):bd+c.RemateDays;if(T>=from){av=true;why='بعد الولادة بـ '+(T-bd)+' يوم';kind='birth';since=from}else{why='بعد الولادة — متاحة بعد '+(from-T)+' يوم';kind='nursing';since=from}}
+else if(bd!=null){born=bd;const from=bd+c.RemateDays;if(T>=from){av=true;why='بعد الولادة بـ '+(T-bd)+' يوم';kind='birth';since=from}else{why='بعد الولادة — متاحة بعد '+(from-T)+' يوم';kind='nursing';since=from}}
 else{why='في دورة شغالة';kind='cycle'}}
 let was=kind;
 if(kind!=='young'&&kind!=='cycle'){const g=mateGate(a,S.br,c,T,since,born,was==='empty'||was==='abort'?L.d:null,!L);
