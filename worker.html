@@ -12,9 +12,15 @@ button,select{font:inherit}.bs button{flex:1;min-width:90px;border:2px solid #c9
 .nok{flex:none;min-height:46px;border:0;border-radius:12px;padding:0 12px;background:#0b6b4f;color:#fff;font-size:15px;font-weight:700}.rw{display:flex;align-items:center;gap:10px;margin-top:10px}.lb{min-width:92px;font-size:15px;color:#5f7066}
 .sp{display:flex;align-items:center;gap:10px;flex:1}.sp b{min-width:34px;text-align:center;font-size:22px}.sp button{flex:0 0 46px;height:46px;border:2px solid #c9d6cf;background:#fff;border-radius:12px;font-size:24px;line-height:1}
 select,input.bi{flex:1;min-width:0;min-height:46px;border:2px solid #c9d6cf;border-radius:12px;padding:0 10px;background:#fff;font-size:16px}
-.bs button.mv{flex:1 1 100%;background:#0c6a53;border-color:#0c6a53;color:#fff;font-size:19px;font-weight:700;padding:16px}.bs button.mvn{flex:1 1 100%;font-size:15px;padding:9px}.bs button.mv.on{box-shadow:0 0 0 3px #bfe6d0}
 .st{margin:16px 0 8px;font-weight:700;font-size:16px;color:#0c6a53}.ag{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ag label{min-width:0;font-size:14px;color:#5f7066}.ag input{display:block;width:100%;min-width:0;height:46px;margin-top:4px;border:2px solid #c9d6cf;border-radius:12px;text-align:center;font:inherit;font-size:18px}
-.mos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mo{min-width:0;border:2px solid #d9e2dc;background:#f7faf8;border-radius:12px;padding:10px 6px;color:#14241c;text-align:center}.mo b{display:block;font-size:18px}.mo span{display:block;font-size:13px;color:#5f7066}.mo em{display:block;font-style:normal;font-size:12px;font-weight:700;margin-top:4px}.mo.f{border-color:#0c6a53;background:#dff1e7}.mo.tt{border-color:#1f5fa8;background:#e2edfa}
+.mos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mo{min-width:0;border:2px solid #c9d6cf;background:#fff;border-radius:14px;padding:8px 4px;color:#14241c;text-align:center;line-height:1.35}.mo small{display:block;font-size:12px;color:#5f7066}.mo b{display:block;font-size:28px}.mo span{display:block;font-size:14px;font-weight:700}
+.mv{margin-top:14px;border-top:2px dashed #d9e2dc;padding-top:12px;scroll-margin-top:8px}.q{font-size:19px;font-weight:700;margin:14px 0 8px}
+.src{display:flex;align-items:center;gap:10px;border:2px solid #b4520f;background:#fdf0e6;color:#7a3608;border-radius:14px;padding:10px 12px;font-size:17px;line-height:1.6}.src span{flex:1}.src b{font-size:21px}.src button{flex:none;border:1px solid #c9a184;background:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+.go{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#fff;font-size:19px;font-weight:700;padding:15px;margin-top:10px}.go:disabled{background:#9aa9a1}
+.av{border:2px solid #c9d6cf;border-radius:14px;padding:10px 12px;margin-top:8px}.av.on{border-color:#1f5fa8;background:#e8f1fb}.av .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.av .top b{font-size:22px}.tag{font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px;background:#e3f0e9;color:#0c6a53;white-space:nowrap}.av p{margin:4px 0 8px;font-size:16px}
+.num{display:flex;align-items:center;gap:10px}.num span{flex:1;font-size:15px;color:#5f7066}.num button{width:52px;height:48px;border:2px solid #c9d6cf;background:#fff;border-radius:12px;font-size:28px;line-height:1}.num b{font-size:28px;min-width:40px;text-align:center}.num button:disabled{opacity:.3}
+.sum{margin-top:12px;background:#fcf1cf;color:#5b4300;border-radius:12px;padding:10px;text-align:center;font-weight:700}
+.dn{display:flex;flex-wrap:wrap;gap:8px;text-align:center;background:#e6f4ec;border:2px solid #1f7a3f;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:17px;line-height:1.8}.dn span{flex:1 1 100%;font-size:19px}.dn button{flex:1;border:1px solid #c9d6cf;background:#fff;border-radius:10px;padding:8px 10px;font-size:14px}
 .er{color:#b42626;font-weight:700;margin-top:8px}.m{text-align:center;color:#5f7066;font-size:14px;margin:14px 0}
 footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px #0003}
 footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#fff;font-size:19px;font-weight:700;padding:15px}footer button:disabled{background:#9aa9a1}
@@ -27,7 +33,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .kr{border:1px solid #d9e2dc;border-radius:12px;padding:8px;margin-top:8px}.kr .rw:has(select){flex-wrap:wrap}.kr select{flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid #c9d6ce}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 204</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 206</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -41,14 +47,42 @@ function sp(i,f,l){var x=S[i][f]||0;return '<div class="rw"><span class="lb">'+l
 function bk(i){var s=S[i].b||'',o,j,b;if(!W.bucks.length)return '<div class="rw"><span class="lb">رقم الذكر</span><input class="bi" data-a="bs" data-i="'+i+'" value="'+esc(s)+'" enterkeyhint="done"><button type="button" class="nok">✓ أوكي</button></div>';
 o='<option value="">— اختار الذكر —</option>';for(j=0;j<W.bucks.length;j++){b=W.bucks[j];o+='<option value="'+esc(b)+'"'+(b===s?' selected':'')+'>الذكر رقم '+esc(b)+'</option>'}
 return '<div class="rw"><span class="lb">الذكر</span><select data-a="bs" data-i="'+i+'">'+o+'</select></div>'}
-function inAge(i,a){var s=S[i]||{},f=parseInt(s.af,10),t=parseInt(s.at,10);return !(f>=0&&a<f)&&!(t>=0&&a>t)}
-function ageBox(i){var s=S[i],x=s.rows[s.rows.length-1]||{},k,l,n=0,c='',inp=function(f,p){return '<input type="number" inputmode="numeric" data-ag="'+f+'" data-i="'+i+'" value="'+esc(s[f]||'')+'" placeholder="'+p+'">'};
-for(k=0;k<W.lit.length;k++){l=W.lit[k];if(l[2]==null||!inAge(i,l[3]))continue;n++;var from=x.r===l[0],to=x.t===l[0];
-c+='<button class="mo'+(from?' f':to?' tt':'')+'" data-a="pk" data-i="'+i+'" data-id="'+esc(l[0])+'"><b>الأم '+esc(l[1])+'</b><span>'+l[2]+' صغار · '+l[3]+' يوم</span>'+(from?'<em>هتنقل منها</em>':to?'<em>هتنقل لها</em>':'')+'</button>'}
-return '<div class="st">① عمر الصغار (لو عايز تحدد)</div><div class="ag"><label>من يوم'+inp('af','أي')+'</label><label>لحد يوم'+inp('at','أي')+'</label></div><div class="st">② دوس على الأم اللي هتنقل منها، وبعدها اللي هتنقل لها</div><div class="mos">'+(c||'<div>مفيش أمهات في العمر ده</div>')+'</div><div class="st">③ حدد العدد</div>'}
-function pick(i,id){var L=S[i].rows,x=L[L.length-1],l=litBy(id);if(!x||!l)return;if(x.r===id)x.r='';else if(x.t===id)x.t='';else if(!x.r&&l[2]>0)x.r=id;else if(!l[4])x.t=id;delete E[i];sv();draw()}
-document.addEventListener('change',function(e){var k=e.target.getAttribute('data-ag');if(k){S[e.target.getAttribute('data-i')][k]=e.target.value;sv();draw()}});
-function lit(sel,f,i,j,skip){var o='<option value="">— اختار الأم —</option>',k,l;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(W.tasks[i].k==='kmove'&&l[0]!==sel&&l[2]!=null&&!inAge(i,l[3]))continue;if(f==='r'&&l[2]===0)continue;if(f==='t'&&(l[4]||l[0]===skip))continue;
+/* v206: نقل الصغار زي «نقل حسب العمر» في التطبيق: الأم ← مدى العمر ← أوكي ← وزّع العدد على الأمهات المتاحة */
+/* العدد اللي تحت الأم بعد النقل المتأكد والنافق المتسجل في الصفحة (null = ولادة جديدة) */
+function left(l){if(l[2]==null)return null;var n=l[2],k,j,s,x;for(k=0;k<W.tasks.length;k++){s=S[k];if(!s||(s.st!=='K'&&s.st!=='M'))continue;for(j=0;j<s.rows.length;j++){x=s.rows[j];if(x.r===l[0])n-=x.n;if(s.st==='M'&&x.t===l[0])n+=x.n}}return Math.max(0,n)}
+function draft(i){return S[i].mv||(S[i].mv={r:'',lo:'3',hi:'3',a:null,q:{}})}
+function ageOf(l){return l[2]==null?0:l[3]}
+function cntTx(n){return n==null?'ولادة جديدة':'تحتها '+n+' · عمرهم '}
+function info(l){var n=left(l);return n==null?'ولادة جديدة':'تحتها <b>'+n+'</b> صغار · عمرهم <b>'+l[3]+'</b> يوم'}
+/* الأمهات المتاحة في المدى، الأقرب في العمر الأول */
+function avail(d){var src=litBy(d.r),a=ageOf(src);return W.lit.filter(function(l){return l[0]!==d.r&&l[1]!==src[1]&&!l[4]&&ageOf(l)>=a-d.a[0]&&ageOf(l)<=a+d.a[1]}).sort(function(x,y){return Math.abs(ageOf(x)-a)-Math.abs(ageOf(y)-a)||String(x[1]).localeCompare(String(y[1]),'ar',{numeric:true})})}
+function total(d){var k,t=0;for(k in d.q)t+=d.q[k];return t}
+function diff(l,a){var x=ageOf(l)-a;return x===0?'نفس العمر':(x>0?'أكبر ':'أصغر ')+'بـ '+Math.abs(x)+' يوم'}
+function moveBox(i){var d=draft(i),L=S[i].rows,h='',done={},order=[],j,x,k,l,n,c='';
+for(j=0;j<L.length;j++){x=L[j];if(!done[x.r]){done[x.r]=[];order.push(x.r)}done[x.r].push(x)}
+for(k=0;k<order.length;k++){h+='<div class="dn"><span>✅ من الأم <b>'+esc(litBy(order[k])[1])+'</b></span><span>'+done[order[k]].map(function(q){return '<b>'+q.n+'</b> للأم <b>'+esc(litBy(q.t)[1])+'</b>'}).join('<br>')+'</span><button data-a="ke" data-i="'+i+'" data-id="'+esc(order[k])+'">✏️ عدّل</button><button data-a="kx" data-i="'+i+'" data-id="'+esc(order[k])+'">✕ امسح</button></div>'}
+if(!d.r){if(d.more===0&&L.length)return '<div class="mv">'+h+'<button class="ob" style="margin-top:10px" data-a="ka2" data-i="'+i+'">＋ نقل من أم تانية</button></div>';
+for(k=0;k<W.lit.length;k++){l=W.lit[k];n=left(l);if(n===0)continue;c+='<button class="mo" data-a="pk" data-i="'+i+'" data-id="'+esc(l[0])+'"><small>الأم</small><b>'+esc(l[1])+'</b>'+(n==null?'<span>ولادة جديدة</span>':'<span>'+n+' صغار</span><small>عمرهم '+l[3]+' يوم</small>')+'</button>'}
+return '<div class="mv" id="w'+i+'">'+h+'<div class="q">هتنقل من أنهي أم؟</div>'+(c?'<div class="mos">'+c+'</div>':'<div class="nt">مفيش أم تحتها صغار دلوقتي</div>')+'</div>'}
+var src=litBy(d.r),a=ageOf(src),have=left(src),sum=total(d),inp=function(f,t){return '<label>'+t+'<input type="number" inputmode="numeric" min="0" data-rg="'+f+'" data-i="'+i+'" value="'+esc(d[f])+'"></label>'};
+h+='<div class="src"><span>من الأم <b>'+esc(src[1])+'</b><br>'+info(src)+'</span><button data-a="cg" data-i="'+i+'">تغيير</button></div><div class="q">عايز الأمهات اللي عيالها في أنهي عمر؟</div><div class="ag">'+inp('lo','أصغر منهم لحد (يوم)')+inp('hi','أكبر منهم لحد (يوم)')+'</div><button class="go" data-a="rg" data-i="'+i+'">أوكي، اعرض الأمهات المتاحة</button>';
+if(d.a){var list=avail(d);h+='<div class="q" id="l'+i+'">'+(list.length?'الأمهات المتاحة ('+list.length+') — حدد هتنقل كام لكل أم':'مفيش أمهات في المدى ده. كبّر عدد الأيام ودوس أوكي تاني')+'</div>';
+for(k=0;k<list.length;k++){l=list[k];n=d.q[l[0]]||0;h+='<div class="av'+(n?' on':'')+'"><div class="top"><b>الأم '+esc(l[1])+'</b><span class="tag">'+diff(l,a)+'</span></div><p>'+info(l)+'</p><div class="num"><span>انقل لها</span><button data-a="kq" data-i="'+i+'" data-id="'+esc(l[0])+'" data-d="-1"'+(n?'':' disabled')+'>−</button><b>'+n+'</b><button data-a="kq" data-i="'+i+'" data-id="'+esc(l[0])+'" data-d="1"'+((have!=null&&sum>=have)||(left(l)||0)+n>=30?' disabled':'')+'>+</button></div></div>'}
+if(list.length)h+='<div class="sum">هتنقل '+sum+(have==null?'':' · هيفضل تحت الأم '+esc(src[1])+': '+(have-sum))+'</div><button class="go" data-a="ok" data-i="'+i+'"'+(sum?'':' disabled')+'>✓ تأكيد النقل</button>'}
+return '<div class="mv" id="w'+i+'">'+h+'</div>'}
+function toEl(id){var e=g(id);if(e&&e.scrollIntoView)e.scrollIntoView({block:'start'})}
+function redo(i){delete E[i];sv();draw()}
+function pick(i,id){var d=draft(i);d.r=id;d.a=null;d.q={};redo(i);toEl('w'+i)}
+function mvAct(a,i,el){var d=draft(i),id=el.getAttribute('data-id'),k;
+if(a==='cg'){d.r='';d.a=null;d.q={};d.more=1;redo(i);toEl('w'+i)}
+else if(a==='rg'){d.a=[Math.max(0,parseInt(d.lo,10)||0),Math.max(0,parseInt(d.hi,10)||0)];var ids=avail(d).map(function(l){return l[0]});for(k in d.q)if(ids.indexOf(k)<0)delete d.q[k];redo(i);toEl('l'+i)}
+else if(a==='kq'){d.q[id]=Math.max(0,(d.q[id]||0)+(+el.getAttribute('data-d')));if(!d.q[id])delete d.q[id];redo(i)}
+else if(a==='ok'){if(!total(d))return;for(k in d.q)S[i].rows.push({r:d.r,t:k,n:d.q[k]});d.r='';d.a=null;d.q={};d.more=0;redo(i);toEl('c'+i)}
+else if(a==='ka2'){d.more=1;redo(i);toEl('w'+i)}
+else if(a==='kx'||a==='ke'){if(a==='ke'){d.r=id;d.q={};var src=ageOf(litBy(id)),lo=+d.lo||0,hi=+d.hi||0;S[i].rows.forEach(function(x){if(x.r!==id)return;d.q[x.t]=(d.q[x.t]||0)+x.n;var v=ageOf(litBy(x.t))-src;lo=Math.max(lo,-v);hi=Math.max(hi,v)});d.lo=String(lo);d.hi=String(hi);d.a=[lo,hi]}
+S[i].rows=S[i].rows.filter(function(x){return x.r!==id});if(a==='kx')d.more=S[i].rows.length?0:1;redo(i);if(a==='ke')toEl('w'+i)}}
+document.addEventListener('input',function(e){var k=e.target.getAttribute('data-rg');if(k){draft(+e.target.getAttribute('data-i'))[k]=e.target.value;sv()}});
+function lit(sel,f,i,j,skip){var o='<option value="">— اختار الأم —</option>',k,l;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(f==='r'&&l[2]===0)continue;if(f==='t'&&(l[4]||l[0]===skip))continue;
 o+='<option value="'+esc(l[0])+'"'+(l[0]===sel?' selected':'')+'>الأم '+esc(l[1])+(l[2]==null?' — ولادة جديدة':' — تحتها '+l[2]+' · عمرهم '+l[3]+' يوم')+'</option>'}
 return '<select data-a="ks" data-i="'+i+'" data-j="'+j+'" data-f="'+f+'">'+o+'</select>'}
 function kitBox(i,mv){var h='',j,x,L=S[i].rows;for(j=0;j<L.length;j++){x=L[j];h+='<div class="kr"><div class="rw"><span class="lb">'+(mv?'من':'من تحت')+'</span>'+lit(x.r,'r',i,j)+'</div>'+(mv?'<div class="rw"><span class="lb">إلى</span>'+lit(x.t,'t',i,j,x.r)+'</div>':'')+
@@ -57,11 +91,11 @@ return h+'<button class="ob" data-a="ka" data-i="'+i+'">＋ '+(mv?'نقل تان
 function litBy(id){var k;for(k=0;k<W.lit.length;k++)if(W.lit[k][0]===id)return W.lit[k];return null}
 /* every line filled in, and no litter goes below zero once moves in/out and deaths are added up together */
 function kitCheckAll(){var i,j,t,s,x,bal={},used=[],a,b;for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i];if(!s||(s.st!=='K'&&s.st!=='M'))continue;
-for(j=0;j<s.rows.length;j++){x=s.rows[j];a=litBy(x.r);if(!a||(s.st==='M'&&!litBy(x.t))){E[i]='اختار الأم في كل سطر';break}if(!(x.n>0)){E[i]='حدّد العدد';break}
+for(j=0;j<s.rows.length;j++){x=s.rows[j];a=litBy(x.r);if(!a||(s.st==='M'&&!litBy(x.t))){E[i]=s.st==='M'?'كمّل النقل: اختار من أنهي أم ولأنهي أم':'اختار الأم في كل سطر';break}if(!(x.n>0)){E[i]='حدّد العدد';break}
 bal[x.r]=(bal[x.r]||0)-x.n;used.push([i,x.r]);if(s.st==='M')bal[x.t]=(bal[x.t]||0)+x.n}}
 for(i=0;i<used.length;i++){a=litBy(used[i][1]);if(a&&a[2]!=null&&a[2]+bal[a[0]]<0)E[used[i][0]]='العدد أكبر من اللي تحت الأم '+a[1]+' ('+a[2]+')'}}
 function draw(){var h='',i,t,s,b,x,n=0,last='';
-for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i]||{};b='';x='';if(s.st)n++;
+for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i]||{};b='';x='';if(s.st&&(s.st!=='M'||s.rows.length))n++;
 if(t.g!==last){last=t.g;var cn=0,j;for(j=0;j<W.tasks.length;j++)if(W.tasks[j].g===last)cn++;h+='<div class="gh"><span>'+esc(last)+'</span><span>'+cn+'</span></div>'}
 if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st==='B')x=sp(i,'a','أحياء')+sp(i,'d','نافق')}
 else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه','w');if(s.st==='W')x=sp(i,'c','عدد المفطومين')}
@@ -69,9 +103,9 @@ else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
 else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
 else if(t.k==='mate'){b=bt(i,'T','✅ تم التلقيح')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i)}
 else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','w');if(s.st==='K')x=kitBox(i,0)}
-else if(t.k==='kmove'){b=bt(i,'M','👆 عايز تنقل خلفة؟ دوس هنا','mv')+bt(i,'N','لأ، مفيش نقل النهاردة','w mvn');if(s.st==='M')x=ageBox(i)+kitBox(i,1)}
+else if(t.k==='kmove'){b=bt(i,'M','🔁 أيوه، هنقل')+bt(i,'N','لأ، مفيش','w');if(s.st==='M')x=moveBox(i)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
-h+='<div class="c'+(s.st?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
+h+='<div class="c'+(s.st&&(s.st!=='M'||s.rows.length)?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.k==='kmove'?'نقل صغار من أم لأم':t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
 g('app').innerHTML=h;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
 function res(i){var t=W.tasks[i],s=S[i];if(!s||!s.st)return null;
 if(s.st==='X')return{r:'X',tx:'لسه ⏳'};
@@ -95,7 +129,8 @@ d6=W.date.slice(2,4)+W.date.slice(5,7)+W.date.slice(8,10);t2=tk.join(';');
 L.push('RF2|'+d6+'|'+t2+'|'+hs(d6+'|'+t2));return L.join(nl)}
 function check(){var i,s,f=-1;E={};kitCheckAll();for(i=0;i<W.tasks.length;i++){s=S[i];if(!s)continue;
 if(s.st==='B'&&!(s.a+s.d>0))E[i]='حدّد عدد المواليد (أحياء / نافق)';
-if(s.st==='T'&&!s.b)E[i]='اختار رقم الذكر'}
+if(s.st==='T'&&!s.b)E[i]='اختار رقم الذكر';
+if(s.st==='M'){if(s.mv&&total(s.mv))E[i]='دوس «تأكيد النقل» الأول';else if(!s.rows.length)E[i]='كمّل النقل أو دوس «لأ، مفيش»'}}
 for(i in E){if(f<0||+i<f)f=+i}return f}
 function fb(m){var e=encodeURIComponent(m),an=/Android/i.test(navigator.userAgent),it='intent:#Intent;action=android.intent.action.SEND;type=text/plain;',web=location.protocol==='https:'||location.protocol==='http:',l='';
 l+='<a class="ob" href="https://wa.me/?text='+e+'">💬 واتساب</a>';
@@ -119,9 +154,10 @@ document.addEventListener('mousedown',function(e){if(e.target.className==='nok')
 document.addEventListener('click',function(e){if(e.target.className==='nok'&&e.target.previousElementSibling)e.target.previousElementSibling.blur()});
 document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t.getAttribute&&t.getAttribute('data-a')==='bs')t.blur()});
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
-if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,rows:[{r:'',t:'',n:1}],a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
+if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,rows:v==='M'?[]:[{r:'',t:'',n:1}],a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
 else if(a==='pk')pick(i,el.getAttribute('data-id'));
+else if(a==='cg'||a==='rg'||a==='kq'||a==='ok'||a==='ka2'||a==='kx'||a==='ke')mvAct(a,i,el);
 else if(a==='ka'){S[i].rows.push({r:'',t:'',n:1});delete E[i];sv();draw()}
 else if(a==='kr'){S[i].rows.splice(+el.getAttribute('data-j'),1);delete E[i];sv();draw()}
 else if(a==='kn'){var x=S[i].rows[+el.getAttribute('data-j')];x.n=Math.max(1,x.n+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
