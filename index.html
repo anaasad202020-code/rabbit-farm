@@ -260,7 +260,16 @@ button.cd.mg .tg{margin:10px 0 0}
 body.on-today #sync.c-n{display:none}
 .hero:empty{display:none}
 .tpn #tfb{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;overflow-x:auto}
-#tfb [hidden]{display:none!important}</style>
+#tfb [hidden]{display:none!important}#ksm .q{font-size:19px;font-weight:700;margin:14px 0 8px}#ksm button,#ksm input{font:inherit;color:var(--ink)}
+#ksm .mos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ksm .mo{min-width:0;border:2px solid var(--ln);background:var(--sf);border-radius:14px;padding:8px 4px;line-height:1.35}#ksm .mo small{display:block;font-size:12px;color:var(--mu)}#ksm .mo b{display:block;font-size:28px}#ksm .mo span{display:block;font-size:14px;font-weight:700}
+#ksm .src{display:flex;align-items:center;gap:10px;border:2px solid var(--oc);background:var(--ob);border-radius:14px;padding:10px 12px;font-size:17px;line-height:1.6;margin-top:10px}#ksm .src span{flex:1}#ksm .src button,#ksm .dn button{border:1px solid var(--ln);background:var(--sf);border-radius:10px;padding:8px 12px;font-size:14px}
+#ksm .ag{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ksm .ag label{min-width:0;font-size:14px;color:var(--mu)}#ksm .ag input,#ksm .dt input{display:block;width:100%;min-width:0;height:46px;margin-top:4px;border:2px solid var(--ln);background:var(--sf);border-radius:12px;text-align:center;font-size:18px}#ksm .dt{display:block;margin-top:10px;font-size:14px;color:var(--mu)}
+#ksm .go{width:100%;border:0;border-radius:14px;background:var(--pr);color:var(--pt);font-size:19px;font-weight:700;padding:15px;margin-top:10px}#ksm .go:disabled{opacity:.45}
+#ksm .av{border:2px solid var(--ln);background:var(--sf);border-radius:14px;padding:10px 12px;margin-top:8px}#ksm .av.on{border-color:var(--bc);background:var(--bb)}#ksm .av .top{display:flex;justify-content:space-between;align-items:center;gap:8px}#ksm .av .top b{font-size:22px}#ksm .tag{font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px;background:var(--gb);color:var(--gc);white-space:nowrap}#ksm .av p{margin:4px 0 8px}
+#ksm .num{display:flex;align-items:center;gap:10px}#ksm .num span{flex:1;font-size:15px;color:var(--mu)}#ksm .num button{width:52px;height:48px;border:2px solid var(--ln);background:var(--sf);border-radius:12px;font-size:28px;line-height:1}#ksm .num b{font-size:28px;min-width:40px;text-align:center}#ksm .num button:disabled{opacity:.3}
+#ksm .sum{margin-top:12px;background:var(--yb);color:var(--yc);border-radius:12px;padding:10px;text-align:center;font-weight:700}
+#ksm .dn{text-align:center;background:var(--gb);border:2px solid var(--gc);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:17px;line-height:1.8}
+</style>
 </head>
 <body>
 <header class="bar"><h1 id="ttl"></h1><button id="sync" class="pill c-n" data-tab="set">…</button></header>
@@ -401,7 +410,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='207';
+const VER='209';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1106,26 +1115,30 @@ const evText=e=>e.ty==='نفوق'?'نفق '+kitWord(e.n)+' من تحت الأم 
 function kitSum(r){if(!r||!Core.kitsMoved(r))return '';const p=[r.al!=null?'اتولد '+r.al:'',r.kd?'نفق '+r.kd:'',r.ko?'اتنقل منها '+r.ko:'',r.ki?'اتنقل ليها '+r.ki:''].filter(Boolean);
 return `<div class="cd"><b>🍼 ${r.wd?'المفطومين':'تحتها دلوقتي'}: ${Core.kitsNow(r)}</b><div class="mu">${p.join(' · ')}</div></div>`}
 const evRow=(e,date)=>`<div class="kev"><span>${date?fx(e.d)+' · ':''}${esc(evText(e))}</span><button type="button" class="lnk" data-act="kitdel" data-id="${esc(e.id)}">↩ إلغاء</button></div>`;
-/* v150: smart kit transfer — pick the mother, an age range, then share the kits among matching mothers */
-function ksmOpen(rid){const T=T0(),off=offSet(),open=rows('br').filter(r=>D(r.bd)!=null&&!r.wd&&(r.wc==null||r.wc==='')&&!off.has(r.m)),
-donors=open.filter(r=>Core.kitsNow(r)>0).sort((a,b)=>cmpC(a.m,b.m));
-$('#ksm')?.remove();const o=document.createElement('div');o.id='ksm';o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:22;background:var(--bg,#0f1613);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 340px';document.body.appendChild(o);
-let src=donors.find(r=>r.id===rid)||null,lo='3',hi='3',list=null;
-const age=r=>T-D(r.bd),num=(id,l,v)=>`<div class="fl"><label for="${id}">${l}</label><input id="${id}" type="number" inputmode="numeric" min="0" value="${esc(v)}"></div>`;
-const draw=()=>{let h=`<div class="cd"><div class="row mh"><b>🎯 نقل الصغار حسب العمر</b><button type="button" class="lnk" id="ksx">✕ إغلاق</button></div>`;
-if(!donors.length)h+='<p>مفيش أم تحتها صغار دلوقتي.</p>';else{h+=`<div class="fl"><label for="kss">الأم المنقول منها</label><select id="kss"><option value="">— اختار —</option>${donors.map(r=>`<option value="${esc(r.id)}"${src&&src.id===r.id?' selected':''}>الأم ${esc(r.m)} · ${Core.kitsNow(r)} صغار · عمر ${age(r)} يوم</option>`).join('')}</select></div>`;
-if(src)h+=`<p><b>تحتها ${Core.kitsNow(src)} · عمرهم ${age(src)} يوم</b></p><div class="kg">${num('kslo','أصغر منهم بحد أقصى (يوم)',lo)}${num('kshi','أكبر منهم بحد أقصى (يوم)',hi)}</div><div class="kqa"><button type="button" id="ksgo">أوكي، اعرض الأمهات المتاحة</button></div>`}
-h+='</div>';
-if(src&&list){h+=list.length?`<div class="cd"><b>الأمهات المتاحة (${list.length})</b><div class="mu" id="ksleft"></div>${list.map((r,i)=>{const d=age(r)-age(src);return `<div class="fl"><label for="ksn${i}">الأم ${esc(r.m)} · عمر صغارها ${age(r)} يوم (${d?(d>0?'أكبر ':'أصغر ')+Math.abs(d)+' يوم':'نفس العمر'}) · تحتها ${Core.kitsNow(r)||0}</label><input id="ksn${i}" data-i="${i}" class="ksn" type="number" inputmode="numeric" min="0" placeholder="0"></div>`}).join('')}<div class="kqa"><button type="button" id="ksok">✔ تأكيد النقل</button></div></div>`:'<div class="cd">مفيش أمهات في المدى ده. وسّع المدى وجرّب تاني.</div>'}
-o.innerHTML=h;const q=s=>o.querySelector(s);q('#ksx').onclick=()=>{o.remove();render()};
-if(q('#kss'))q('#kss').onchange=e=>{src=donors.find(r=>r.id===e.target.value)||null;list=null;draw()};
-if(q('#ksgo'))q('#ksgo').onclick=()=>{lo=q('#kslo').value;hi=q('#kshi').value;const a=age(src);list=open.filter(r=>r.id!==src.id&&r.m!==src.m&&age(r)>=a-(+lo||0)&&age(r)<=a+(+hi||0)).sort((x,y)=>Math.abs(age(x)-a)-Math.abs(age(y)-a)||cmpC(x.m,y.m));draw()};
-const counts=()=>[...o.querySelectorAll('.ksn')].map(x=>[list[x.dataset.i],Number(x.value||0)]),left=()=>{const e=q('#ksleft');if(e){const s=counts().reduce((t,c)=>t+c[1],0),h=Core.kitsNow(src);e.textContent=s>h?`⚠️ كتبت ${s} وتحتها ${h} بس`:`هتنقل ${s} · هيفضل تحت الأم ${src.m}: ${h-s}`}};
-o.querySelectorAll('.ksn').forEach(x=>{x.oninput=left;x.onchange=left});left();
-if(q('#ksok'))q('#ksok').onclick=()=>{const c=counts().filter(c=>c[1]!==0),s=c.reduce((t,c)=>t+c[1],0);if(!c.length)return toast('اكتب العدد قدام أم واحدة على الأقل');if(c.some(c=>!Number.isInteger(c[1])||c[1]<0))return toast('العدد لازم يكون رقم صحيح');if(s>Core.kitsNow(src))return toast('تحت الأم '+src.m+' '+Core.kitsNow(src)+' بس');
-const done=[],undo=()=>{for(const id of done.slice().reverse())kitRemove(id);render()};
-for(const[t,n]of c){const id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),err=kitAdd({id,d:todayS(),ty:'نقل',n,r:src.id,m:src.m,tr:t.id,tm:t.m});if(err){undo();return toast(err)}done.push(id)}
-o.remove();render();toast('اتنقل '+kitWord(s)+' ✓',undo)}};
+/* v208: نقل الصغار بنفس تصميم صفحة العامل: الأم ← مدى العمر ← أوكي ← توزيع العدد */
+function ksmOpen(rid){const T=T0(),off=offSet();
+$('#ksm')?.remove();const o=document.createElement('div');o.id='ksm';o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:22;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 340px';document.body.appendChild(o);
+const age=r=>T-D(r.bd),now=r=>Core.kitsNow(r)||0,get=id=>byId('br').get(id),all=()=>rows('br').filter(r=>D(r.bd)!=null&&!r.wd&&(r.wc==null||r.wc==='')&&!off.has(r.m));
+let src=all().find(r=>r.id===rid&&now(r)>0)?rid:'',lo='3',hi='3',rg=null,qty={},day=todayS(),done=[];
+const draw=anchor=>{const open=all(),S0=src&&get(src);let h='<div class="row mh"><b>🔁 نقل صغار من أم لأم</b><button type="button" class="lnk" data-k="close">✕ إغلاق</button></div>';
+for(const d of done)h+=`<div class="dn"><span>✅ من الأم <b>${esc(d.m)}</b></span>${d.to.map(t=>`<div><b>${t.n}</b> للأم <b>${esc(t.m)}</b></div>`).join('')}<button type="button" data-k="undo" data-i="${done.indexOf(d)}">↩ إلغاء</button></div>`;
+if(!S0){const L=open.filter(r=>now(r)>0).sort((a,b)=>cmpC(a.m,b.m));h+='<div class="q">هتنقل من أنهي أم؟</div>'+(L.length?`<div class="mos">${L.map(r=>`<button type="button" class="mo" data-k="pick" data-id="${esc(r.id)}"><small>الأم</small><b>${esc(r.m)}</b><span>${now(r)} صغار</span><small>عمرهم ${age(r)} يوم</small></button>`).join('')}</div>`:'<div class="cd">مفيش أم تحتها صغار دلوقتي.</div>')}
+else{const a=age(S0),have=now(S0);h+=`<div class="src"><span>من الأم <b>${esc(S0.m)}</b><br>تحتها <b>${have}</b> صغار · عمرهم <b>${a}</b> يوم</span><button type="button" data-k="change">تغيير</button></div><div class="q">عايز الأمهات اللي عيالها في أنهي عمر؟</div><div class="ag"><label>أصغر منهم لحد (يوم)<input type="number" inputmode="numeric" min="0" data-f="lo" value="${esc(lo)}"></label><label>أكبر منهم لحد (يوم)<input type="number" inputmode="numeric" min="0" data-f="hi" value="${esc(hi)}"></label></div><button type="button" class="go" data-k="range">أوكي، اعرض الأمهات المتاحة</button>`;
+if(rg){const L=open.filter(r=>r.id!==S0.id&&r.m!==S0.m&&age(r)>=a-rg[0]&&age(r)<=a+rg[1]).sort((x,y)=>Math.abs(age(x)-a)-Math.abs(age(y)-a)||cmpC(x.m,y.m)),ids=new Set(L.map(r=>r.id));for(const k in qty)if(!ids.has(k))delete qty[k];
+const sum=Object.values(qty).reduce((t,n)=>t+n,0);h+=`<div class="q" id="ksl">${L.length?'الأمهات المتاحة ('+L.length+') — حدد هتنقل كام لكل أم':'مفيش أمهات في المدى ده. كبّر عدد الأيام ودوس أوكي تاني'}</div>`;
+for(const r of L){const n=qty[r.id]||0,d=age(r)-a;h+=`<div class="av${n?' on':''}"><div class="top"><b>الأم ${esc(r.m)}</b><span class="tag">${d?(d>0?'أكبر ':'أصغر ')+'بـ '+Math.abs(d)+' يوم':'نفس العمر'}</span></div><p>تحتها <b>${now(r)}</b> صغار · عمرهم <b>${age(r)}</b> يوم</p><div class="num"><span>انقل لها</span><button type="button" data-k="q" data-id="${esc(r.id)}" data-d="-1"${n?'':' disabled'}>−</button><b>${n}</b><button type="button" data-k="q" data-id="${esc(r.id)}" data-d="1"${sum>=have||now(r)+n>=30?' disabled':''}>+</button></div></div>`}
+if(L.length)h+=`<div class="sum">هتنقل ${sum} · هيفضل تحت الأم ${esc(S0.m)}: ${have-sum}</div><label class="dt">تاريخ النقل<input type="date" data-f="day" max="${todayS()}" value="${esc(day)}"></label><button type="button" class="go" data-k="ok"${sum?'':' disabled'}>✓ تأكيد النقل</button>`}}
+const y=o.scrollTop;o.innerHTML=h;o.scrollTop=y;if(anchor){const e=o.querySelector(anchor);if(e)e.scrollIntoView({block:'start'})}};
+o.oninput=e=>{const f=e.target.dataset.f;if(f==='lo')lo=e.target.value;else if(f==='hi')hi=e.target.value;else if(f==='day')day=e.target.value};
+o.onclick=e=>{const el=e.target.closest('[data-k]');if(!el)return;const k=el.dataset.k,id=el.dataset.id;
+if(k==='close'){o.remove();render();profRefresh();return}
+if(k==='pick'){src=id;rg=null;qty={};o.scrollTop=0;return draw()}
+if(k==='change'){src='';rg=null;qty={};return draw()}
+if(k==='range'){rg=[Math.max(0,parseInt(lo,10)||0),Math.max(0,parseInt(hi,10)||0)];return draw('#ksl')}
+if(k==='q'){qty[id]=Math.max(0,(qty[id]||0)+Number(el.dataset.d));if(!qty[id])delete qty[id];return draw()}
+if(k==='undo'){const d=done[+el.dataset.i];for(const x of d.ids.slice().reverse()){const er=kitRemove(x);if(er)return toast(er);d.ids.pop()}done.splice(+el.dataset.i,1);return draw()}
+if(k==='ok'){const S0=get(src),ids=[],to=[];for(const t in qty){const r=get(t),x='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),er=kitAdd({id:x,d:day||todayS(),ty:'نقل',n:qty[t],r:S0.id,m:S0.m,tr:r.id,tm:r.m});if(er){for(const i of ids.reverse())kitRemove(i);return toast(er)}ids.push(x);to.push({m:r.m,n:qty[t]})}
+done.push({m:S0.m,ids,to});src='';rg=null;qty={};o.scrollTop=0;toast('اتنقل ✓');draw()}};
 draw()}
 /* apply one movement (validated against the CURRENT data) and keep it in the log */
 function kitAdd(ev){const off=offSet(),e=Core.kitCheck(ev,brGet,T0(),off);if(e)return e;const x=Core.kitEffect(ev,brGet,1);if(x.err)return x.err;for(const r of x.recs)put('br',r);put('kl',ev);return ''}
@@ -1145,13 +1158,13 @@ return `<div class="khq"><div class="khqt"><span>${title}</span><em class="${n||
 tile=(k,i,l,c)=>`<button type="button" class="kht ${c}" data-act="khgo" data-k="${k}"><i>${i}</i>${l}</button>`;
 return `<div id="khubx"><div class="khg">${stat(lit.reduce((s,l)=>s+l.n,0),'صغار تحت الأمهات','a')}${stat(sum('نفوق'),'نفق النهاردة','r')}${stat(sum('نقل'),'اتنقل النهاردة','b')}</div>
 <h3>سؤال النهاردة</h3>${ask('death','KitNoDeath','نفوق','🕊 فيه صغار نفقت؟')}
-<h3>تسجيل جديد</h3><div class="khg">${tile('death','🕊','سجّل نفوق','r')}${tile('move','🔁','سجّل نقل','b')}${tile('age','🎯','نقل حسب العمر','a')}</div>
+<h3>تسجيل جديد</h3><div class="khg" style="grid-template-columns:1fr 1fr">${tile('death','🕊','سجّل نفوق','r')}${tile('age','🔁','نقل صغار','b')}</div>
 <h3>آخر الحركات</h3><div class="cd">${L.length?L.slice(0,15).map(e=>evRow(e,1)).join(''):'<div class="mu">لسه مفيش حركات متسجلة.</div>'}</div></div>`}
 function kitHubDraw(){if(khOpen())$('#shb').innerHTML=kitHubHTML()}
 function kitHub(){if(!ready)return;FS={kit:1,y:scrollY};KF=null;$('#sht').textContent='🍼 متابعة الخلفة';$('#shb').innerHTML=kitHubHTML();showSheet()}
 function kitHubGo(k){if(k==='age'){closeSheet();return ksmOpen()}khub=true;kitOpenForm(k)}
 function kitUndo(k){S.cfg={...S.cfg,[k==='death'?'KitNoDeath':'KitNoMove']:0};qc();S.v++;notifSoon();const y=scrollY;render();keepY(y);kitHubDraw();toast('رجع السؤال ✓')}
-function kitOpenForm(k,r){if(!ready)return;if(r&&!Core.kitLitters(view(),S.cfg,T0()).some(l=>l.rid===r&&(k!=='move'||l.n>0))){r='';toast('البطن دي مش متاحة للحركة — اختار من القايمة')}KF={k,d:todayS(),list:[{r:r||'',tr:'',n:''}],err:''};FS={kit:1,y:scrollY};$('#sht').textContent=k==='death'?'🕊 صغار نفقت':'🔁 نقل صغار من أم لأم';kitFormDraw();showSheet()}
+function kitOpenForm(k,r){if(!ready)return;if(k==='move')return ksmOpen(r);if(r&&!Core.kitLitters(view(),S.cfg,T0()).some(l=>l.rid===r&&(k!=='move'||l.n>0))){r='';toast('البطن دي مش متاحة للحركة — اختار من القايمة')}KF={k,d:todayS(),list:[{r:r||'',tr:'',n:''}],err:''};FS={kit:1,y:scrollY};$('#sht').textContent=k==='death'?'🕊 صغار نفقت':'🔁 نقل صغار من أم لأم';kitFormDraw();showSheet()}
 function kitFormDraw(){const lit=Core.kitLitters(view(),S.cfg,T0()),off=offSet();
 const opt=(sel,L)=>'<option value="">— اختار الأم —</option>'+L.map(l=>`<option value="${esc(l.rid)}"${l.rid===sel?' selected':''}>الأم ${esc(Core.cnum(l.m))} — تحتها ${l.n} · عمرهم ${l.age} يوم${off.has(l.m)?' (مستبعدة)':''}</option>`).join('');
 const from=lit.filter(l=>l.n>0),to=lit.filter(l=>!off.has(l.m)),mv=KF.k==='move';
@@ -1366,7 +1379,7 @@ const wl=x.weaned?'✓ مفطومين'+(wd!=null?' من '+sdm(wd):''):left>0?'ا
 const bg=[+r.kd?fact('🕊 نفق '+r.kd,'n'):'',+r.ki?fact('➕ جالها '+r.ki,'b'):'',+r.ko?fact('➖ اتنقل منها '+r.ko,'o'):'',x.weaned&&x.al!=null&&x.al!==x.n?fact('اتولدوا '+x.al,'n'):''].join('');
 return `<div class="klt"><button type="button" class="klo" data-open="br|${esc(x.id)}"><div class="row"><b>${mu?kitsW(x.n)+' · ':''}${ageW(x.age)}</b><span class="mu">ولادة ${sdm(x.bd)}${x.b?' · الأب '+esc(Core.cnum(x.b)):''}</span></div>
 ${x.weaned?'':`<div class="kbar k-b-${k}"><i style="width:${pct}%"></i></div>`}<div class="kwl t-${k}">${wl}</div>${bg?`<div class="kfacts">${bg}</div>`:''}</button>
-${x.weaned?'':`<div class="kqa"><button type="button" data-act="kitq" data-k="death" data-r="${esc(x.id)}">🕊 نفوق</button><button type="button" data-act="kitq" data-k="move" data-r="${esc(x.id)}">🔁 نقل</button><button type="button" data-act="ksm" data-r="${esc(x.id)}">🎯 نقل حسب العمر</button></div>`}</div>`};
+${x.weaned?'':`<div class="kqa"><button type="button" data-act="kitq" data-k="death" data-r="${esc(x.id)}">🕊 نفوق</button><button type="button" data-act="kitq" data-k="move" data-r="${esc(x.id)}">🔁 نقل</button></div>`}</div>`};
 const card=g=>{const mu=g.items.length>1,a=doe.get(g.m),b=a&&act(a)?vacOf(a,'does').b:null,
 tag=!a?'':!act(a)?fact('مستبعدة','r'):b&&b.preg?fact('🤰 عشار','o'):b&&b.untested?fact('متلقحة · مستنية الجسة','b'):'';
 return `<div class="cd kc"><div class="row mh"><span class="kwho"><b>الأم ${esc(Core.cnum(g.m))}</b>${tag}</span><span class="kn"><b>${g.n}</b> ${g.n>=3&&g.n<=10?'صغار':'صغير'}</span></div>${g.items.map(x=>litter(x,mu)).join('')}</div>`};
