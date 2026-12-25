@@ -24,7 +24,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .kr{border:1px solid #d9e2dc;border-radius:12px;padding:8px;margin-top:8px}.kr .rw:has(select){flex-wrap:wrap}.kr select{flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid #c9d6ce}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 202</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 203</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -38,7 +38,10 @@ function sp(i,f,l){var x=S[i][f]||0;return '<div class="rw"><span class="lb">'+l
 function bk(i){var s=S[i].b||'',o,j,b;if(!W.bucks.length)return '<div class="rw"><span class="lb">رقم الذكر</span><input class="bi" data-a="bs" data-i="'+i+'" value="'+esc(s)+'" enterkeyhint="done"><button type="button" class="nok">✓ أوكي</button></div>';
 o='<option value="">— اختار الذكر —</option>';for(j=0;j<W.bucks.length;j++){b=W.bucks[j];o+='<option value="'+esc(b)+'"'+(b===s?' selected':'')+'>الذكر رقم '+esc(b)+'</option>'}
 return '<div class="rw"><span class="lb">الذكر</span><select data-a="bs" data-i="'+i+'">'+o+'</select></div>'}
-function lit(sel,f,i,j,skip){var o='<option value="">— اختار الأم —</option>',k,l;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(f==='r'&&l[2]===0)continue;if(f==='t'&&(l[4]||l[0]===skip))continue;
+function inAge(i,a){var s=S[i]||{},f=parseInt(s.af,10),t=parseInt(s.at,10);return !(f>=0&&a<f)&&!(t>=0&&a>t)}
+function ageBox(i){var s=S[i],h='<div class="kr"><div class="rw"><span class="lb">عمر الصغار من</span><input type="number" inputmode="numeric" data-ag="af" data-i="'+i+'" value="'+esc(s.af||'')+'" style="width:5em"> <span class="lb">إلى</span><input type="number" inputmode="numeric" data-ag="at" data-i="'+i+'" value="'+esc(s.at||'')+'" style="width:5em"></div>',k,l,n=0;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(l[2]!=null&&inAge(i,l[3])){n++;h+='<div>الأم '+esc(l[1])+' — تحتها '+l[2]+' · '+l[3]+' يوم</div>'}}return h+(n?'':'<div>مفيش أمهات في المدى ده</div>')+'</div>'}
+document.addEventListener('change',function(e){var k=e.target.getAttribute('data-ag');if(k){S[e.target.getAttribute('data-i')][k]=e.target.value;sv();draw()}});
+function lit(sel,f,i,j,skip){var o='<option value="">— اختار الأم —</option>',k,l;for(k=0;k<W.lit.length;k++){l=W.lit[k];if(W.tasks[i].k==='kmove'&&l[0]!==sel&&l[2]!=null&&!inAge(i,l[3]))continue;if(f==='r'&&l[2]===0)continue;if(f==='t'&&(l[4]||l[0]===skip))continue;
 o+='<option value="'+esc(l[0])+'"'+(l[0]===sel?' selected':'')+'>الأم '+esc(l[1])+(l[2]==null?' — ولادة جديدة':' — تحتها '+l[2]+' · عمرهم '+l[3]+' يوم')+'</option>'}
 return '<select data-a="ks" data-i="'+i+'" data-j="'+j+'" data-f="'+f+'">'+o+'</select>'}
 function kitBox(i,mv){var h='',j,x,L=S[i].rows;for(j=0;j<L.length;j++){x=L[j];h+='<div class="kr"><div class="rw"><span class="lb">'+(mv?'من':'من تحت')+'</span>'+lit(x.r,'r',i,j)+'</div>'+(mv?'<div class="rw"><span class="lb">إلى</span>'+lit(x.t,'t',i,j,x.r)+'</div>':'')+
@@ -59,7 +62,7 @@ else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
 else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
 else if(t.k==='mate'){b=bt(i,'T','✅ تم التلقيح')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i)}
 else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','w');if(s.st==='K')x=kitBox(i,0)}
-else if(t.k==='kmove'){b=bt(i,'M','أيوه نقلت')+bt(i,'N','لأ','w');if(s.st==='M')x=kitBox(i,1)}
+else if(t.k==='kmove'){b=bt(i,'M','🍼 متابعة الخلفة — سجّل نقل')+bt(i,'N','مفيش نقل','w');if(s.st==='M')x=ageBox(i)+kitBox(i,1)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
 h+='<div class="c'+(s.st?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
 g('app').innerHTML=h;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
@@ -121,8 +124,8 @@ try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){S={}}
 g('h1').textContent='📋 مهام '+W.hd;g('h2').textContent='🗓 '+W.lab;g('h3').textContent=W.label?'🔎 '+W.label:'';g('h3').hidden=!W.label;draw()}
 function fail(t){g('app').innerHTML='<div class="c"><div class="er">'+esc(t)+'</div></div>';g('sd').disabled=true}
 function b2u(s){var b,u,i;s=s.split('-').join('+').split('_').join('/');while(s.length%4)s+='=';b=atob(s);u=new Uint8Array(b.length);for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-function dfl(a,c,x){var G={birth:'🐇 متابعة الولادة','birth-s':'🧰 تجهيز الولادة',wean:'🍼 الفطام','wean-b':'🍼 الفطام','wean-s':'🧰 تجهيز الفطام',p1:'🔍 الجسة الأولى','p1-s':'🧰 تجهيز الجسة الأولى',p2:'🔍 الجسة التانية','p2-s':'🧰 تجهيز الجسة التانية',ag:'🐰 التلقيح',rd:'🐰 التلقيح',sm:'🧰 تجهيز للتلقيح',vbuy:'🛒 المشتريات',spray:'🧴 رش الديزانون المطهر',kdeath:'🍼 متابعة الخلفة اليومية',kmove:'🍼 متابعة الخلفة اليومية'},L={vbuy:'شراء اللقاح',kdeath:'نفوق الصغار',kmove:'نقل الصغار',birth:'متابعة ولادة','birth-s':'تجهيز الولادة',wean:'فطام خلفة','wean-b':'فطام خلفة','wean-s':'تجهيز فطام خلفة',p1:'الجسة الأولى','p1-s':'تجهيز الجسة الأولى',p2:'الجسة التانية','p2-s':'تجهيز الجسة التانية',inj:'حقنة المضاد الحيوي والفيتامينات','inj-ab':'حقنة المضاد الحيوي','inj-vt':'حقنة الفيتامينات',vac:'تحصين',kin:'مراجعة القرابة',rd:'تلقيح',ag:'تلقيح من جديد',sm:'تجهيز للتلقيح',spray:'رش الديزانون المطهر'},l=(L[a]||'إجراء')+(a==='vac'?((x||'').split('-')[1]==='b'?' بكتيري':' فيروسي'):'');
-return{g:G[a]||'',k:(a==='kdeath'||a==='kmove')?a:a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done',lbl:l,who:(a==='kdeath'||a==='kmove'||a==='vbuy')?'':a==='spray'?'المزرعة':(/^bucks/.test(x||'')?'الذكر رقم ':'الأم رقم ')+c}}
+function dfl(a,c,x){var G={birth:'🐇 متابعة الولادة','birth-s':'🧰 تجهيز الولادة',wean:'🍼 الفطام','wean-b':'🍼 الفطام','wean-s':'🧰 تجهيز الفطام',p1:'🔍 الجسة الأولى','p1-s':'🧰 تجهيز الجسة الأولى',p2:'🔍 الجسة التانية','p2-s':'🧰 تجهيز الجسة التانية',ag:'🐰 التلقيح',rd:'🐰 التلقيح',sm:'🧰 تجهيز للتلقيح',vbuy:'🛒 المشتريات',spray:'🧴 رش الديزانون المطهر',kdeath:'🍼 متابعة الخلفة اليومية',ox:'💉 طلق صناعي',oxbuy:'🛒 المشتريات',kmove:'🍼 متابعة الخلفة اليومية'},L={vbuy:'شراء اللقاح',ox:'حقن طلق صناعي',oxbuy:'شراء طلق صناعي',kdeath:'نفوق الصغار',kmove:'نقل الصغار',birth:'متابعة ولادة','birth-s':'تجهيز الولادة',wean:'فطام خلفة','wean-b':'فطام خلفة','wean-s':'تجهيز فطام خلفة',p1:'الجسة الأولى','p1-s':'تجهيز الجسة الأولى',p2:'الجسة التانية','p2-s':'تجهيز الجسة التانية',inj:'حقنة المضاد الحيوي والفيتامينات','inj-ab':'حقنة المضاد الحيوي','inj-vt':'حقنة الفيتامينات',vac:'تحصين',kin:'مراجعة القرابة',rd:'تلقيح',ag:'تلقيح من جديد',sm:'تجهيز للتلقيح',spray:'رش الديزانون المطهر'},l=(L[a]||'إجراء')+(a==='vac'?((x||'').split('-')[1]==='b'?' بكتيري':' فيروسي'):'');
+return{g:G[a]||'',k:(a==='kdeath'||a==='kmove')?a:a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done',lbl:l,who:(a==='kdeath'||a==='kmove'||a==='vbuy'||a==='oxbuy')?'':a==='spray'?'المزرعة':(/^bucks/.test(x||'')?'الذكر رقم ':'الأم رقم ')+c}}
 function ex(o){if(!o||o.v!==3)return o;var r={v:2,date:o.d,lab:o.l,hd:o.h,label:o.s,bucks:o.b||[],lit:o.q||[],tasks:[]},i,t,d,e;for(i=0;i<o.t.length;i++){t=o.t[i];d=dfl(t[0],t[1],t[3]);e=t[6]||{};r.tasks.push({n:i+1,a:t[0],code:t[1],rid:t[2],x:t[3],al:t[4],txt:t[5],g:e.g!=null?e.g:d.g,k:e.k!=null?e.k:d.k,who:e.who!=null?e.who:d.who,lbl:e.lbl!=null?e.lbl:d.lbl})}return r}
 function boot(){var m,k,u;if(W){init();return}
 m=(location.hash||'').slice(1);k=m.charAt(0);
