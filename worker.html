@@ -33,7 +33,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .kr{border:1px solid #d9e2dc;border-radius:12px;padding:8px;margin-top:8px}.kr .rw:has(select){flex-wrap:wrap}.kr select{flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid #c9d6ce}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 206</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 207</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -163,9 +163,14 @@ else if(a==='kr'){S[i].rows.splice(+el.getAttribute('data-j'),1);delete E[i];sv(
 else if(a==='kn'){var x=S[i].rows[+el.getAttribute('data-j')];x.n=Math.max(1,x.n+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
 else if(a==='send')send();else if(a==='cl')g('ov').hidden=true;else if(a==='cp')cp();else if(a==='cpl')cpl(el)});
 document.addEventListener('change',function(e){var el=e.target,i;if(el.getAttribute&&el.getAttribute('data-a')==='ks'){i=+el.getAttribute('data-i');var x=S[i].rows[+el.getAttribute('data-j')];x[el.getAttribute('data-f')]=el.value;if(x.t===x.r)x.t='';delete E[i];sv();draw();return}if(el.getAttribute&&el.getAttribute('data-a')==='bs'){i=+el.getAttribute('data-i');S[i].b=el.value;delete E[i];sv();draw()}});
+/* v207: إجابات قديمة محفوظة على الموبايل (أم مابقتش في القايمة) كانت بتخلي الصفحة تطلع فاضية */
+function fix(){var i,s,k,d,lost=0,ok=function(id){return !id||!!litBy(id)};for(i in S){s=S[i];if(!s||!W.tasks[i]){delete S[i];continue}
+if(!Array.isArray(s.rows))s.rows=[];k=s.rows.length;s.rows=s.rows.filter(function(x){return x&&ok(x.r)&&ok(x.t)});if(s.rows.length<k)lost=1;if(s.st==='K'&&!s.rows.length)s.rows=[{r:'',t:'',n:1}];
+d=s.mv;if(d){if(!ok(d.r)){delete s.mv;lost=1}else{d.q=d.q||{};for(k in d.q)if(!litBy(k)){delete d.q[k];lost=1}}}}return lost}
 function init(){W.lit=W.lit||[];K='rf_w2_'+W.date+'_'+W.tasks.length+'_'+hs(W.tasks.map(function(t){return t.a+t.code+t.rid}).join('|'));
 try{S=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){S={}}
-g('h1').textContent='📋 مهام '+W.hd;g('h2').textContent='🗓 '+W.lab;g('h3').textContent=W.label?'🔎 '+W.label:'';g('h3').hidden=!W.label;draw()}
+g('h1').textContent='📋 مهام '+W.hd;g('h2').textContent='🗓 '+W.lab;g('h3').textContent=W.label?'🔎 '+W.label:'';g('h3').hidden=!W.label;
+try{var lost=fix();draw();if(lost){g('bn').hidden=false;g('bn').textContent='القايمة اتغيرت، راجع ردودك على متابعة الخلفة'}}catch(e){S={};sv();draw()}}
 function fail(t){g('app').innerHTML='<div class="c"><div class="er">'+esc(t)+'</div></div>';g('sd').disabled=true}
 function b2u(s){var b,u,i;s=s.split('-').join('+').split('_').join('/');while(s.length%4)s+='=';b=atob(s);u=new Uint8Array(b.length);for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function dfl(a,c,x){var G={birth:'🐇 متابعة الولادة','birth-s':'🧰 تجهيز الولادة',wean:'🍼 الفطام','wean-b':'🍼 الفطام','wean-s':'🧰 تجهيز الفطام',p1:'🔍 الجسة الأولى','p1-s':'🧰 تجهيز الجسة الأولى',p2:'🔍 الجسة التانية','p2-s':'🧰 تجهيز الجسة التانية',ag:'🐰 التلقيح',rd:'🐰 التلقيح',sm:'🧰 تجهيز للتلقيح',vbuy:'🛒 المشتريات',spray:'🧴 رش الديزانون المطهر',kdeath:'🍼 متابعة الخلفة اليومية',ox:'💉 طلق صناعي',oxbuy:'🛒 المشتريات',kmove:'🍼 متابعة الخلفة اليومية'},L={vbuy:'شراء اللقاح',ox:'حقن طلق صناعي',oxbuy:'شراء طلق صناعي',kdeath:'نفوق الصغار',kmove:'نقل الصغار',birth:'متابعة ولادة','birth-s':'تجهيز الولادة',wean:'فطام خلفة','wean-b':'فطام خلفة','wean-s':'تجهيز فطام خلفة',p1:'الجسة الأولى','p1-s':'تجهيز الجسة الأولى',p2:'الجسة التانية','p2-s':'تجهيز الجسة التانية',inj:'حقنة المضاد الحيوي والفيتامينات','inj-ab':'حقنة المضاد الحيوي','inj-vt':'حقنة الفيتامينات',vac:'تحصين',kin:'مراجعة القرابة',rd:'تلقيح',ag:'تلقيح من جديد',sm:'تجهيز للتلقيح',spray:'رش الديزانون المطهر'},l=(L[a]||'إجراء')+(a==='vac'?((x||'').split('-')[1]==='b'?' بكتيري':' فيروسي'):'');
