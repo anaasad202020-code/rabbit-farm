@@ -214,7 +214,7 @@ const Y=play(a,'does',[[T,br],[tt,brY],born(brY,yes,tt)]),N=play(a,'does',[[T,br
 /* v179: البكتيري مايفترضش إنها هتطلع فاضية — جرعتها تدخل الحساب لما «فاضي» يتسجل فعلًا */
 put(a,'does','b',Y.b);n=Y.b.length;
 {const long=Y.v.length>N.v.length?Y.v:N.v,short=long===Y.v?N.v:Y.v;
-long.forEach((d,i)=>{if(i<short.length)add(a,'does','v',Math.min(d,short[i]),'due',{both:true});else add(a,'does','v',d,'maybe',{if:long===Y.v?'preg':'empty'})})}}
+const G=Math.max(0,Math.round(+(c.VacGap??DEF.VacGap))||0),near=x=>Y.b.some(y=>Math.abs(y-x)<G);/* v212: الفيروسي مايتحطش أقرب من G للبكتيري المتوقع */long.forEach((d,i)=>{if(i<short.length){const m=Math.min(d,short[i]);add(a,'does','v',near(m)?Y.v[i]:m,'due',{both:true})}else if(long===Y.v||!near(d))add(a,'does','v',d,'maybe',{if:long===Y.v?'preg':'empty'})})}}
 else{const p=play(a,'does',preg?[[T,br],born(br,preg,T)]:[[T,br]]);put(a,'does','b',p.b);put(a,'does','v',p.v);n=p.b.length}
 const l=D(a.vb);if(!n&&l!=null&&l+bcy<=end)waiting++}
 out.sort((x,y)=>x.d-y.d||String(x.a.c).localeCompare(String(y.a.c),'ar',{numeric:true}));

@@ -410,7 +410,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='211';
+const VER='212';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1508,7 +1508,7 @@ $('#sht').textContent=(id?'تعديل ':'إضافة ')+NM[t];
 $('#shb').innerHTML=`${t==='br'?'<div id="stp" class="stp"></div><div id="stn" class="stn"></div><div id="injbox"></div>':''}<div id="fm">${t==='br'?kitSum(r):''}${SCHEMA[t].filter(f=>!KHID.includes(f[0])).map(f=>fieldHtml(t,f,r,!!id)).join('')}</div><div id="pv" class="pv"></div><div id="er" class="er"></div><div class="acts"><button class="btn" id="sv">حفظ</button>${id?'<button class="btn d" id="dl">حذف</button>':''}</div>`;
 showSheet();pv();if(fld)focusFld(fld)}
 function applyFlow(){if(!FS||FS.t!=='br')return;const old=FS.id?byId('br').get(FS.id):null,r=clean('br',{...collect('br'),id:FS.id||'x'}),fl=Core.brFlow(r,old,S.cfg,T0());
-for(const f of SCHEMA.br){const k=f[0],x=fl.f[k],el=document.getElementById('f_'+k);if(!el)continue;const wrap=el.closest('.fl'),off=!x.on;
+for(const f of SCHEMA.br){const k=f[0],x=fl.f[k],el=document.getElementById('f_'+k);if(!el||!x)continue;const wrap=el.closest('.fl'),off=!x.on;
 if(el.type==='hidden'){const b=wrap.querySelector('.ddb');if(b){b.disabled=off;if(off){const l=wrap.querySelector('.ddl');if(l)l.hidden=true}}}else el.disabled=off;
 wrap.classList.toggle('off',off);const hh=wrap.querySelector('.fh');if(hh)hh.textContent=off?x.why:x.hint;
 if(k==='bd'&&fl.rng.bd){el.min=F(fl.rng.bd[0]);el.max=F(fl.rng.bd[1])}if(k==='wd'&&fl.rng.wd){el.min=F(fl.rng.wd[0]);el.max=F(fl.rng.wd[1])}}
