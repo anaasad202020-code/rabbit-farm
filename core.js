@@ -19,7 +19,7 @@ const num=v=>{if(v===''||v==null)return null;const n=Number(v);return isFinite(n
 const kv=v=>num(v)||0;
 const kitsNow=r=>{const wc=num(r.wc);if(r.wd&&wc!=null)return wc;const al=num(r.al);if(al==null&&!kv(r.ki))return null;return Math.max(0,(al||0)-kv(r.kd)-kv(r.ko)+kv(r.ki))};
 const raised=r=>{const al=num(r.al);if(al==null&&!kv(r.ki))return null;return Math.max(0,(al||0)-kv(r.ko)+kv(r.ki))};
-const kitsMoved=r=>!!(r&&(kv(r.kd)||kv(r.ki)||kv(r.ko)));
+const kitsMoved=r=>!!(r&&(kv(r.kd)||kv(r.ki)||kv(r.ko))); /* v214: تفصيل عدد الصغار بعد النقل/النفوق — فاضي لو مفيش حركة */ const kitBreak=r=>{if(!kitsMoved(r))return '';const al=num(r.al)||0,n=Math.max(0,al-kv(r.kd)-kv(r.ko)+kv(r.ki)),wc=num(r.wc);return 'كان معاها '+al+(kv(r.ki)?' + اتنقل لها '+kv(r.ki):'')+(kv(r.ko)?' − اتنقل منها '+kv(r.ko):'')+(kv(r.kd)?' − نفق '+kv(r.kd):'')+' = الإجمالي '+n+(r.wd&&wc!=null&&wc!==n?' · اتفطم '+wc:'')}; 
 const D0=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const[y,m,d]=s.split('-').map(Number);if(y<1990||y>2100)return null;const t=Date.UTC(y,m-1,d),c=new Date(t);return c.getUTCMonth()===m-1&&c.getUTCDate()===d?t/864e5:null};
 /* date parsing is the hottest call (every record is parsed many times per screen): results are cached by string */
 const DC=new Map();const D=s=>{if(typeof s!=='string'||s.length!==10)return null;let v=DC.get(s);if(v!==undefined)return v;v=D0(s);if(DC.size>60000)DC.clear();DC.set(s,v);return v};
@@ -617,6 +617,7 @@ if(bd!=null){const age=T-bd,p=[];
 p.push(T===o.wean?'الفطام النهاردة':T>o.wean?'موعد الفطام فات '+by(T-o.wean):'قدامها '+dys(o.wean-T)+' وتفطم ('+F(o.wean)+')');
 const need=[];if(!has(r.ab))need.push('المضاد الحيوي');if(!has(r.vt))need.push('الفيتامينات');if(age<=1&&need.length)p.unshift('💉 باقي حقنة '+need.join(' و'));
 if(!hasPreg)p.push(gate?mateLine(gate,T,'جاهزة للتلقيح من جديد'):age>=c.RemateDays?'جاهزة للتلقيح من جديد':'جاهزة للتلقيح بعد '+dys(c.RemateDays-age));
+if(kitsMoved(r))p.unshift(kitBreak(r));
 return{i:'🍼',t:'والدة وبترضع — ولدت '+ago(age)+(al!=null||kv(r.ki)?' · '+kitsNow(r)+' صغير حي':''),n:p.join(' · '),k}}
 const n=T-d;
 if(r.r1===P&&r.r2===L2)return{i:'🤰',t:'حامل — متلقحة '+ago(n)+' (يوم '+n+' من '+c.GestationDays+')',n:dueW(o.exp,T,'الولادة')+(T>=o.exp?' — تابعها':' ('+F(o.exp)+')'),k};
@@ -672,7 +673,7 @@ const wasM=new Map(av.hide.filter(x=>x.kind==='vac').map(x=>[x.a.c,x.was]));
 for(const a of S.does||[]){if(!a)continue;if(!act(a)){out.set(a.c,['x']);continue}
 const t=[],cs=CS.get(a.c);
 if(cs){let p=false,n=false,m=false;for(const x of cs.cyc){if(D(x.r.bd)!=null)n=true;else if(x.r.r1===P)p=true;else m=true}
-if(n)t.push('nurse');if(p)t.push('preg');if(m)t.push('mated');if(n&&p)t.push('both');if(cs.flags.length)t.push('wean-b');t.push(cs.sev==='u'?'urgent':cs.sev==='s'?'soon':'calm')}
+/* v213: حامل / مرضعة / حامل ومرضعة مجموعات منفصلة، الأم تتعد في واحدة بس */if(n&&!p)t.push('nurse');if(p&&!n)t.push('preg');if(m)t.push('mated');if(n&&p)t.push('both');if(cs.flags.length)t.push('wean-b');t.push(cs.sev==='u'?'urgent':cs.sev==='s'?'soon':'calm')}
 const k=kd.get(a.c);
 if(k==='first')t.push('ready','first');else if(k==='empty'||k==='abort'||k==='birth'){t.push('ready','again');if(k==='empty')t.push('empty');if(k==='abort')t.push('abort')}else if(k==='young')t.push('young');
 else if(k==='vac'){const w=wasM.get(a.c);if(w==='empty'||w==='abort')t.push(w)}
@@ -687,4 +688,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
