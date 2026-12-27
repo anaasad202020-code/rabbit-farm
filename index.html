@@ -413,8 +413,8 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='223';
-const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
+const VER='224';
+const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R2=n=>Math.round(n*100)/100,nf=n=>R2(n).toLocaleString('en-US'),money=n=>n==null?'—':nf(n)+' ج.م',pc=n=>n==null?'—':Math.round(n*100)+'%';
@@ -489,7 +489,7 @@ const idbGet=id=>new Promise((res,rej)=>{const q=IDB.transaction('kv').objectSto
 const readRange=t=>new Promise((res,rej)=>{const q=IDB.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound(t+'-',t+'-\uffff'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const SM={ok:['✓ محفوظ','g'],busy:['… جارٍ الحفظ','y'],loc:['محفوظ على الجهاز فقط','n'],err:['⚠ تعذّر الحفظ','r']};
 function setSt(k,m){if(k==='loc'&&!IDB)k='err';tr('الحالة ← '+k+(m?' ('+m+')':''));cur=k;note=m||'';document.documentElement.classList.toggle('sv',k==='busy');const p=$('#sync');p.textContent=m||SM[k][0];p.className='pill c-'+SM[k][1]}
-function applyDoc(d){if(d.id==='cfg'){S.cfg={...DEF,...d.cfg}}else if(S.ch[d.k]&&Number.isInteger(d.n)&&d.n>=0&&d.n<5000){const a=S.ch[d.k];while(a.length<=d.n)a.push([]);a[d.n]=Array.isArray(d.rows)?d.rows:[]}}
+function applyDoc(d){if(d.id==='cfg'){S.cfg=cfgSane({...DEF,...d.cfg})}else if(S.ch[d.k]&&Number.isInteger(d.n)&&d.n>=0&&d.n<5000){const a=S.ch[d.k];while(a.length<=d.n)a.push([]);a[d.n]=Array.isArray(d.rows)?d.rows:[]}}
 const stamp=id=>{const r=Math.max(Date.now(),Math.floor(revs[id]||0)+1)+Math.random()*.5;revs[id]=r;return r};
 const noteDoc=d=>{revs[d.id]=Math.max(revs[d.id]||0,d.rev||0);const k=d.id==='cfg'?'cfg':d.k;(known[k]=known[k]||new Map()).set(d.id,d.rev)};
 const chunksFromDocs=docs=>{const c=[];for(const d of docs){const n=d.n;if(!Number.isInteger(n)||n<0||n>=5000)continue;while(c.length<=n)c.push([]);c[n]=Array.isArray(d.rows)?d.rows:[]}return c.length?c:[[]]};
@@ -518,7 +518,7 @@ if(k!==WK&&Date.now()-o.at<15000)continue;
 for(const x of o.it){if(!x||typeof x.id!=='string'||!S.ch[x.t])continue;
 if(x.k==='d'){if(locate(x.t,x.id)){memDel(x.t,x.id);recOp(x.t,x.id,{k:'d'});n++}}
 else if(x.r&&typeof x.r==='object'){const r=Core.clean(x.t,x.r);r.id=x.id;memPut(x.t,r);recOp(x.t,x.id,{k:'p',r});n++}}
-if(o.cfg&&typeof o.cfg==='object'){S.cfg={...S.cfg,...o.cfg};qc()}
+if(o.cfg&&typeof o.cfg==='object'){S.cfg=cfgSane({...S.cfg,...o.cfg});qc()}
 if(k!==WK)localStorage.removeItem(k)}}catch(e){dg('wal replay failed: '+(e&&e.message))}
 if(n){S.v++;render();toast('استرجعت '+n+' تعديل ماكانش اتحفظ كله ✓');dg('wal replayed '+n)}}
 addEventListener('beforeunload',e=>{if(opq.size||replaceT.size||pendCfg||running.length){e.preventDefault();e.returnValue=''}});
@@ -593,13 +593,13 @@ if(rv&&rv.v){myRev=rv.v}for(const t in mirror)delete mirror[t];lastFull=Date.now
 if(ch){S.v++;if(!FS)render()}}
 const syncAll=()=>syncTables([...Object.keys(S.ch),'cfg']);
 const snapInfo=d=>d?{at:d.at,counts:Object.fromEntries(Object.keys(d.t).map(k=>[k,d.t[k].length]))}:null;
-async function autoSnap(){if(!IDB||!ready||lossWarn)return;try{const tot=curTotal();if(!tot||tot>150000)return;const day=todayS();
+async function autoSnap(){if(!IDB||!ready||lossWarn)return;try{const tot=curTotal();if(!tot)return;const day=todayS();
 let meta=null;try{meta=await idbGet('zz-auto-meta')}catch(e){}meta=meta||{id:'zz-auto-meta',k:'autometa',slots:[]};
 if(meta.slots[0]&&meta.slots[0].day===day){autoMeta=meta;return}
 const used=new Set(meta.slots.map(s=>s.slot));let slot=[0,1,2].find(i=>!used.has(i));if(slot==null)slot=meta.slots[meta.slots.length-1].slot;
 const t=Object.fromEntries(Object.keys(S.ch).map(k=>[k,rows(k).slice()])),at=new Date().toISOString();
 await idbPut({id:'zz-auto-'+slot,k:'auto',at,day,cfg:{...S.cfg},t});
-const counts=Object.fromEntries(Object.keys(t).map(k=>[k,t[k].length]));meta.slots=[{slot,day,at,counts},...meta.slots.filter(s=>s.slot!==slot)].slice(0,3);await idbPut(meta);autoMeta=meta;dg('daily safety copy '+day+' ('+tot+' rows)')}catch(e){dg('safety copy failed: '+((e&&e.message)||e))}}
+const counts=Object.fromEntries(Object.keys(t).map(k=>[k,t[k].length]));meta.slots=[{slot,day,at,counts},...meta.slots.filter(s=>s.slot!==slot)].slice(0,3);await idbPut(meta);autoMeta=meta;dg('daily safety copy '+day+' ('+tot+' rows)')}catch(e){dg('safety copy failed: '+((e&&e.message)||e));toast('⚠ نسخة الأمان اليومية ماتعملتش — خد نسخة احتياطية بنفسك')}}
 async function restoreAuto(slot){if(!IDB)return;let d;try{d=await idbGet('zz-auto-'+slot)}catch(e){d=null}if(!d||!d.t){toast('النسخة دي مش موجودة');return}
 try{await saveSnap()}catch(e){toast('تعذّر حفظ نسخة أمان للحالة الحالية');return}
 toast('جارٍ حفظ البيانات على الجهاز… ماتقفلش التطبيق');applyData({cfg:d.cfg,t:d.t});lossWarn=null;dg('restored safety copy '+d.day);render();
@@ -779,8 +779,11 @@ const mateSoon=()=>memo('ms'+todayS()+'|'+SDV(),()=>{const c=S.cfg,T=TS(),W=Math
 const kitDone=k=>{const d=k==='death',T=TS();return (Math.round(+S.cfg[d?'KitNoDeath':'KitNoMove'])||0)===T||rows('kl').some(e=>e.ty===(d?'نفوق':'نقل')&&Core.D(e.d)===T)};
 /* v153: a question still unanswered for that day goes with EVERY list sent to the worker, whatever the filter; an answered one is not sent */
 const wkAll=L=>{const KD=Core.KDQ.filter(q=>!kitDone(q.k));return{...L,KD,tot:L.tot-L.KD.length+KD.length}};
-const cmpC=(a,b)=>String(Core.cnum(a)).localeCompare(String(Core.cnum(b)),'ar',{numeric:true});
-function todayL(ts,tf,tk){const A=TA(),qok=code=>!tk||!tk.length||Core.searchOk({ids:String(code)},tk);
+const COL=new Intl.Collator('ar',{numeric:true});
+const cmpC=(a,b)=>COL.compare(String(Core.cnum(a)),String(Core.cnum(b)));
+const tkey=(a,g,tk)=>todayS()+'|'+SDV()+'|'+a+'|'+g+'|'+(tk&&tk.length?JSON.stringify(tk):'');
+function todayL(ts,tf,tk){return memo('alL'+tkey(ts,tf,tk),()=>todayL0(ts,tf,tk))}
+function todayL0(ts,tf,tk){const A=TA(),qok=code=>!tk||!tk.length||Core.searchOk({ids:String(code)},tk);
 const fc=L=>L.filter(cs=>qok(cs.m)).map(cs=>caseFilt(cs,ts,tf)).filter(Boolean),allC=A.cu.concat(A.cs),cg=!tf||gOf2(tf);
 const CU=!cg?[]:!ts?fc(A.cu):ts==='u'?fc(allC):[],CS=!cg?[]:!ts?fc(A.cs):ts==='s'?fc(allC):[];
 /* v47: «الكل» under a top box is exactly the union of every action chip under that box. red things (late vaccines, does ready to mate now) sit under عاجل, yellow things (soon vaccines, does ready soon) under قريب */
@@ -797,7 +800,7 @@ const KD=(!ts||ts==='u')&&(!tf||tf==='kits')&&qok('متابعة الخلفه ن�
 const VB=vbOrd()&&(!tf||tf==='vbuy')&&(!ts||ts==='u')&&qok('شراء لقاح بكتيري فيروسي مزرعة')?[vbOrd()]:[];
 return{VB,KD,SP,CU:byM(CU,x=>x.m),CS:byM(CS,x=>x.m),VA:VA.slice().sort((x,y)=>(x.t==='does'?0:1)-(y.t==='does'?0:1)||cmpC(x.a.c,y.a.c)),KN:byM(KN,x=>x.r.m),RD:byM(RD,x=>x.a.c),AG:byM(AG,x=>x.a.c),SM:byM(SM,x=>x.a.c),vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length+SP.length+KD.length+VB.length}}
 /* v46: ONE number for everything: how many numbered tasks the share message holds for (top box, action chip, search). The top boxes, the action chips and «المعروض» all use it, and they are re-counted on every tap (no refresh needed) */
-const itemsN=(a,g,tk)=>Core.viewItems(todayL(a,g,tk),TS(),{}).length;
+const itemsN=(a,g,tk)=>memo('alN'+tkey(a,g,tk),()=>Core.viewItems(todayL(a,g,tk),TS(),{}).length);
 /* v158: the action row follows the top row: a chip shows only when it has work under the chosen top box (الكل always shows); if the chosen chip has no work left it falls back to الكل */
 const tfLive=(g,s)=>!g||itemsN(s,g,null)>0||todayL(s,g,null).tot>0;
 function updCounts(){if(tf&&!tfLive(tf,ts)){tf='';document.querySelectorAll('[data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===''))}document.querySelectorAll('#kp3 [data-ts]').forEach(b=>{const x=b.querySelector('b');if(x)x.textContent=itemsN(b.dataset.ts,tf,null)});document.querySelectorAll('#tfb [data-tf]').forEach(b=>{const g=b.dataset.tf,n=itemsN(ts,g,null),f=TF.find(y=>y[0]===g);b.hidden=!tfLive(g,ts);b.innerHTML=esc(f?f[1]:'')+(n?'<small>'+n+'</small>':'')})}
@@ -838,21 +841,25 @@ const rows=d.items.length?d.items.flatMap((t,i)=>{const ls=shWrap(cx,String(t).r
 if(d.gs&&(i===0||d.gs[i]!==d.gs[i-1])){let k=0;for(let j=i;j<d.items.length&&d.gs[j]===d.gs[i];j++)k++;r.push({hd:d.gs[i],c:k,h:100,ls:[],n:0})}
 r.push({n:i+1,ls,h:Math.max(2*R,ls.length*LH)+36});return r}):[{n:0,ls:['✅ مفيش إجراءات مطلوبة'],h:2*R+36}];
 const H1=70+Math.round(1.4*60)+(d.label?60:0)+(d.items.length?70:0)+40,FT=110;
-const bh=rows.reduce((a,r)=>a+r.h,0),Hl=H1+bh+FT;
-/* ONE picture, as sharp as the phone's canvas allows: up to 2x (2160 px wide); a very long list is scaled down just enough to stay under the ~16M pixel canvas limit */
-const sc=Math.max(.3,Math.min(lo?.6:2,Math.sqrt(15e6/(W*Hl)),30000/Hl));
+const total=rows.reduce((a,r)=>a+r.h,0);
+/* v224: صورة واحدة زي الأول طول ما الخط يفضل مقروء؛ القايمة الطويلة جدًا تتقسم (أقصى 10 صور عشان المشاركة تقبلها) */
+const budget=Math.max(45000-H1-FT,Math.ceil(total/9.5));
+const pages=[[]];{let used=0;rows.forEach((r,i)=>{const need=r.h+(r.hd&&rows[i+1]?rows[i+1].h:0);if(used+need>budget&&pages[pages.length-1].length){pages.push([]);used=0}pages[pages.length-1].push(r);used+=r.h})}
 const out=[];
+for(let pi=0;pi<pages.length;pi++){const page=pages[pi],Hl=H1+page.reduce((a,r)=>a+r.h,0)+FT;
+/* as sharp as the phone's canvas allows: up to 2x, under the ~16M pixel canvas limit */
+const sc=Math.max(.3,Math.min(lo?.6:2,Math.sqrt(15e6/(W*Hl)),30000/Hl));
 cv.width=Math.round(W*sc);cv.height=Math.round(Hl*sc);
 cx.setTransform(sc,0,0,sc,0,0);cx.imageSmoothingEnabled=true;
 cx.direction='rtl';cx.textBaseline='middle';cx.fillStyle='#ffffff';cx.fillRect(0,0,W,Hl);
 cx.fillStyle='#0c6a53';cx.fillRect(0,0,W,H1);
 cx.fillStyle='#ffffff';cx.textAlign='right';
-{let y=20;cx.font='700 56px '+FF;cx.fillText('📋 مهام '+d.HD,W-P,y+35);y+=70;
+{let y=20;cx.font='700 56px '+FF;cx.fillText('📋 مهام '+d.HD+(pages.length>1?' ('+(pi+1)+' من '+pages.length+')':''),W-P,y+35);y+=70;
 cx.font='500 40px '+FF;cx.fillText('🗓 '+d.lab,W-P,y+30);y+=Math.round(1.4*60)-20;
 if(d.label){cx.fillText('🔎 '+d.label,W-P,y+30);y+=60}
 if(d.items.length){cx.font='700 44px '+FF;cx.fillText('المطلوب: '+d.items.length+' إجراء',W-P,y+30)}}
 let y=H1;
-for(const r of rows){
+for(const r of page){
 if(r.hd){cx.fillStyle='#e3f0e9';cx.fillRect(0,y,W,r.h);cx.fillStyle='#0c6a53';cx.textAlign='right';cx.font='700 44px '+FF;cx.fillText(r.hd+'  ('+r.c+')',W-P,y+r.h/2+2);y+=r.h;continue}
 const n=r.ls.length,fy=y+(r.h-n*LH)/2+LH/2;
 if(r.n){const cxx=W-P-R;cx.fillStyle='#bfe6d0';cx.beginPath();cx.arc(cxx,fy,R,0,Math.PI*2);cx.fill();
@@ -862,7 +869,7 @@ const tx=r.n?W-P-2*R-G:W-P;
 r.ls.forEach((l,i)=>cx.fillText(l,tx,fy+i*LH));
 cx.fillStyle='#d9e2dc';cx.fillRect(P,y+r.h-1,W-2*P,2);y+=r.h}
 cx.fillStyle='#5f7066';cx.textAlign='center';cx.font='500 36px '+FF;cx.fillText('🐇 Rabbit Farm',W/2,y+FT/2);
-out.push(await new Promise(res=>lo?cv.toBlob(res,'image/jpeg',.85):cv.toBlob(res,'image/png')));
+out.push(await new Promise(res=>lo?cv.toBlob(res,'image/jpeg',.85):cv.toBlob(res,'image/png')));}
 return out}
 let shP=null,shPk='';const SHL={k:'',b:null,u:[],h:[]};
 /* lo=1: the light picture used by the two previews (1x JPEG). Its old pictures stay alive a while so a preview left on screen never goes blank; the share always uses the full 2x PNG */
@@ -918,7 +925,7 @@ SHS={kind,sel:[],pv:0,pvn:0};FS={shr:1,y:scrollY};shxRender();showSheet()}
 async function shxGo(){if(!SHS)return;const c=shxCalc(),kind=SHS.kind;SHX=c.sel.slice();SHS=null;closeSheet();
 try{await(kind==='img'?shareDay():shareTasksFile())}finally{SHX=[]}}
 async function shareDay(){dropT();const txt=shText();
-try{const c=await shImgs(),fs=c.b.map((b,i)=>new File([b],'rabbit-tasks.png',{type:'image/png'}));
+try{const c=await shImgs(),fs=c.b.map((b,i)=>new File([b],c.b.length>1?'rabbit-tasks-'+(i+1)+'.png':'rabbit-tasks.png',{type:'image/png'}));
 if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});return}}catch(e){if(e&&e.name==='AbortError')return;dg('image share failed: '+((e&&e.message)||e))}
 try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
 let cp=0;try{await navigator.clipboard.writeText(txt);cp=1}catch(e){}
@@ -1026,7 +1033,10 @@ const r=Wk.get(tt+'|'+L[0].id)||L[0],f=vk==='b'?'vb':'vv';if(r[f]&&D(r[f])>=D(da
 if(it.a==='rd'||it.a==='ag'){if(it.r!=='T')return fail('نتيجة غير متوقعة');const b=o.b!=null?String(o.b):String(it.v||'');row.ed='mate';row.b=b;row.rs='تلقيح بالذكر '+(b||'؟');
 const L=byNum('does',it.code);if(L.length!==1)return fail(L.length?'في أكتر من أم بنفس الرقم':'الأم مش موجودة في القطيع');
 if(!b)return fail('اختار رقم الذكر');if(!codes('bucks')[b])return fail('الذكر ده مش موجود في القطيع');
-{const w=mateWarn(L[0].c);if(w)row.w.push(w)}return mk('br',null,clean('br',{m:L[0].c,b,d:date}),true)}
+{const w=mateWarn(L[0].c);if(w)row.w.push(w)}const nw=clean('br',{m:L[0].c,b,d:date});
+/* v224: نفس الذكر مرتين في نفس الرسالة يبان في المعاينة */
+{const pending=[...Wk.values()].filter(x=>x&&x.b===b&&!byId('br').has(x.id)),re=Core.buckRestErr(nw,pending,S.cfg);if(re)return fail(re+' — اختار ذكر تاني')}
+return mk('br',null,nw,true)}
 if(it.a==='vbuy'){if(it.r!=='Y')return fail('نتيجة غير متوقعة');row.lb='شراء اللقاح';row.rs='تم الشراء';const o=vbOrd();
 if(!o||'o'+o.id!==it.rid)return dup(o?'مهمة الشراء اتعدّلت بعد ما اتبعتت — لو اشتريت أكدها بنفسك':'الشراء متأكد قبل كده أو المهمة اتلغت');
 row.rs='تم الشراء — '+[o.bac>0?'بكتيري '+o.bac+' سم':'',o.vir>0?'فيروسي '+o.vir+' سم':''].filter(Boolean).join(' + ');
@@ -1204,7 +1214,9 @@ const vxList=()=>{const c=S.cfg,T=TS(),br=rows('br'),out=[];for(const a of rows(
 const mateCard=(x,LN,old,n0,sv)=>{const soon=sv==='gs';sv='g';const hasN=!!(LN&&LN.length),A=hasN?LN.map((it,q)=>[it,n0+q]):[];return `<button type="button" class="cd mg sv-${sv}" data-act="newbr" data-m="${esc(x.a.c)}"><div class="row mh"><b>الأم ${esc(Core.cnum(x.a.c))}</b><span class="ch c-${SVH[sv][1]}">${soon?'🟢 هتجهز قريب':'🟢 جاهزة للتلقيح'}</span></div><div class="mb">${acl(A)}${x.defer?'<div class="mu">⏸ التحصين البكتيري متأجل لبعد الولادة</div>':''}${x.vacd&&!soon?'<div class="mu">🐰 لقّحها بعد الراحة من التحصين البكتيري</div>':''}${old&&!hasN?`<div class="mu">${old.replace(/^\s*·\s*/,'').replace(/ — اضغط لتسجيل تلقيح$/,'')}</div>`:''}<div class="tg"><span>🐰 تسجيل تلقيح</span></div></div></button>`};
 function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),fullCs=x=>A.cases.find(y=>y.m===x.m)||x,tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
 const L0=todayL(ts,tf,tk),{CU,CS,VA,KN,RD,AG,SM,SP,KD,VB}=L0;
-const SR=Core.viewRows(L0,TS(),shOpts()),gx=(ty,code,f)=>SR.filter(i=>i.ty===ty&&i.code===Core.cnum(code)&&(!f||f(i)));
+const SR=Core.viewRows(L0,TS(),shOpts()),SX=new Map(),gx=(ty,code,f)=>{const L=SX.get(ty+'|'+Core.cnum(code))||[];return f?L.filter(f):L.slice()};
+/* v224: فهرس لبنود الشاشة بدل ما ندوّر فيها كلها لكل كارت */
+for(const i of SR){const k=i.ty+'|'+i.code;let l=SX.get(k);if(!l)SX.set(k,l=[]);l.push(i)}
 let cn0=1;const sec=(ti,L,fn,g,lf)=>{let n=cn0;const P=L.map(x=>{const s=n;n+=lf(x).length;return[x,s]});cn0=n;return L.length?`<h3>${ti} <small>${L.length}</small></h3>${P.slice(0,tl).map(([x,s])=>fn(x,s)).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}${g&&L.length>20&&!tf&&!ts&&!tk.length?`<button class="lnk" data-go="${g}">فتحها في «التناسل»</button>`:''}`:''};
 const lC=x=>gx('d',x.m,i=>i.ord<6),lV=x=>gx(x.t==='does'?'d':'b',x.a.c,i=>i.ord===6),lK=x=>gx('k'+Core.cnum(x.r.b),x.r.m,i=>i.ord===7),lM=o=>x=>gx('d',x.a.c,i=>i.ord===o),lSP=x=>SR.filter(i=>i.a==='spray');
 const tot=itemsN(ts,tf,tk),any=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length+SP.length+KD.length+VB.length;
@@ -1557,6 +1569,7 @@ function quickSpray(){const old=S.cfg.SprayLast||0,y0=scrollY;S.cfg={...S.cfg,Sp
 toast('تم تسجيل الرش ✓',()=>{S.cfg={...S.cfg,SprayLast:old};qc();S.v++;notifSoon();render()})}
 function saveCfg(el){const k=el.dataset.cfg,pct=/Pct$/.test(k);let v=Number(el.value);
 if(el.value===''||!isFinite(v)||v<0||(pct&&v>100)||(!pct&&!ZOK.has(k)&&/Days$|Age$|Cycle$/.test(k)&&v<1)){toast('قيمة غير صالحة');return render()}
+if(v>cfgMax(k)){toast('رقم كبير جدًا (أقصى '+cfgMax(k)+')');return render()}
 if(pct)v/=100;const nc={...S.cfg,[k]:v};if(nc.PoorRatePct>nc.GoodRatePct){toast('نسبة الضعيف لازم تكون أقل من الممتاز');return render()}
 S.cfg=nc;qc();S.v++;notifSoon();toast('تم حفظ الإعداد ✓');render()}
 async function shareFile(name,mime,text,title){const f=new File([text],name,{type:mime});
@@ -1593,7 +1606,7 @@ function snapCard(){const s=hasSnap;if(!s)return'';const n=Object.values(s.count
 return `<div class="cd"><b>🛟 نسخة أمان قبل آخر استرجاع</b><div class="mu">${esc(w)} · ${n} سجل</div></div><div class="acts"><button class="btn s" data-act="rsnap">استرجاع نسخة الأمان دي</button></div>`}
 function saveAllCfg(){const nc={...S.cfg};
 for(const el of document.querySelectorAll('[data-cfg]')){const k=el.dataset.cfg,pct=/Pct$/.test(k);let v=Number(el.value);
-if(el.value===''||!isFinite(v)||v<0||(pct&&v>100)||(!pct&&!ZOK.has(k)&&/Days$|Age$|Cycle$/.test(k)&&v<1)||(ZOK.has(k)&&!Number.isInteger(v))){const f=CFGL.find(x=>x[0]===k)||CFGE.find(x=>x[0]===k);toast('قيمة غير صالحة: '+(f?f[1]:k));return}nc[k]=pct?v/100:v}
+if(el.value===''||!isFinite(v)||v<0||(pct&&v>100)||(!pct&&!ZOK.has(k)&&/Days$|Age$|Cycle$/.test(k)&&v<1)||(ZOK.has(k)&&!Number.isInteger(v))){const f=CFGL.find(x=>x[0]===k)||CFGE.find(x=>x[0]===k);toast('قيمة غير صالحة: '+(f?f[1]:k));return}if(v>cfgMax(k)){const f=CFGL.find(x=>x[0]===k)||CFGE.find(x=>x[0]===k);toast('رقم كبير جدًا: '+(f?f[1]:k)+' (أقصى '+cfgMax(k)+')');return}nc[k]=pct?v/100:v}
 if(nc.PoorRatePct>nc.GoodRatePct){toast('نسبة الضعيف لازم تكون أقل من الممتاز');return}
 if(nc.MinWeanDays>nc.WeaningAge){toast('أقل مدة للفطام لازم تكون أقل من أو تساوي سن الفطام');return}
 if(nc.MaxBirthDays<nc.GestationDays){toast('أقصى مدة للولادة لازم تكون أكبر من أو تساوي مدة الحمل');return}
