@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c6a53"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rabbit Farm">
 <title>Rabbit Farm</title>
@@ -413,7 +413,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='221';
+const VER='223';
 const{D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -626,7 +626,7 @@ if(gen!==bootGen)return;
 lossWarn=null;if(IDB){const L=lastGet();if(L&&L.t){const bad=[];for(const t in L.t)if((rawCnt[t]||0)<L.t[t])bad.push({t,was:L.t[t],now:rawCnt[t]||0});if(bad.length){lossWarn=bad;dg('DATA LOWER THAN LAST SAVE: '+bad.map(x=>x.t+' '+x.was+'->'+x.now).join(', '))}}
 if(!lossWarn){const L2=L&&L.t?L:{t:{}};for(const t in S.ch)L2.t[t]=rawCnt[t]||0;L2.at=Date.now();lastSet(L2)}}
 bootStep='render';ready=true;slow=false;bootMs=Date.now()-t0;dg('boot ok '+bootMs+'ms | on disk: '+cntStr(rawCnt)+' | skipped '+skipTotal()+' | v'+VER);S.v++;render();setSt(IDB?'loc':'err');walReplay();fixDoe21();try{caches.keys().then(k=>dg('caches: '+k.join(', ')))}catch(e){}
-setTimeout(()=>{autoSnap();dvUpload()},4000)}
+setTimeout(()=>{autoSnap()},4000)}
 /* v129: الأم 21 اتسجّل لها تحصين بكتيري بالغلط يوم 2026-12-21 — يتلغي مرة واحدة بس، ومش بيلمس أي تاريخ تاني ولا أي حيوان تاني */
 function fixDoe21(){const K='rf_fix_d21';try{if(localStorage.getItem(K)||!IDB||!rows('does').length)return;
 for(const a of rows('does').filter(x=>Core.cnum(x.c)==='21'&&x.vb==='2026-12-21')){const n={...a};delete n.vb;put('does',n);dg('doe 21: removed the mistaken bacterial date 2026-12-21');setTimeout(()=>toast('اتلغى تسجيل التحصين البكتيري للأم 21 ✓'),1500)}
@@ -1468,7 +1468,7 @@ function earlyV(){return `<h3>🔔 التنبيهات المبكرة (ولادة
 function setV(){const ts=Object.keys(S.ch).map(t=>[t,rows(t).length]);const kb=Math.round(JSON.stringify(Object.keys(S.ch).map(t=>rows(t))).length/1024);
 const tx=cur==='ok'?'كل البيانات محفوظة على الجهاز وعلى حسابك.':cur==='busy'?'جارٍ الحفظ…':cur==='loc'?'كل البيانات محفوظة على جهازك وتشتغل بدون إنترنت. خد نسخة احتياطية كل فترة وابعتها لنفسك.':'تعذّر الحفظ — نزّل نسخة احتياطية الآن.';
 return sprayInfo()+`<h3>الحفظ والنسخ الاحتياطي</h3><div class="cd"><b>${tx}</b><div class="mu">${ts.map(([t,n])=>NM[t]+': '+n).join(' · ')} · حوالي ${kb} كيلوبايت</div></div>
-<div class="acts"><button class="btn" data-act="bk">نسخة احتياطية</button><label class="btn s" for="rf">استرجاع من ملف</label></div><div id="rsi">${rsiH}</div>${snapCard()}${autoCard()}${dvCard()}
+<div class="acts"><button class="btn" data-act="bk">نسخة احتياطية</button><label class="btn s" for="rf">استرجاع من ملف</label></div><div class="acts"><button class="btn" data-act="bksend">📤 ابعت النسخة (واتساب / ماسنجر)</button></div><div id="rsi">${rsiH}</div>${snapCard()}${autoCard()}
 ${notifV()}${sfxV()}${earlyV()}<h3>الإعدادات</h3>${CFGL.map(([k,l,u])=>{const p=/Pct$/.test(k);return `<div class="fl"><label>${l} (${u})</label><input type="number" inputmode="decimal" min="0" step="any" data-cfg="${k}" value="${p?Math.round(S.cfg[k]*100):S.cfg[k]}"></div>`}).join('')}<button class="btn" style="width:100%;margin-bottom:10px" data-act="svc">حفظ الإعدادات</button><button class="btn s" data-act="rst">استرجاع القيم الافتراضية</button>${traceV()}<h3>عن التطبيق</h3><div class="cd"><b>النسخة ${VER}</b><div class="mu">آخر نسخة احتياطية: ${(()=>{const a=bkAge();return a?new Date(a.l).toLocaleDateString('ar-EG-u-nu-latn'):'لسه'})()}</div></div><div class="acts"><button class="btn s" data-act="upd">تحديث التطبيق</button><button class="btn s" data-act="rawbk">نسخة طوارئ</button></div><div class="acts"><button class="btn s" data-act="fupd">تحديث إجباري (لو التحديث العادي ما نفعش)</button></div>`}
 function render(){const _r0=performance.now();try{return render0()}finally{const d=performance.now()-_r0;if(TRON&&d>60)tr('رسم الشاشة أخد '+Math.round(d)+'ms')}}
 function render0(){try{const nd=todayS();if(nd!==dayKey){dayKey=nd;dropT()}const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;renderMain();const b2=$('#tfb');if(b2&&tfX)b2.scrollLeft=tfX;uiSave();if(pendY!=null&&ready&&!loadErr){const y=pendY;pendY=null;keepY(y)}}catch(e){dg('render failed: '+(e&&e.message));const m=document.getElementById('main');if(m)m.innerHTML=`<div class="er">⚠ حصلت مشكلة في عرض الشاشة دي</div><div class="cd"><b>بياناتك على الجهاز سليمة</b><div class="mu">جرّب تفتح شاشة تانية من تحت. لو المشكلة فضلت، خد نسخة طوارئ وابعت لي صورة الشاشة دي.</div><div class="mu">السبب: ${esc(String((e&&e.message)||e).slice(0,140))}</div></div><div class="acts"><button class="btn" data-act="rerender">إعادة المحاولة</button><button class="btn s" data-act="rawbk">نسخة طوارئ من البيانات</button></div>`}}
@@ -1566,50 +1566,15 @@ function bkAge(){try{const l=+localStorage.getItem('rf_bk')||0;return l?{l,d:Mat
 function skipWarn(){const n=skipTotal();return n?`<div class="er">⚠ ${n} سجل تالف اتخطّى عرضه (لسه موجود على الجهاز).</div>`:''}
 function bkWarn(){const n=['does','bucks','br','sales','exp'].reduce((a,t)=>a+rows(t).length,0);if(n<5)return'';const a=bkAge();if(a&&a.d<14)return'';
 return `<div class="cd"><b>⚠ ${a?'آخر نسخة احتياطية من '+a.d+' يوم':'لسه ما أخدتش نسخة احتياطية'}</b><div class="mu">خد نسخة عشان بياناتك تفضل في أمان لو حصل أي حاجة للتليفون.</div></div><div class="acts"><button class="btn" data-act="bk">نسخة احتياطية الآن</button></div>`}
+/* v223: Chrome في أندرويد مش بيشارك ملفات json، فالإرسال بيتم كملف txt بنفس المحتوى، والاسترجاع بيقبله عادي */
+async function sendBackup(){const s=JSON.stringify({v:1,at:new Date().toISOString(),cfg:S.cfg,t:Object.fromEntries(Object.keys(S.ch).map(t=>[t,rows(t)]))});
+const f=new File([s],'rabbit-farm-backup-'+todayS()+'.txt',{type:'text/plain'});
+if(!(navigator.canShare&&navigator.canShare({files:[f]}))){toast('المتصفح ده مش بيدعم الإرسال — هننزّلها ملف بدل كده');return doBackup()}
+try{await navigator.share({files:[f],title:'نسخة احتياطية - Rabbit Farm'});try{localStorage.setItem('rf_bk',String(Date.now()))}catch(e){}toast('تم تجهيز النسخة ✓')}
+catch(e){if(!e||e.name!=='AbortError')toast('تعذّر الإرسال — استخدم زرار «نسخة احتياطية»')}}
 async function doBackup(){const s=JSON.stringify({v:1,at:new Date().toISOString(),cfg:S.cfg,t:Object.fromEntries(Object.keys(S.ch).map(t=>[t,rows(t)]))});
 const r=await shareFile('rabbit-farm-backup-'+todayS()+'.json','application/json',s,'نسخة احتياطية - Rabbit Farm');
 if(r===1){try{localStorage.setItem('rf_bk',String(Date.now()))}catch(e){}toast('تم تجهيز النسخة الاحتياطية ✓')}else if(r===0)toast('تعذّر تصدير النسخة')}
-/* v219: رفع نسخة احتياطية تلقائي على جوجل درايف كل يوم (عن طريق سكريبت في حساب صاحب المزرعة) */
-const dvG=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},dvS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function dvKey(){let k=dvG('rf_dvk');if(!k){k=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');dvS('rf_dvk',k)}return k}
-function dvScript(){return `const KEY='${dvKey()}';
-function doPost(e){
-  try{
-    const b=JSON.parse(e.postData.contents);
-    if(b.key!==KEY||!/^\\d{4}-\\d{2}-\\d{2}$/.test(b.day)||!JSON.parse(b.data).t) return out(false);
-    const it=DriveApp.getFoldersByName('Rabbit Farm Backups');
-    const dir=it.hasNext()?it.next():DriveApp.createFolder('Rabbit Farm Backups');
-    const name='rabbit-farm-backup-'+b.day+'.json';
-    const same=dir.getFilesByName(name);
-    if(same.hasNext()) same.next().setContent(b.data); else dir.createFile(name,b.data,'application/json');
-    const all=[], f=dir.getFiles();
-    while(f.hasNext()){const x=f.next(); if(x.getName().indexOf('rabbit-farm-backup-')===0) all.push(x);}
-    all.sort((a,c)=>c.getName().localeCompare(a.getName())).slice(30).forEach(x=>x.setTrashed(true));
-    return out(true);
-  }catch(err){return out(false);}
-}
-function out(ok){return ContentService.createTextOutput(JSON.stringify({ok:ok}));}
-function allow(){DriveApp.getRootFolder();}
-`}
-let dvBusy=false;
-async function dvUpload(manual){const url=dvG('rf_dvu'),day=todayS();
-if(!url){if(manual)toast('الصق لينك السكريبت واحفظه الأول');return}
-if(dvBusy||!ready||lossWarn||!curTotal()||(!manual&&dvG('rf_dvd')===day))return;
-if(!navigator.onLine){if(manual)toast('مفيش إنترنت دلوقتي');return}
-dvBusy=true;const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
-try{const data=JSON.stringify({v:1,at:new Date().toISOString(),cfg:S.cfg,t:Object.fromEntries(Object.keys(S.ch).map(t=>[t,rows(t)]))});
-const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:dvKey(),day,data}),signal:ctl.signal});
-if(!(await r.json()).ok)throw new Error('refused');
-dvS('rf_dvd',day);dvS('rf_bk',String(Date.now()));dvS('rf_dve','');if(manual)toast('اترفعت على جوجل درايف ✓')}
-catch(e){dvS('rf_dve',day);dg('drive backup failed '+(e&&e.message));if(manual)toast('الرفع ما نجحش — راجع اللينك وخطوات السكريبت')}
-finally{clearTimeout(tm);dvBusy=false;const c=document.getElementById('dvst');if(c)c.textContent=dvState()}}
-function dvState(){const d=dvG('rf_dvd');if(!dvG('rf_dvu'))return 'لسه ما اتظبطش';return (d?'آخر رفع ناجح: '+d:'لسه مفيش رفع ناجح')+(dvG('rf_dve')?' · ⚠ آخر محاولة فشلت':'')}
-const dvCard=()=>`<h3>☁ رفع تلقائي على جوجل درايف</h3><div class="cd"><b id="dvst">${dvState()}</b><div class="mu">بيرفع نسخة كل يوم أول ما تفتح التطبيق والنت شغال.</div></div>
-<details class="cd"><summary>خطوات الإعداد (مرة واحدة)</summary><ol><li>دوس «انسخ الكود».</li><li>افتح script.google.com واعمل New project.</li><li>امسح المكتوب، الصق الكود، واحفظ.</li><li>Deploy ← New deployment ← Web app.</li><li>Execute as: Me — Who has access: Anyone.</li><li>وافق على الصلاحيات (لو ظهر تحذير: Advanced ثم Go to).</li><li>انسخ اللينك اللي آخره exec والصقه هنا.</li></ol></details>
-<div class="acts"><button class="btn s" data-act="dvcopy">انسخ الكود</button></div>
-<div class="fg"><label for="dvu">لينك السكريبت</label><input id="dvu" type="url" dir="ltr" value="${esc(dvG('rf_dvu'))}"></div>
-<div class="acts"><button class="btn" data-act="dvsave">احفظ وارفع دلوقتي</button></div>`;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)dvUpload()});addEventListener('online',()=>dvUpload());
 let pend=null,rsiH='';
 /* v221: خانة اختيار الملف ثابتة بره الصفحة، ورسالة التأكيد محفوظة، عشان التحديث اللي بيحصل بعد الرجوع من شاشة الملفات ما يضيّعش الاختيار */
 const RF=document.createElement('input');RF.type='file';RF.id='rf';RF.hidden=true;document.body.appendChild(RF);
@@ -1674,9 +1639,7 @@ if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabl
 if(a==='newbr'){openForm('br',null,{m:el.dataset.m},FLD.buck);return}
 if(a==='retry')return retryBoot();if(a==='reload')return location.reload();if(a==='rerender'){render();return}if(a==='rawbk')return rawBackup();if(a==='nosave'){loadErr=null;render();return}if(a==='upd')return updateApp();if(a==='fupd')return forceUpdate();if(a==='svc')return saveAllCfg();if(a==='nf')return enableNotif();if(a==='nt')return notifyDue(1);if(a==='ics')return exportIcs();if(a==='shr')return shareApp();if(a==='ins')return installApp();
 if(a==='bk')return doBackup();
-if(a==='dvcopy'){navigator.clipboard.writeText(dvScript()).then(()=>toast('اتنسخ الكود ✓')).catch(()=>toast('تعذّر النسخ'));return}
-if(a==='dvsave'){const u=$('#dvu').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('اللينك لازم يبدأ بـ https://script.google.com وآخره exec');return}
-dvS('rf_dvu',u);dvS('rf_dvd','');dvS('rf_dve','');$('#dvst').textContent=dvState();if(u)dvUpload(1);return}
+if(a==='bksend')return sendBackup();
 if(a==='autores'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة تانية للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return restoreAuto(+el.dataset.slot)}
 if(a==='lossok'){lossWarn=null;const L2={t:rowsNow(),at:Date.now()};lastSet(L2);dg('loss warning dismissed by user');render();return}
 if(a==='rsnap'){if(!el.dataset.arm){el.dataset.arm='1';el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent='استرجاع نسخة الأمان دي'},3000);return}return restoreSnap()}
