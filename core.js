@@ -264,7 +264,7 @@ if(ev.ty==='نفوق')out.push(kset(s,'kd',kv(s.kd)+n));else{const t=get(ev.tr);
 return{recs:out}}
 /* the two standing daily questions (same objects every time, so merged lists never double them) */
 /* v203: أمهات تمّت InduceDay يوم من التلقيح ولسه ما ولدتش ولا اتحقنت طلق (لحد أسبوع بعدها) */
-function oxList(S,c,T){const off=offDoes(S),N=+c.InduceDay||0;if(!N)return[];return(S.br||[]).filter(r=>{if(!r||!has(r.m)||has(r.bd)||has(r.ox)||r.r1===E||r.r2===AB||isDone(r)||off.has(r.m))return false;const d=D(r.d);return d!=null&&T-d>=N&&T-d<=N+7})}
+function oxList(S,c,T){const off=offDoes(S),N=+c.InduceDay||0;if(!N)return[];const last=new Map();for(const r of S.br||[]){const d=r&&D(r.d);if(d!=null&&d<=T&&!(last.get(r.m)>=d))last.set(r.m,d)}return(S.br||[]).filter(r=>{if(!r||!has(r.m)||has(r.bd)||has(r.ox)||r.r1===E||r.r2===AB||isDone(r)||off.has(r.m))return false;const d=D(r.d);return d!=null&&d===last.get(r.m)&&T-d>=N&&T-d<=N+7})}
 const maxBd=(r,c)=>has(r.ox)?Math.max(c.MaxBirthDays,(+c.InduceDay||0)+3):c.MaxBirthDays;
 const KDQ=[{k:'death'}];
 function kin(r,M,B){const d=M[r.m],b=B[r.b];if(!d||!b)return'';const X=d.gf||'',Y=d.gm||'',Z=b.gf||'',A=b.gm||'';
@@ -293,7 +293,7 @@ const early=[];for(const x of cl)for(const f of x.flags)early.push({...f,m:x.m})
 const sd=Math.round(+c.SprayDays)||0,sl=Math.round(+c.SprayLast)||0;let spray=null;
 if(sd>0){const never=sl<=0,nx=never?T:sl+sd,k=never||T>=nx?'r':T>=nx-(+c.AlertWindow||0)?'y':'g';
 spray={k,never,last:never?null:sl,next:nx,days:sd,txt:never?'مطلوب تسجيل أول رش':k==='r'?(nx===T?'موعده النهاردة':'متأخر '+dys(T-nx)):k==='y'?'بعد '+dys(nx-T):''}}
-return{urgent,soon,vacs,kins,ready,again,late:vacs.filter(x=>x.p===0).length,cases:cl,cu,cs,early,spray,vbuy:vacBuy(S,c,T)}}
+return{urgent,soon,vacs,kins,ready,again,late:vacs.filter(x=>x.p===0).length,cases:cl,cu,cs,early,spray,ox:oxList(S,c,T),vbuy:vacBuy(S,c,T)}}
 function custAgg(sales){const m=Object.create(null);for(const s of sales){if(!s.cu)continue;const a=m[s.cu]||(m[s.cu]={n:0,rab:0,kg:0,paid:0,last:''});a.n++;a.rab+=num(s.n)||0;a.kg+=num(s.w)||0;a.paid+=saleTotal(s);if(s.d>a.last)a.last=s.d}return m}
 function dash(S,c,T){const ts=todayS(),Y=ts.slice(0,4),mo=+ts.slice(5,7);let rev=0,exp=0,kg=0,ry=0,ey=0,wS=0,wA=0;const yr=Object.create(null);const yy=k=>yr[k]||(yr[k]={rev:0,exp:0,kg:0});
 for(const s of S.sales){const t=saleTotal(s),w=num(s.w)||0,k=(s.d||'').slice(0,4);rev+=t;kg+=w;const o=yy(k);o.rev+=t;o.kg+=w;if(k===Y)ry+=t}
@@ -328,6 +328,7 @@ const poss=doe?'تحصينها':'تحصينه',pre=doe?'الأم كود':'الذ
 if(late.length)put('1',0,(doe?'d':'k')+'l'+late.join(),'💉',poss+' '+late.join(' و')+' متأخر',pre,plur,String(a.c),'v|'+(doe?'d':'k')+'|'+a.c);
 if(soon.length)put('2',0,(doe?'d':'k')+'s'+soon.join(),'💉',poss+' '+soon.join(' و')+' قرب',pre,plur,String(a.c),'v|'+(doe?'d':'k')+'|'+a.c)}
 {const vb=A.vbuy;if(vb){const d=F(vb.first);put('1',-1,'vbuy','🛒','مخزون اللقاح مش مكفي '+vb.N+' يوم — ناقص '+[vb.b?'بكتيري '+vb.b.buy+' سم':'',vb.v?'فيروسي '+vb.v.buy+' سم':''].filter(Boolean).join(' و'),'المهمة','المهام','شراء اللقاح','vbuy|'+d)}}
+{const ox=A.ox||[],nb=ox.filter(r=>!r.oxb).length;if(nb)put('0',-2,'oxbuy','🛒','اشتري طلق صناعي لعدد '+nb,'المهمة','المهام','شراء الطلق','oxbuy|'+nb);for(const r of ox)put('0',-1,'ox','💉','احقنها طلق صناعي','الأم كود','الأمهات',String(r.m),'ox|'+r.m)}
 {const sp=A.spray;if(sp&&(sp.k==='r'||sp.k==='y'))put(sp.k==='r'?'1':'2',5,'spray','🧴',sp.txt,'المهمة','المهام','رش الديزانون المطهر','sp|'+sp.next+'|'+sp.k)}
 for(const x of(A.kins||[])){const m=x&&x.r&&x.r.m;if(!has(m))continue;const b=has(x.r.b)?String(x.r.b):'',k=m+'|'+b;if(!seenK.has(k)){seenK.add(k);kins.push([String(m),b]);nset.add('k|'+k)}}
 for(const x of(A.ready||[])){if(x&&x.a&&has(x.a.c))put('4',0,'r','🐰','جاهزة للتلقيح','الأم كود','الأمهات',String(x.a.c),'r|'+x.a.c)}
