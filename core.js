@@ -1,15 +1,15 @@
 var Core=(function(){
 'use strict';
 const P='عشار',E='فاضي',AB='أجهضت';
-const DEF={FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,VacOrdId:0,VacOrdBac:0,VacOrdVir:0,VacOrdDays:0,VacOrdDate:0,VacOrdDone:0,VacBuyAlert:3,VacCover:30,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,VacGap:10,BacEarlyDays:20,BacToMateDays:6,InduceDay:33,KitNoDeath:0,KitNoMove:0};
+const DEF={KitMax:8,FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,VacOrdId:0,VacOrdBac:0,VacOrdVir:0,VacOrdDays:0,VacOrdDate:0,VacOrdDone:0,VacBuyAlert:3,VacCover:30,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,VacGap:10,BacEarlyDays:20,BacToMateDays:6,InduceDay:33,KitNoDeath:0,KitNoMove:0};
 const CH=250;
 /* v224: حد أقصى لخانات الأيام والساعات — رقم خيالي كان بيوقّع شاشة اليوم */
-const cfgMax=k=>/Hours$/.test(k)?8760:/(Days|Age|Cycle|Cover|Window|From|To|Gap)$/.test(k)||k==='InduceDay'?3650:Infinity;
+const cfgMax=k=>/Hours$/.test(k)?8760:/(Days|Age|Cycle|Cover|Window|From|To|Gap)$/.test(k)||k==='InduceDay'?3650:k==='KitMax'?30:Infinity;
 function cfgSane(c){for(const k in DEF){const v=Number(c[k]);if(!(isFinite(v)&&v>=0&&v<=cfgMax(k)))c[k]=DEF[k]}return c}
 const SRC=['','من المزرعة','من الخارج'];
 const AN=(s,l)=>[['c',l,'txt',1],['bd','تاريخ الميلاد/الإدخال','date'],['sl','السلالة','txt'],['s','الحالة',s],['src','المصدر',SRC],['gm','كود الأم الوالدة (الجدة)','txt'],['gf','كود الأب الوالد (الجد)','txt'],['vb','آخر تحصين بكتيري','date'],['vv','آخر تحصين فيروسي','date'],['vx','قرار التحصين البكتيري',['','v','m']],['vxd','تاريخ القرار','date'],['nt','ملاحظات','txt']];
 const SCHEMA={
-br:[['m','كود الأم','ref',1],['b','كود الذكر','ref',1],['d','تاريخ التلقيح','date',1],['tm','وقت التلقيح','time'],['r1','نتيجة الجسة الأولى',['',P,E]],['r2','نتيجة الجسة الثانية',['','لسه عشار',AB]],['bd','الولادة (الفعلي)','date'],['al','مواليد أحياء','int'],['dd','مواليد ميتة','int'],['ab','حقنة المضاد الحيوي (التاريخ)','date'],['vt','حقنة الفيتامينات (التاريخ)','date'],['ox','حقنة الطلق الصناعي (التاريخ)','date'],['oxb','شراء الطلق (التاريخ)','date'],['wd','الفطام (الفعلي)','date'],['wc','عدد المفطومين','int'],['kd','نفق أثناء الرضاعة','int'],['ki','صغار منقولة إليها','int'],['ko','صغار منقولة منها','int'],['nt','ملاحظات','txt'],['vx','قرار التحصين البكتيري',['','v','m']]],
+br:[['m','كود الأم','ref',1],['b','كود الذكر','ref',1],['d','تاريخ التلقيح','date',1],['tm','وقت التلقيح','time'],['r1','نتيجة الجسة الأولى',['',P,E]],['r2','نتيجة الجسة الثانية',['','لسه عشار',AB]],['bd','الولادة (الفعلي)','date'],['al','مواليد أحياء','int'],['dd','مواليد ميتة','int'],['ab','حقنة المضاد الحيوي (التاريخ)','date'],['vt','حقنة الفيتامينات (التاريخ)','date'],['ox','حقنة الطلق الصناعي (التاريخ)','date'],['oxb','شراء الطلق (التاريخ)','date'],['wd','الفطام (الفعلي)','date'],['wc','عدد المفطومين','int'],['kd','نفق أثناء الرضاعة','int'],['ki','صغار منقولة إليها','int'],['ko','صغار منقولة منها','int'],['kk','صغار اتسابت تحتها','int'],['nt','ملاحظات','txt'],['vx','قرار التحصين البكتيري',['','v','m']]],
 kl:[['d','التاريخ','date',1],['ty','النوع',['نفوق','نقل'],1],['r','سجل الأم','txt',1],['m','كود الأم','txt',1],['n','العدد','int',1],['tr','سجل الأم المستقبلة','txt'],['tm','كود الأم المستقبلة','txt']],
 does:AN(['نشطة','مستبعدة','نافقة'],'كود الأم'),
 bucks:AN(['نشط','مستبعد','نافق'],'كود الذكر'),
@@ -241,8 +241,11 @@ const kitOpen=r=>!!r&&D(r.bd)!=null&&(r.wd==null||r.wd==='')&&(r.wc==null||r.wc=
 const cn0=k=>{k=String(k==null?'':k).replace(/\s+/g,' ').trim();return k.replace(/^\D+/,'')||k};
 /* every litter that is still under a doe (not weaned yet). A dead/excluded doe stays as a SOURCE (her kits get moved), never a destination */
 function kitLitters(S,c,T){const off=offDoes(S),out=[];for(const r of S.br||[]){if(!kitOpen(r))continue;const bd=D(r.bd),n=kitsNow(r);if(n==null||bd>T)continue;const age=T-bd;
-if(age>c.WeaningAge+30||(n===0&&age>c.WeaningAge))continue;out.push({rid:r.id,m:r.m,n,age,off:off.has(r.m)})}
+if(age>c.WeaningAge+30||(n===0&&age>c.WeaningAge))continue;out.push({rid:r.id,m:r.m,n,age,off:off.has(r.m),kk:+r.kk||0})}
 return out.sort((a,b)=>COL.compare(cn0(a.m),cn0(b.m))||a.age-b.age)}
+/* v225: أقصى عدد تحت الأم — الزيادة «عاجل» */
+const kmax=c=>Math.max(1,Math.round(+(c&&c.KitMax))||8),kitOver=(S,c,T)=>kitLitters(S,c,T).filter(l=>l.n>Math.max(kmax(c),l.kk));
+const overNote=(S,c,T,body)=>[...kitOver(S,c,T).map(l=>'🔴 انقل '+(l.n-kmax(c))+' من تحت الأم '+cn0(l.m)),body].filter(Boolean).join('\n');
 /* get(id) -> breeding record. Returns '' when the movement is allowed */
 function kitCheck(ev,get,T,off){const n=Number(ev.n),d=D(ev.d);if(ev.ty!=='نفوق'&&ev.ty!=='نقل')return 'نوع الحركة غير معروف';
 if(d==null||d>T)return 'التاريخ غير صالح';if(!Number.isInteger(n)||n<1)return 'اكتب العدد (1 على الأقل)';
@@ -698,4 +701,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();

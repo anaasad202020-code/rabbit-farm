@@ -422,7 +422,7 @@ const T0=()=>D(todayS());
 const NM={br:'تلقيح',does:'أم',bucks:'ذكر',sales:'عملية بيع',exp:'مصروف',cust:'زبون',kl:'حركة صغار'};
 const TABS=[['today','اليوم','🔔'],['br','التناسل','🐇'],['an','القطيع','📋'],['acc','الحسابات','💰'],['set','الإعدادات','⚙️']];
 const SUBS={an:[['does','الأمهات'],['bucks','الذكور'],['kits','المواليد'],['vac','التحصينات']],acc:[['sum','الملخص'],['sales','المبيعات'],['exp','المصروفات'],['cust','الزباين']]};
-const CFGL=[['FirstTestDays','الأيام حتى الجسة الأولى (بعد التلقيح)','يوم'],['SecondTestDays','الأيام حتى الجسة الثانية','يوم'],['GestationDays','مدة الحمل','يوم'],['MaxBirthDays','أقصى مدة من التلقيح للولادة (للتحقق)','يوم'],['InduceDay','الطلق الصناعي: لو ما ولدتش، يوم كام من التلقيح','يوم'],['WeaningAge','سن الفطام (من الولادة)','يوم'],['MinWeanDays','أقل مدة بين الولادة والفطام (للتحقق)','يوم'],['RemateDays','أيام بعد الولادة لحد ما الأم تبقى جاهزة للتلقيح من جديد','يوم'],['BuckRestHours','راحة الذكر بين تلقيحتين (٠ = من غير تحقق)','ساعة'],['BacterialVaccineCycle','دورة التحصين البكتيري','يوم'],['BacVaccineFrom','التحصين البكتيري المتأجل: بعد الولادة بـ','يوم'],['BacToMateDays','تلقيح الأم الفاضية بعد التحصين البكتيري بـ (٠ = نفس اليوم)','يوم'],['ViralVaccineCycle','دورة التحصين الفيروسي','يوم'],['VacGap','أقل مدة بين البكتيري والفيروسي','يوم'],['BacEarlyDays','سقف تبكير التحصين البكتيري عن معاده (والنظام بيوازنه مع التأخير)','يوم'],['AlertWindow','نافذة التنبيه المبكر قبل الموعد','يوم'],['TargetSaleWeight','وزن البيع المستهدف','كجم'],['FirstMatingAge','سن جاهزية الأم للتلقيح الأول','يوم'],['MinAttempts','أقل عدد تلقيحات قبل التقييم','مرة'],['GoodRatePct','نسبة النجاح الممتازة','%'],['PoorRatePct','نسبة النجاح الضعيفة (للمراجعة)','%'],['SprayDays','رش الديزانون المطهر كل (٠ = متوقف)','يوم']];
+const CFGL=[['FirstTestDays','الأيام حتى الجسة الأولى (بعد التلقيح)','يوم'],['SecondTestDays','الأيام حتى الجسة الثانية','يوم'],['GestationDays','مدة الحمل','يوم'],['MaxBirthDays','أقصى مدة من التلقيح للولادة (للتحقق)','يوم'],['KitMax','أقصى عدد صغار تحت الأم (بعده يطلب النقل)','صغير'],['InduceDay','الطلق الصناعي: لو ما ولدتش، يوم كام من التلقيح','يوم'],['WeaningAge','سن الفطام (من الولادة)','يوم'],['MinWeanDays','أقل مدة بين الولادة والفطام (للتحقق)','يوم'],['RemateDays','أيام بعد الولادة لحد ما الأم تبقى جاهزة للتلقيح من جديد','يوم'],['BuckRestHours','راحة الذكر بين تلقيحتين (٠ = من غير تحقق)','ساعة'],['BacterialVaccineCycle','دورة التحصين البكتيري','يوم'],['BacVaccineFrom','التحصين البكتيري المتأجل: بعد الولادة بـ','يوم'],['BacToMateDays','تلقيح الأم الفاضية بعد التحصين البكتيري بـ (٠ = نفس اليوم)','يوم'],['ViralVaccineCycle','دورة التحصين الفيروسي','يوم'],['VacGap','أقل مدة بين البكتيري والفيروسي','يوم'],['BacEarlyDays','سقف تبكير التحصين البكتيري عن معاده (والنظام بيوازنه مع التأخير)','يوم'],['AlertWindow','نافذة التنبيه المبكر قبل الموعد','يوم'],['TargetSaleWeight','وزن البيع المستهدف','كجم'],['FirstMatingAge','سن جاهزية الأم للتلقيح الأول','يوم'],['MinAttempts','أقل عدد تلقيحات قبل التقييم','مرة'],['GoodRatePct','نسبة النجاح الممتازة','%'],['PoorRatePct','نسبة النجاح الضعيفة (للمراجعة)','%'],['SprayDays','رش الديزانون المطهر كل (٠ = متوقف)','يوم']];
 const CFGE=[['BirthAlertDays','تنبيه قبل الولادة المتوقعة بـ','يوم','هيجيلك تنبيه أصفر قبل موعد الولادة بالأيام دي، بدل ما تعرف يوم الولادة نفسه. اكتب ٠ لو مش عايز تنبيه مبكر.'],['WeanBeforeBirthDays','تنبيه فطام صغار الأم المرضعة الحامل — قبل ولادتها الجاية بـ','يوم','لو الأم لسه بترضع وانت لقّحتها من جديد: هيجيلك تنبيه تفطم صغارها لما يفضل على ولادتها الجاية الأيام دي. اكتب ٠ لإيقاف التنبيه ده.'],['VacCover','مخزون اللقاح لازم يغطي','يوم','كل يوم التطبيق بيحسب اللقاح المطلوب للمدة دي. لو المخزون (من غير مهمة الشراء اللي لسه ما اتأكدتش) مش مكفي، يظهر كارت «اشتري لقاح». اكتب ٠ لإيقافه (أقصى رقم ٩٠).']];
 const ZOK=new Set([...CFGE.map(x=>x[0]),'SprayDays','BacToMateDays']);
 const earlyHint=(k,v)=>{const G=S.cfg.GestationDays;if(k==='VacCover')return v>0&&isFinite(v)?'حاليًا المخزون لازم يغطي '+Core.dys(Math.min(90,v))+' قدّام.':'التنبيه ده متوقف دلوقتي.';return v>0&&isFinite(v)?'حاليًا التنبيه بيظهر يوم '+(G-v)+' من التلقيح (مدة الحمل '+G+' يوم).':'التنبيه ده متوقف دلوقتي.'};
@@ -808,7 +808,7 @@ const gOf2=g=>g==='p1'||g==='p2'||g==='birth'||g==='wean'||g==='inj';
 const kitL=()=>memo('al-kl'+todayS()+'|'+SDV(),()=>Core.kitLitters(view(),S.cfg,TS()));
 const TA=()=>memo('al'+todayS()+'|'+SDV(),()=>alerts(view(),S.cfg,TS()));
 /* one-tap share of a day's tasks (WhatsApp / Messenger / anything the phone offers) */
-const TSL={u:'عاجل',s:'قريب',late:'تحصين متأخر',kin:'قرابة'};
+const TSL={u:'عاجل',s:'قريب',late:'متأخر',kin:'قرابة'};
 function shBase(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.find(x=>x[0]===tf);if(f)p.push(f[1])}if(tq.trim())p.push('بحث عن '+tq.trim());return p}
 /* v110: «ضمّ معاه» — optional add-ons on top of the filter that is on screen (near-due tasks by type, or the urgent ones). SHX holds the chosen keys only while one share is being prepared. */
 let SHX=[],SHS=null;
@@ -953,11 +953,11 @@ function tasksData(){const L=shList(),o=shOpts(),d=Core.viewData(L,TS(),o),tasks
 {const ox=Core.oxList(view(),S.cfg,TS()),nb=ox.filter(r=>!r.oxb),add=t=>tasks.push({n:tasks.length+1,code:'0',rid:'0',x:'',al:null,who:'',k:'done',g:'💉 طلق صناعي',...t,lbl:WK_LBL[t.a]});
 if(nb.length)add({a:'oxbuy',x:nb.map(r=>r.id).join(','),txt:'اشتري طلق صناعي لعدد '+nb.length});
 for(const r of ox)add({a:'ox',code:Core.cnum(r.m),rid:r.id,who:'الأم رقم '+Core.cnum(r.m),txt:'احقن طلق صناعي للأم رقم '+Core.cnum(r.m)});
-if(Core.kitLitters(view(),S.cfg,TS()).length>1&&!tasks.some(t=>t.a==='kmove'))add({a:'kmove',k:'kmove',g:'🍼 متابعة الخلفة',txt:'لو هتنقل صغار سجّلها من هنا'})}
+if((Core.kitLitters(view(),S.cfg,TS()).length>1||tasks.some(t=>t.a==='birth')||Core.kitOver(view(),S.cfg,TS()).length)&&!tasks.some(t=>t.a==='kmove'))add({a:'kmove',k:'kmove',g:'🍼 متابعة الخلفة',txt:'لو هتنقل صغار سجّلها من هنا'})}
 if(!tasks.length){toast('مفيش مهام تتشارك في العرض الحالي');return null}
 /* litters the worker can pick from: [record, doe number, count now (null = born in this round), age, off] */
-let lit=[];if(tasks.some(x=>x.k==='kdeath'||x.k==='kmove')){lit=kitL().map(l=>[l.rid,Core.cnum(l.m),l.n,l.age,l.off?1:0]);const have=new Set(lit.map(l=>l[0]));for(const x of tasks)if(x.a==='birth'&&x.rid&&!have.has(x.rid))lit.push([x.rid,x.code,null,0,0])}
-return{v:2,date:F2(TS()),lab:d.lab,hd:d.HD,label:d.label,lit,tasks,bucks:rows('bucks').filter(act).map(r=>r.c).sort(cmpC)}}
+let lit=[];if(tasks.some(x=>x.k==='kdeath'||x.k==='kmove')){lit=kitL().map(l=>[l.rid,Core.cnum(l.m),l.n,l.age,l.off?1:0,l.kk]);const have=new Set(lit.map(l=>l[0]));for(const x of tasks)if(x.a==='birth'&&x.rid&&!have.has(x.rid))lit.push([x.rid,x.code,null,0,0])}
+return{v:2,date:F2(TS()),lab:d.lab,hd:d.HD,label:d.label,max:Core.kmax(S.cfg),lit,tasks,bucks:rows('bucks').filter(act).map(r=>r.c).sort(cmpC)}}
 /* v85: the same tasks as a LINK to worker.html (next to index.html). A link opens in a real browser where the phone's own share menu works; the data travels inside the link (#c=… compressed, #d=… plain). */
 const b64u=b=>{let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).split('+').join('-').split('/').join('_').replace(/=+$/,'')};
 function workerBase(){let p=location.pathname;if(!/\/$/.test(p)){const l=p.slice(p.lastIndexOf('/')+1);p=/\./.test(l)?p.slice(0,p.lastIndexOf('/')+1):p+'/'}return location.origin+p+'worker.html'}
@@ -1052,6 +1052,9 @@ if(dn!=null&&cur<dn&&!rows('kl').some(e=>e.d===date&&e.ty===(death?'نفوق':'�
 if(it.r!==(death?'K':'M')){push(0,{st:'err',er:'نتيجة غير متوقعة'});return}
 String(it.v||'').split(',').forEach((part,j)=>{const m=(death?/^([^*>]+)\*(\d{1,3})$/:/^([^*>]+)>([^*>]+)\*(\d{1,3})$/).exec(part);if(!m){push(j,{st:'err',er:'سطر غير مفهوم'});return}
 const id=(i+1)*1000+j,o=ov[id]||{},rid=m[1],tr=death?'':m[2],n=o.kn!=null?nrm(o.kn):nrm(m[death?2:3]),s=cur(rid),t=tr?cur(tr):null;
+if(tr==='='){const r0=push(j,{rs:s?'يفضلوا تحت الأم '+Core.cnum(s.m):''});if(!s){r0.st='err';r0.er='سجل الأم مش موجود في التطبيق';return}
+if(!s.bd||!Core.kitOpen(s)){r0.st='err';r0.er='سجّل ولادة الأم الأول';return}
+if((+s.kk||0)>=n)return;r0.st='ok';r0.op={t:'keep',rid,n,lb:lb+' — سيبهم تحت الأم '+Core.cnum(s.m)};r0.on=!off.has(r0.i);return}
 const row=push(j,{ed:'kit',kn:n,lb:lb+(s?' — الأم '+Core.cnum(s.m):'')+(t?' ← للأم '+Core.cnum(t.m):'')});
 const ev=clean('kl',{id:'k'+Core.impHash(P.key+'|'+id),d:date,ty:death?'نفوق':'نقل',r:rid,m:s?s.m:'',n,tr,tm:t?t.m:''});
 row.rs=s&&(death||t)?evText({...ev,n}):'';
@@ -1097,6 +1100,7 @@ const log=[],bad=[];
 for(const r of plan){const op=r.op;
 if(op.t==='cfg'){if((Math.round(+S.cfg[op.id])||0)!==op.old||(op.oid&&(Math.round(+S.cfg.VacOrdId)||0)!==op.oid)){bad.push(op.lb+' — القيمة اتغيّرت وقت المعاينة');continue}
 if(op.id==='VacOrdDone'&&+op.rec>0){const o=vbOrd();if(o)stkAdd(o.bac,o.vir)}S.cfg={...S.cfg,[op.id]:op.rec};qc();S.v++;notifSoon();log.push({t:'cfg',id:op.id,before:op.old,after:op.rec,lb:op.lb});continue}
+if(op.t==='keep'){const r0=brGet(op.rid);if(!r0){bad.push(op.lb);continue}log.push({t:'keep',rid:op.rid,before:+r0.kk||0,after:op.n,lb:op.lb});put('br',{...r0,kk:op.n});continue}
 if(op.t==='kit'){const e=byId('kl').get(op.ev.id)?'متسجلة قبل كده':kitAdd(op.ev);if(e){bad.push(op.lb+' — '+e);continue}log.push({t:'kit',id:op.ev.id,lb:op.lb});continue}
 const cur=op.isNew?null:byId(op.t).get(op.rec.id);
 if(!op.isNew&&(!cur||jst(cur)!==jst(op.old))){bad.push(op.lb+' — السجل اتعدّل وقت المعاينة');continue}
@@ -1108,6 +1112,7 @@ if(bad.length){IM.res={ok:log.length,bad};impRender();render();return}
 const y0=FS&&FS.y!=null?FS.y:scrollY;closeSheet();render();keepY(y0);toast('تم تسجيل '+log.length+' ✓',()=>impUndo(ent.id))}
 function impUndo(id){if(!ready)return;const _u0=performance.now();tr('>>> بدأ التراجع id='+id);const L=impLogGet(),e=L.find(x=>x.id===id);if(!e||e.undone){toast('الاستيراد ده اتراجع عنه قبل كده');return}
 let n=0,b=0;for(const o of e.ops.slice().reverse()){if(o.t==='cfg'){if((Math.round(+S.cfg[o.id])||0)!==o.after){b++;continue}S.cfg={...S.cfg,[o.id]:o.before||0};qc();if(o.id==='VacOrdDone'){const q=vbOrd();if(q)stkAdd(-q.bac,-q.vir)}S.v++;notifSoon();n++;continue}
+if(o.t==='keep'){const r0=brGet(o.rid);if(!r0||(+r0.kk||0)!==o.after){b++;continue}const x={...r0};if(o.before)x.kk=o.before;else delete x.kk;put('br',x);n++;continue}
 if(o.t==='kit'){if(kitRemove(o.id))b++;else n++;continue}
 const c=byId(o.t).get(o.id);if(!c||jst(c)!==jst(o.after)){b++;continue}
 if(o.before)put(o.t,o.before);else del(o.t,o.id);n++}
@@ -1134,21 +1139,26 @@ const evRow=(e,date)=>`<div class="kev"><span>${date?fx(e.d)+' · ':''}${esc(evT
 /* v208: نقل الصغار بنفس تصميم صفحة العامل: الأم ← مدى العمر ← أوكي ← توزيع العدد */
 function ksmOpen(rid){const T=T0(),off=offSet();
 $('#ksm')?.remove();const o=document.createElement('div');o.id='ksm';o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:22;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 340px';document.body.appendChild(o);
-const age=r=>T-D(r.bd),now=r=>Core.kitsNow(r)||0,get=id=>byId('br').get(id),all=()=>rows('br').filter(r=>D(r.bd)!=null&&!r.wd&&(r.wc==null||r.wc==='')&&!off.has(r.m));
+const M=Core.kmax(S.cfg),age=r=>T-D(r.bd),now=r=>Core.kitsNow(r)||0,get=id=>byId('br').get(id),all=()=>rows('br').filter(r=>D(r.bd)!=null&&!r.wd&&(r.wc==null||r.wc==='')&&!off.has(r.m));
 let src=all().find(r=>r.id===rid&&now(r)>0)?rid:'',lo='3',hi='3',rg=null,qty={},day=todayS(),done=[];
+ const suggest=()=>{const s=src&&get(src);if(!s||now(s)<=M)return;rg=[+lo,+hi];qty={};const a=age(s);let need=now(s)-M;for(const r of all().filter(r=>r.id!==s.id&&r.m!==s.m&&age(r)>=a-rg[0]&&age(r)<=a+rg[1]).sort((x,y)=>Math.abs(age(x)-a)-Math.abs(age(y)-a)||now(x)-now(y))){const k=Math.min(need,M-now(r));if(k>0){qty[r.id]=k;need-=k}}};
+ suggest();
 const draw=anchor=>{const open=all(),S0=src&&get(src);let h='<div class="row mh"><b>🔁 نقل صغار من أم لأم</b><button type="button" class="lnk" data-k="close">✕ إغلاق</button></div>';
 for(const d of done)h+=`<div class="dn"><span>✅ من الأم <b>${esc(d.m)}</b></span>${d.to.map(t=>`<div><b>${t.n}</b> للأم <b>${esc(t.m)}</b></div>`).join('')}<button type="button" data-k="undo" data-i="${done.indexOf(d)}">↩ إلغاء</button></div>`;
 if(!S0){const L=open.filter(r=>now(r)>0).sort((a,b)=>cmpC(a.m,b.m));h+='<div class="q">هتنقل من أنهي أم؟</div>'+(L.length?`<div class="mos">${L.map(r=>`<button type="button" class="mo" data-k="pick" data-id="${esc(r.id)}"><small>الأم</small><b>${esc(r.m)}</b><span>${now(r)} صغار</span><small>عمرهم ${age(r)} يوم</small>${kbk(r)}</button>`).join('')}</div>`:'<div class="cd">مفيش أم تحتها صغار دلوقتي.</div>')}
 else{const a=age(S0),have=now(S0);h+=`<div class="src"><span>من الأم <b>${esc(S0.m)}</b><br>تحتها <b>${have}</b> صغار · عمرهم <b>${a}</b> يوم${kbk(S0)}</span><button type="button" data-k="change">تغيير</button></div><div class="q">عايز الأمهات اللي عيالها في أنهي عمر؟</div><div class="ag"><label>أصغر منهم لحد (يوم)<input type="number" inputmode="numeric" min="0" data-f="lo" value="${esc(lo)}"></label><label>أكبر منهم لحد (يوم)<input type="number" inputmode="numeric" min="0" data-f="hi" value="${esc(hi)}"></label></div><button type="button" class="go" data-k="range">أوكي، اعرض الأمهات المتاحة</button>`;
-if(rg){const L=open.filter(r=>r.id!==S0.id&&r.m!==S0.m&&age(r)>=a-rg[0]&&age(r)<=a+rg[1]).sort((x,y)=>Math.abs(age(x)-a)-Math.abs(age(y)-a)||cmpC(x.m,y.m)),ids=new Set(L.map(r=>r.id));for(const k in qty)if(!ids.has(k))delete qty[k];
+if(rg){const L=open.filter(r=>r.id!==S0.id&&r.m!==S0.m&&now(r)<M&&age(r)>=a-rg[0]&&age(r)<=a+rg[1]).sort((x,y)=>Math.abs(age(x)-a)-Math.abs(age(y)-a)||cmpC(x.m,y.m)),ids=new Set(L.map(r=>r.id));for(const k in qty)if(!ids.has(k))delete qty[k];
 const sum=Object.values(qty).reduce((t,n)=>t+n,0);h+=`<div class="q" id="ksl">${L.length?'الأمهات المتاحة ('+L.length+') — حدد هتنقل كام لكل أم':'مفيش أمهات في المدى ده. كبّر عدد الأيام ودوس أوكي تاني'}</div>`;
-for(const r of L){const n=qty[r.id]||0,d=age(r)-a;h+=`<div class="av${n?' on':''}"><div class="top"><b>الأم ${esc(r.m)}</b><span class="tag">${d?(d>0?'أكبر ':'أصغر ')+'بـ '+Math.abs(d)+' يوم':'نفس العمر'}</span></div><p>تحتها <b>${now(r)}</b> صغار · عمرهم <b>${age(r)}</b> يوم${kbk(r)}</p><div class="num"><span>انقل لها</span><button type="button" data-k="q" data-id="${esc(r.id)}" data-d="-1"${n?'':' disabled'}>−</button><b>${n}</b><button type="button" data-k="q" data-id="${esc(r.id)}" data-d="1"${sum>=have||now(r)+n>=30?' disabled':''}>+</button></div></div>`}
-if(L.length)h+=`<div class="sum">هتنقل ${sum} · هيفضل تحت الأم ${esc(S0.m)}: ${have-sum}</div><label class="dt">تاريخ النقل<input type="date" data-f="day" max="${todayS()}" value="${esc(day)}"></label><button type="button" class="go" data-k="ok"${sum?'':' disabled'}>✓ تأكيد النقل</button>`}}
+for(const r of L){const n=qty[r.id]||0,d=age(r)-a;h+=`<div class="av${n?' on':''}"><div class="top"><b>الأم ${esc(r.m)}</b><span class="tag">${d?(d>0?'أكبر ':'أصغر ')+'بـ '+Math.abs(d)+' يوم':'نفس العمر'}</span></div><p>تحتها <b>${now(r)}</b> صغار · عمرهم <b>${age(r)}</b> يوم${kbk(r)}</p><div class="num"><span>انقل لها</span><button type="button" data-k="q" data-id="${esc(r.id)}" data-d="-1"${n?'':' disabled'}>−</button><b>${n}</b><button type="button" data-k="q" data-id="${esc(r.id)}" data-d="1"${sum>=have||now(r)+n>=M?' disabled':''}>+</button></div></div>`}
+const left=have-sum-M;if(left>0)h+=`<div class="sum">🔴 لسه ${left} زيادة عن ${M} ملهمش مكان</div>`;
+ if(have>Math.max(M,+get(src).kk||0))h+=`<button type="button" class="go" data-k="keep">🤱 سيبهم تحتها</button>`;
+ if(L.length)h+=`<div class="sum">هتنقل ${sum} · هيفضل تحت الأم ${esc(S0.m)}: ${have-sum}</div><label class="dt">تاريخ النقل<input type="date" data-f="day" max="${todayS()}" value="${esc(day)}"></label><button type="button" class="go" data-k="ok"${sum?'':' disabled'}>✓ تأكيد النقل</button>`}}
 const y=o.scrollTop;o.innerHTML=h;o.scrollTop=y;if(anchor){const e=o.querySelector(anchor);if(e)e.scrollIntoView({block:'start'})}};
 o.oninput=e=>{const f=e.target.dataset.f;if(f==='lo')lo=e.target.value;else if(f==='hi')hi=e.target.value;else if(f==='day')day=e.target.value};
 o.onclick=e=>{const el=e.target.closest('[data-k]');if(!el)return;const k=el.dataset.k,id=el.dataset.id;
 if(k==='close'){o.remove();render();profRefresh();return}
-if(k==='pick'){src=id;rg=null;qty={};o.scrollTop=0;return draw()}
+if(k==='pick'){src=id;rg=null;qty={};suggest();o.scrollTop=0;return draw()}
+if(k==='keep'){kitKeep(src);src='';rg=null;qty={};return draw()}
 if(k==='change'){src='';rg=null;qty={};return draw()}
 if(k==='range'){rg=[Math.max(0,parseInt(lo,10)||0),Math.max(0,parseInt(hi,10)||0)];return draw('#ksl')}
 if(k==='q'){qty[id]=Math.max(0,(qty[id]||0)+Number(el.dataset.d));if(!qty[id])delete qty[id];return draw()}
@@ -1159,6 +1169,9 @@ draw()}
 /* apply one movement (validated against the CURRENT data) and keep it in the log */
 function kitAdd(ev){const off=offSet(),e=Core.kitCheck(ev,brGet,T0(),off);if(e)return e;const x=Core.kitEffect(ev,brGet,1);if(x.err)return x.err;for(const r of x.recs)put('br',r);put('kl',ev);return ''}
 function kitRemove(id){const ev=byId('kl').get(id);if(!ev)return 'الحركة دي اتلغت قبل كده';const x=Core.kitEffect(ev,brGet,-1);if(x.err)return x.err;for(const r of x.recs)put('br',r);del('kl',id);return ''}
+function kitKeep(rid){const r=brGet(rid);if(!r)return;const old=+r.kk||0,set=v=>{const x={...brGet(rid)};if(v)x.kk=v;else delete x.kk;put('br',x);S.v++;notifSoon();render()};set(Core.kitsNow(r)||0);toast('تمام، هيفضلوا تحتها ✓',()=>set(old))}
+function kitOverCard(){if(SDV())return '';const L=Core.kitOver(view(),S.cfg,T0());if(!L.length)return '';
+ return `<h3>🔴 عاجل · متأخر: نقل صغار <small>${L.length}</small></h3><div class="cd mg sv-u">${L.map(l=>`<div class="mc vb"><div class="bt">انقل <b>${l.n-Core.kmax(S.cfg)}</b> من تحت الأم <b>${esc(Core.cnum(l.m))}</b> (تحتها ${l.n})</div><div class="kbt"><button type="button" class="tg" data-act="kitq" data-k="move" data-r="${esc(l.rid)}">رشّح أمهات وانقل</button><button type="button" class="tg kno" data-act="kitkeep" data-r="${esc(l.rid)}">سيبهم تحتها</button></div></div>`).join('')}</div>`}
 function kitCard(items,n0){const fut=!!SDV();
 const q=(it,i)=>{const k=it.a==='kdeath'?'death':'move';return `<div class="mc vb">${acl([[it,n0+i]])}${fut?'':`<div class="kbt"><button type="button" class="tg" data-act="kitopen" data-k="${k}">أيوه، سجّل</button><button type="button" class="tg kno" data-act="kitno" data-k="${k}">لأ</button></div>`}</div>`};
 return `<h3>🔴 عاجل: متابعة الخلفة اليومية <small>${items.length}</small></h3><div class="cd mg sv-u" id="kitc">${items.map(q).join('')}</div>`}
@@ -1203,8 +1216,9 @@ function todayV(){const c=S.cfg,T=TS();const A=TA();
 let dt=SDV()||todayS();try{dt=new Date(T*864e5).toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){}
 const k=(n,l,x,s)=>`<button type="button" class="k c-${x}${ts===s?' on':''}" data-ts="${s}" aria-pressed="${ts===s}"><b>${n}</b><span>${l}</span></button>`;
 try{$('#ttl').innerHTML='اليوم <small class="tdd">'+esc(dt)+'</small>'}catch(e){}
+const ko=!SDV()&&(!tf||tf==='kits')?Core.kitOver(view(),S.cfg,T0()).length:0;
 const cn={},lv={};for(const [g] of TF){cn[g]=itemsN(ts,g,null);lv[g]=tfLive(g,ts)}if(tf&&!lv[tf]){tf='';uiSave()}
-let h=`<div class="tdy"><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null),'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null),'تحصين متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}"${lv[g]?'':' hidden'} class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${oxCard()}${vbAlert()}${shareCard()}${importCard()}`;
+let h=`<div class="tdy"><div class="tpn"><div class="kp3${ts?' f':''}" id="kp3">${k(itemsN('u',tf,null)+ko,'عاجل','r','u')}${k(itemsN('s',tf,null),'قريب','y','s')}${k(itemsN('late',tf,null)+ko,'متأخر','o','late')}${k(itemsN('kin',tf,null),'قرابة','b','kin')}</div><div class="seg" id="tfb">${TF.map(([g,l])=>`<button data-tf="${g}"${lv[g]?'':' hidden'} class="${tf===g?'on':''}">${l}${cn[g]?`<small>${cn[g]}</small>`:''}</button>`).join('')}</div></div>${lossBanner()}${skipWarn()}<div class="bkw">${bkWarn()}</div>${oxCard()}${vbAlert()}${shareCard()}${importCard()}`;
 if(!rows('does').length&&!rows('bucks').length)h+=`<div class="cd" style="margin-top:14px"><b>ابدأ من هنا</b><div class="mu">1) أضف الأمهات والذكور من «القطيع».<br>2) سجّل التلقيحات من «التناسل».<br>التنبيهات هتظهر هنا تلقائيًا.</div><div class="acts"><button class="btn" data-go="an|does|">إضافة أم</button><button class="btn s" data-go="an|bucks|">إضافة ذكر</button></div></div>`;
 h+=`<div class="tsr"><div class="tq"><input id="tq" type="search" placeholder="بحث بكود الأم أو الذكر…" value="${esc(tq)}" autocomplete="off"></div><button type="button" class="tmv" data-act="khub">🍼 متابعة الخلفة</button></div><div id="tres"></div>`;
 return h+'</div>'}
@@ -1223,9 +1237,10 @@ const tot=itemsN(ts,tf,tk),any=CU.length+CS.length+VA.length+KN.length+RD.length
 let h=`<div class="rc">${tot?'المعروض: <b class="rcn">'+tot+'</b> بند':''}</div>`;
 if(!ts&&!tf){const L=vxList().filter(o=>qok(o.a.c));if(L.length)h+=`<h3>💉 هتحصّن بكتيري ولا تلقّح الأول؟ <small>${L.length}</small></h3>${L.slice(0,tl).map(o=>vxCard(o.a,o.x,true)).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}`}
 if(VB.length){const it=SR.filter(i=>i.a==='vbuy');h+=vbCard(VB[0],it,cn0);cn0+=it.length}
+const OC=!ts||ts==='u'||ts==='late'?kitOverCard():'';h+=OC;
 if(KD.length){const it=SR.filter(i=>i.a==='kdeath'||i.a==='kmove');h+=kitCard(it,cn0);cn0+=it.length}
 h+=sec('🔴 يحتاج إجراء اليوم',CU,(x,s)=>caseHtml(x,1,lC(x),s),'br||u',lC)+sec('🟡 قريب من موعده',CS,(x,s)=>caseHtml(x,1,lC(x),s),'br||s',lC)+sec('💉 تحصينات متأخرة أو قريبة',VA,(x,s)=>vacCard(x.a,x.t,x.b,x.v,lV(x),s),'an|vac|l',lV)+sec('⚠️ تنبيهات قرابة',KN,(x,s)=>brCard(x,'قرابة قريبة محتملة',true,lK(x),s),'',lK)+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,(x,s)=>mateCard(x,lM(8)(x),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(8))+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,(x,s)=>mateCard(x,lM(9)(x),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(9))+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,(x,s)=>mateCard(x,lM(10)(x),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`,s,'gs'),'',lM(10))+sec('🧴 رش الديزانون المطهر',SP,(x,s)=>sprayCard(x,lSP(x),s),'',lSP);
-if(!any)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
+if(!any&&!OC)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
 el.innerHTML=h;shFill()}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;
 return `<h3>كل الفترات</h3><div class="kp">${k('صافي الربح',money(d.net),d.net<0?'neg':'')}${k('إجمالي الإيراد',money(d.rev))}${k('إجمالي المصروفات',money(d.exp))}${k('تكلفة الكيلو (تقريبية)',money(d.cpk))}</div>
@@ -1513,7 +1528,7 @@ else if(ty==='int'||ty==='dec')inp=`<input id="${id}" type="number" inputmode="$
 else if(ty==='ref'||ty==='cu')inp=ddHtml(t,k,v,ty);
 else inp=`<input id="${id}" type="${ty==='tel'?'tel':'text'}" value="${esc(v)}" maxlength="${k==='nt'?200:60}"${edit&&k==='c'?' readonly':''}>`;
 return `<div class="fl">${lb}${inp}${t==='br'?`<div class="mu fh" id="h_${k}"></div>`:''}</div>`}
-const KHID=['kd','ki','ko','vx','vxd'];
+const KHID=['kk','kd','ki','ko','vx','vxd'];
 function collect(t){const o={};for(const f of SCHEMA[t]){const e=document.getElementById('f_'+f[0]);if(e)o[f[0]]=e.value}if((t==='br'||t==='does'||t==='bucks')&&FS&&FS.id){const o0=byId(t).get(FS.id);if(o0)for(const k of KHID)if(o0[k]!=null)o[k]=o0[k]}if(t==='sales'&&!o.cu){const n=document.getElementById('f_cu_new');if(n&&n.value.trim())o.cu=n.value.trim()}return o}
 const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 /* v59: opening an action from the today list scrolls the form straight to the field of that action (first/second test result, birth, weaning, injections) */
@@ -1639,7 +1654,7 @@ let ok=false;try{const x=$('#trtx');if(x){x.removeAttribute('readonly');x.focus(
 if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}toast(ok?'اتنسخ التقرير — الصقه في المحادثة':'اضغط مطوّلاً على النص واختار نسخ');return}
 if(a==='shlink'){if(vxList().length)return vxWarn('link');return shareTasksLink()}if(a==='vxgo'){const k=el.dataset.k;if(k==='link'){closeSheet();return shareTasksLink()}return shxOpen(k,true)};if(a==='shfile')return shxOpen('file');if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
-if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vbadd')return vbAdd();if(a==='vbcalc'){const N=vacNeed();if(vbApply(N.b.buy,N.v.buy,true))vacPatch();return}if(a==='vbok')return vbDone();if(a==='vbcancel')return vbCancel();if(a==='stkadd')return stkBtn(false);if(a==='stkset')return stkBtn(true);if(a==='vbhave')return vbHave();if(a==='vbplan')return vbPlanOpen();if(a==='vbedit'){vbo=true;go('an','vac');vbE=true;const x=$('#vneed .vbx');if(x)x.scrollIntoView({block:'center'});return}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);if(a==='oxbuy')return oxDo();if(a==='oxok')return oxDo(el.dataset.id);if(a==='kitundo')return kitUndo(el.dataset.k);if(a==='khub')return kitHub();if(a==='khgo')return kitHubGo(el.dataset.k);
+if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitkeep')return kitKeep(el.dataset.r);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vbadd')return vbAdd();if(a==='vbcalc'){const N=vacNeed();if(vbApply(N.b.buy,N.v.buy,true))vacPatch();return}if(a==='vbok')return vbDone();if(a==='vbcancel')return vbCancel();if(a==='stkadd')return stkBtn(false);if(a==='stkset')return stkBtn(true);if(a==='vbhave')return vbHave();if(a==='vbplan')return vbPlanOpen();if(a==='vbedit'){vbo=true;go('an','vac');vbE=true;const x=$('#vneed .vbx');if(x)x.scrollIntoView({block:'center'});return}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);if(a==='oxbuy')return oxDo();if(a==='oxok')return oxDo(el.dataset.id);if(a==='kitundo')return kitUndo(el.dataset.k);if(a==='khub')return kitHub();if(a==='khgo')return kitHubGo(el.dataset.k);
 if(a==='kitplus'){KF.list.push({r:'',tr:'',n:''});return kitFormDraw()}if(a==='kitrm'){KF.list.splice(+el.dataset.i,1);return kitFormDraw()}if(a==='kitsv')return kitFormSave();
 if(a==='ksm')return ksmOpen(el.dataset.r);if(a==='kitdel'){if(!el.dataset.arm){el.dataset.arm='1';el.textContent='اضغط تاني للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent='↩ إلغاء'},3000);return}const e=kitRemove(el.dataset.id);if(e){toast(e);return}const y=scrollY;render();keepY(y);profRefresh();kitHubDraw();toast('اتلغت الحركة ✓');return}
 if(a==='shpv')return shView(!shOpen);
@@ -1679,7 +1694,7 @@ let nT=0;const notifSoon=()=>{clearTimeout(nT);nT=setTimeout(()=>{notifyDue().ca
 /* The daily notification always mirrors the screen: the first one of the day rings; after you change data it is quietly updated (or taken down if nothing is due any more) — and never re-popped after you dismissed it. */
 async function notifyDue(force){if(NP()!=='granted'){if(force)toast('فعّل الإشعارات أولًا');return}
 if(!ready&&!force)return;
-const td=todayS(),nt=Core.dueNote(alerts(view(),S.cfg,T0())),body=nt.body,key=td+'|'+body;
+const td=todayS(),nt=Core.dueNote(alerts(view(),S.cfg,T0())),body=Core.overNote(view(),S.cfg,T0(),nt.body),key=td+'|'+body;
 let seen='';try{seen=localStorage.rf_nd||''}catch(e){}
 const same=seen===td||(seen.indexOf(td+'|')===0&&seen.length>td.length+1),mark=()=>{if(!force){try{localStorage.rf_nd=key}catch(e){}}};
 let reg=null,cur=[];try{reg=await navigator.serviceWorker.ready;cur=await reg.getNotifications({tag:'rf-daily'})}catch(e){}
