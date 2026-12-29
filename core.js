@@ -1,7 +1,7 @@
 var Core=(function(){
 'use strict';
 const P='عشار',E='فاضي',AB='أجهضت';
-const DEF={KitMax:8,FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,VacOrdId:0,VacOrdBac:0,VacOrdVir:0,VacOrdDays:0,VacOrdDate:0,VacOrdDone:0,VacBuyAlert:3,VacCover:30,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,VacGap:10,BacEarlyDays:20,BacToMateDays:6,InduceDay:33,KitNoDeath:0,KitNoMove:0};
+const DEF={KitMax:8,KitMate:5,FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,VacOrdId:0,VacOrdBac:0,VacOrdVir:0,VacOrdDays:0,VacOrdDate:0,VacOrdDone:0,VacBuyAlert:3,VacCover:30,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,VacGap:10,BacEarlyDays:20,BacToMateDays:6,InduceDay:33,KitNoDeath:0,KitNoMove:0};
 const CH=250;
 /* v224: حد أقصى لخانات الأيام والساعات — رقم خيالي كان بيوقّع شاشة اليوم */
 const cfgMax=k=>/Hours$/.test(k)?8760:/(Days|Age|Cycle|Cover|Window|From|To|Gap)$/.test(k)||k==='InduceDay'?3650:k==='KitMax'?30:Infinity;
@@ -186,7 +186,14 @@ return{b,v}}
 /* v185: الأم اللي تحصينها البكتيري متأجل بسبب الحمل/التلقيح (مستني بعد الولادة، أو طلعت فاضية/أجهضت) بتتحصّن الأول، والتلقيح بعد التحصين بـ BacToMateDays يوم.
    باقي الأمهات على المنطق العادي. base = اليوم العادي للتلقيح، bd = ولادة الدورة، failed = يوم التلقيح اللي طلع فاضي/أجهض. */
 const mateDays=c=>Math.max(0,Math.round(+(c.BacToMateDays??DEF.BacToMateDays))||0);
+const dry=(r,T)=>{const bd=D(r&&r.bd);return bd!=null&&!r.wd&&kitsNow(r)===0&&T-bd>1};
+/* v234: الأم اللي صغارها كلهم راحوا */
+const lost=r=>!!(r&&D(r.bd)!=null&&!r.wd&&num(r.al)!=null&&num(r.al)-kv(r.kd)-kv(r.ko)<=0),fewKits=(r,c)=>kitsNow(r)<=(c.KitMate==null?5:+c.KitMate);
 function mateGate(a,br,c,T,base,bd,failed,fresh){const Y=mateDays(c),raw=bacVac(a,br,c,T);
+if(bd!=null&&failed==null){const r=(br||[]).find(x=>x&&x.m===a.c&&D(x.bd)===bd);if(lost(r)){if(!fewKits(r,c))base=bd+c.RemateDays;else{const l=D(a.vb);
+if(l!=null&&l>=bd)return{need:false,from:l+Y,vacd:true};
+if(raw.post||raw.st[1]==='r')return{need:true,from:Math.max(T,raw.next??T)+Y,vacd:false};
+return{need:false,from:bd,vacd:false}}}}
 /* v190: ما اتلقحتش قبل كده: لو البكتيري مطلوب ياخده الأول، والتلقيح بعده بـ Y */
 if(fresh){const l=D(a.vb);if(raw.st[1]==='r'){const o=vxOf(a,br||[],c,T);if(o&&o.vx!=='v')return{need:false,from:base,vacd:false,choose:true};return{need:true,from:T+Y,vacd:false}}
 return l!=null&&l<=T&&l+Y>base?{need:false,from:l+Y,vacd:true}:{need:false,from:base,vacd:false,defer:!!raw.deferred}}
@@ -243,7 +250,7 @@ const kitOpen=r=>!!r&&D(r.bd)!=null&&(r.wd==null||r.wd==='')&&(r.wc==null||r.wc=
 const cn0=k=>{k=String(k==null?'':k).replace(/\s+/g,' ').trim();return k.replace(/^\D+/,'')||k};
 /* every litter that is still under a doe (not weaned yet). A dead/excluded doe stays as a SOURCE (her kits get moved), never a destination */
 function kitLitters(S,c,T){const off=offDoes(S),out=[];for(const r of S.br||[]){if(!kitOpen(r))continue;const bd=D(r.bd),n=kitsNow(r);if(n==null||bd>T)continue;const age=T-bd;
-if(age>c.WeaningAge+30||(n===0&&age>c.WeaningAge))continue;out.push({rid:r.id,m:r.m,n,age,off:off.has(r.m),kk:+r.kk||0})}
+if(age>c.WeaningAge+30||(n===0&&age>c.WeaningAge))continue;out.push({rid:r.id,m:r.m,n,age,dry:n===0&&age>1,off:off.has(r.m),kk:+r.kk||0})}
 return out.sort((a,b)=>COL.compare(cn0(a.m),cn0(b.m))||a.age-b.age)}
 /* v225: أقصى عدد تحت الأم — الزيادة «عاجل» */
 const kmax=c=>Math.max(1,Math.round(+(c&&c.KitMax))||8),kitOver=(S,c,T)=>kitLitters(S,c,T).filter(l=>l.n>Math.max(kmax(c),l.kk));
@@ -251,6 +258,7 @@ const overNote=(S,c,T,body)=>[...kitOver(S,c,T).map(l=>'🔴 انقل '+(l.n-kma
 /* get(id) -> breeding record. Returns '' when the movement is allowed */
 function kitCheck(ev,get,T,off){const n=Number(ev.n),d=D(ev.d);if(ev.ty!=='نفوق'&&ev.ty!=='نقل')return 'نوع الحركة غير معروف';
 if(d==null||d>T)return 'التاريخ غير صالح';if(!Number.isInteger(n)||n<1)return 'اكتب العدد (1 على الأقل)';
+const dryT=ev.ty==='نقل'&&get(ev.tr);if(dryT&&dry(dryT,d))return 'الأم '+cn0(dryT.m)+' لبنها نشف (فاضية من بعد تاني يوم ولادة) — ماينفعش تتنقل لها صغار';
 const chk=(r,m,w)=>{if(!r||r.m!==m)return 'اختار '+w;const who='الأم '+cn0(r.m);if(D(r.bd)==null)return who+' مالهاش ولادة متسجلة';if(!kitOpen(r))return who+' صغارها اتفطموا';if(d<D(r.bd))return 'التاريخ قبل ولادة '+who;return ''};
 const s=get(ev.r);let e=chk(s,ev.m,ev.ty==='نقل'?'الأم المنقول منها':'الأم');if(e)return e;
 if(n>kitsNow(s))return 'تحت الأم '+cn0(s.m)+' دلوقتي '+kitsNow(s)+' بس';
@@ -560,7 +568,7 @@ else{const r=L.r,bd=D(r.bd);
 if(r.r1===E){av=true;why='الجسة فاضي';kind='empty';since=L.d+c.FirstTestDays}
 else if(r.r2===AB){av=true;why='بعد إجهاض';kind='abort';since=L.d+c.SecondTestDays}
 /* v149: no live kits left (died / moved) = ready to mate at once */
-else if(bd!=null&&kitsNow(r)===0){av=true;why='معاش صغار تحتها — جاهزة فورًا';kind='birth';since=bd}
+else if(bd!=null&&(kitsNow(r)===0||lost(r)&&fewKits(r,c))){av=true;why=kitsNow(r)===0?'معاش صغار تحتها — جاهزة فورًا':'تحتها '+kitsNow(r)+' صغار منقولين';kind='birth';since=bd;if(lost(r))born=bd}
 else if(bd!=null){born=bd;const from=bd+c.RemateDays;if(T>=from){av=true;why='بعد الولادة بـ '+(T-bd)+' يوم';kind='birth';since=from}else{why='بعد الولادة — متاحة بعد '+(from-T)+' يوم';kind='nursing';since=from}}
 else{why='في دورة شغالة';kind='cycle'}}
 let was=kind,defer=false;
@@ -706,4 +714,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{dry,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
