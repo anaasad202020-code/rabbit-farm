@@ -116,7 +116,7 @@ if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st=
 else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه','w');if(s.st==='W')x=sp(i,'c','عدد المفطومين')}
 else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
 else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
-else if(t.k==='mate'){b=bt(i,'T','✅ تم التلقيح')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i)}
+else if(t.k==='mate'){b=bt(i,'T','✅ اتلقحت')+bt(i,'F','🚫 مش راضية','w');if(s.st==='T')x=bk(i)}
 else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','w')+'<p><small>لو كتبت هنا اللي نزلوا ميتين مع ولادة النهاردة مش هيتحسبوا مرتين</small></p>';if(s.st==='K')x=kitBox(i,0)}
 else if(t.k==='kmove'){b=bt(i,'M','🔁 أيوه، هنقل')+bt(i,'N','لأ، مفيش','w');W.lit.forEach(function(l){if(!W.tasks.some(function(q){return q.k==='birth'&&q.rid===l[0]}))x+=ask(l[0])});if(s.st==='M')x+=moveBox(i)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
@@ -128,7 +128,7 @@ if(t.k==='birth')return{r:'B'+s.a+'N'+s.d,tx:'ولدت '+s.a+(s.d?' (نافق '+
 if(t.k==='wean')return{r:'W'+s.c,tx:'تم الفطام ('+s.c+' صغار) ✅'};
 if(t.k==='p1')return s.st==='G'?{r:'G',tx:'حامل ✅'}:{r:'E',tx:'فاضية ⚠️'};
 if(t.k==='p2')return s.st==='L'?{r:'L',tx:'لسه عشار ✅'}:{r:'A',tx:'أجهضت ⚠️'};
-if(t.k==='mate')return{r:'T'+s.b,tx:'تم التلقيح (الذكر '+s.b+') ✅'};
+if(t.k==='mate'&&s.st==='F')return{r:'F',tx:'مش راضية تتلقح 🚫'};if(t.k==='mate')return{r:'T'+s.b,tx:'تم التلقيح (الذكر '+s.b+') ✅'};
 if(t.k==='kdeath'||t.k==='kmove'){if(s.st==='N')return{r:'N',tx:'لأ'};var v=[],w=[],j,x;for(j=0;j<s.rows.length;j++){x=s.rows[j];if(s.st==='K'){var z=litBy(x.r),m=x.n-Math.min(x.n,deadB(z));/* اللي نزلوا ميتين متسجلين مع الولادة */if(m<=0||(z&&z[2]==null&&born(z)===0))continue;v.push(x.r+'*'+m);w.push('الأم '+z[1]+': '+m)}else{v.push(x.r+'>'+x.t+'*'+x.n);w.push(x.t==='='?'سيبهم تحت الأم '+litBy(x.r)[1]:x.n+' من الأم '+litBy(x.r)[1]+' للأم '+litBy(x.t)[1])}}if(!v.length)return{r:'N',tx:'لأ'};return{r:s.st+v.join(','),tx:w.join('، ')+' ✅'}}
 return{r:'Y',tx:'تم ✅'}}
 function build(){var L=['📋 نتيجة مهام '+W.hd+' – '+W.lab],i,r,t,tk=[],id,done=0,pend=[],e=encodeURIComponent,last='',d6,t2;
