@@ -33,7 +33,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .kr{border:1px solid #d9e2dc;border-radius:12px;padding:8px;margin-top:8px}.kr .rw:has(select){flex-wrap:wrap}.kr select{flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid #c9d6ce}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 224</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 245</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -116,12 +116,14 @@ if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st=
 else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه','w');if(s.st==='W')x=sp(i,'c','عدد المفطومين')}
 else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
 else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
-else if(t.k==='mate'){b=bt(i,'T','✅ اتلقحت')+bt(i,'F','🚫 مش راضية','w');if(s.st==='T')x=bk(i)}
+else if(t.k==='mate'){b=bt(i,'T','✅ اتلقحت')+bt(i,'F','🚫 مش راضية','w');if(s.st==='T')x=bk(i);if(s.st==='F')x='<button class="ob" data-a="fx" data-i="'+i+'" style="margin-top:10px">↩️ إلغاء مش راضية</button>'}
 else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','w')+'<p><small>لو كتبت هنا اللي نزلوا ميتين مع ولادة النهاردة مش هيتحسبوا مرتين</small></p>';if(s.st==='K')x=kitBox(i,0)}
 else if(t.k==='kmove'){b=bt(i,'M','🔁 أيوه، هنقل')+bt(i,'N','لأ، مفيش','w');W.lit.forEach(function(l){if(!W.tasks.some(function(q){return q.k==='birth'&&q.rid===l[0]}))x+=ask(l[0])});if(s.st==='M')x+=moveBox(i)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
 h+='<div class="c'+(s.st&&(s.st!=='M'||s.rows.length)?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.k==='kmove'?'نقل صغار من أم لأم':t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
 g('app').innerHTML=h;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
+/* v245: «مش راضية» بتتأكد الأول */
+function askF(i){g('ov').innerHTML='<div class="bx"><b>'+esc(W.tasks[i].who)+' مش راضية تتلقح؟</b><button class="ob p" data-a="fy" data-i="'+i+'">أيوه، مش راضية</button><button class="ob" data-a="cl">إلغاء</button></div>';g('ov').hidden=false}
 function res(i){var t=W.tasks[i],s=S[i];if(!s||!s.st)return null;
 if(s.st==='X')return{r:'X',tx:'لسه ⏳'};
 if(t.k==='birth')return{r:'B'+s.a+'N'+s.d,tx:'ولدت '+s.a+(s.d?' (نافق '+s.d+')':'')+' ✅'};
@@ -169,8 +171,10 @@ document.addEventListener('mousedown',function(e){if(e.target.className==='nok')
 document.addEventListener('click',function(e){if(e.target.className==='nok'&&e.target.previousElementSibling)e.target.previousElementSibling.blur()});
 document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t.getAttribute&&t.getAttribute('data-a')==='bs')t.blur()});
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
-if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;S[i]={st:v,rows:v==='M'?[]:[{r:'',t:'',n:1}],a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
+if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;if(v==='F')return askF(i);S[i]={st:v,rows:v==='M'?[]:[{r:'',t:'',n:1}],a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
+else if(a==='fy'){g('ov').hidden=true;S[i]={st:'F',rows:[],a:0,d:0,c:0,b:''};delete E[i];sv();draw()}
+else if(a==='fx'){delete S[i];delete E[i];sv();draw()}
 else if(a==='ulv')keep(el.getAttribute('data-id')); else if(a==='uok')confirmPlan(el.getAttribute('data-id'));
 else if(a==='ur')urgent(el.getAttribute('data-id'));
 else if(a==='pk')pick(i,el.getAttribute('data-id'));
