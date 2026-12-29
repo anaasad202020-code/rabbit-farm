@@ -413,7 +413,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='229';
+const VER='231';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -762,7 +762,7 @@ function vbHave(){const c=S.cfg,T=T0(),H=Math.min(90,Math.max(1,Math.round(+c.Va
 vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+c.VacOrdId||0)+1),VacOrdBac:cm('b'),VacOrdVir:cm('v'),VacOrdDays:H,VacOrdDate:T,VacOrdDone:T},'تمام — مش هنبهك تاني لمدة '+H+' يوم إلا لو الاحتياج زاد ✓')}
 function vbPlanOpen(){const n=Math.min(90,Math.max(0,Math.round(+S.cfg.VacCover)||0));if(n){S.cfg={...S.cfg,VacPlanDays:n};qc();S.v++}vbo=true;go('an','vac');const f=()=>{const x=$('#vneed');if(x)x.scrollIntoView({block:'start'})};f();setTimeout(f,120)}
 const sprayCard=(x,LN,n0)=>{const u=x.k==='r',it=LN&&LN[0];return `<div class="cd mg sv-${u?'u':'s'}"><div class="row mh"><b>🧴 المزرعة</b><span class="ch c-${u?'r':'y'}">${u?'🔴 مطلوب':'🟡 قريب'}</span></div><div class="mc vb">${it?acl([[it,n0]]):''}<div class="bt"><b>🧴 رش الديزانون المطهر</b> · ${esc(sprayChip(x))}<div class="mu">آخر رش: ${x.last?esc(F(x.last)):'لسه ما اتسجّلش'} · بيتكرر كل ${x.days} يوم${x.last?' · الموعد الجاي '+esc(F(x.next)):''}</div></div><button type="button" class="tg" data-spray="1">🧴 رشّيت النهاردة</button></div></div>`};
-const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح'],['spray','الرش'],['kits','الخلفة'],['vbuy','الشراء']];
+const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح'],['spray','الرش'],['kits','الخلفة'],['vbuy','الشراء'],['ox','الطلق الصناعي']];
 const gOf=a=>a==='p1'||a==='p1-s'?'p1':a==='p2'||a==='p2-s'?'p2':a==='birth'||a==='birth-s'?'birth':a==='wean'||a==='wean-s'||a==='wean-b'?'wean':/^inj/.test(a||'')?'inj':'';
 const caseG=cs=>{const g=new Set();for(const x of cs.cyc){const k=gOf(x.o.st[2]);if(k)g.add(k)}for(const f of cs.flags){const k=gOf(f.code);if(k)g.add(k)}return g};
 const sevK=k=>k==='r'||k==='b'?'u':k==='y'?'s':'g';
@@ -798,7 +798,9 @@ const byM=(L,f)=>L.slice().sort((x,y)=>cmpC(f(x),f(y)));
 const KD=(!ts||ts==='u')&&(!tf||tf==='kits')&&qok('متابعة الخلفه نفوق نقل صغار')?Core.KDQ.filter(q=>!kitDone(q.k)):[];
 /* v137: the purchase order stays until it is confirmed */
 const VB=vbOrd()&&(!tf||tf==='vbuy')&&(!ts||ts==='u')&&qok('شراء لقاح بكتيري فيروسي مزرعة')?[vbOrd()]:[];
-return{VB,KD,SP,CU:byM(CU,x=>x.m),CS:byM(CS,x=>x.m),VA:VA.slice().sort((x,y)=>(x.t==='does'?0:1)-(y.t==='does'?0:1)||cmpC(x.a.c,y.a.c)),KN:byM(KN,x=>x.r.m),RD:byM(RD,x=>x.a.c),AG:byM(AG,x=>x.a.c),SM:byM(SM,x=>x.a.c),vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length+SP.length+KD.length+VB.length}}
+const oxA=(!ts||ts==='u')&&(!tf||tf==='ox'||tf==='vbuy')?Core.oxList(view(),S.cfg,TS()):[],oxN=oxA.filter(r=>!r.oxb);
+const OX=tf==='vbuy'?[]:oxA.filter(r=>qok(r.m)),OXB=oxN.length&&qok('شراء طلق صناعي مزرعة')?[{n:oxN.length,ids:oxN.map(r=>r.id).join(',')}]:[];
+return{OX,OXB,VB,KD,SP,CU:byM(CU,x=>x.m),CS:byM(CS,x=>x.m),VA:VA.slice().sort((x,y)=>(x.t==='does'?0:1)-(y.t==='does'?0:1)||cmpC(x.a.c,y.a.c)),KN:byM(KN,x=>x.r.m),RD:byM(RD,x=>x.a.c),AG:byM(AG,x=>x.a.c),SM:byM(SM,x=>x.a.c),vp,tot:CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length+SP.length+KD.length+VB.length+OX.length+OXB.length}}
 /* v46: ONE number for everything: how many numbered tasks the share message holds for (top box, action chip, search). The top boxes, the action chips and «المعروض» all use it, and they are re-counted on every tap (no refresh needed) */
 const itemsN=(a,g,tk)=>memo('alN'+tkey(a,g,tk),()=>Core.viewItems(todayL(a,g,tk),TS(),{}).length);
 /* v158: the action row follows the top row: a chip shows only when it has work under the chosen top box (الكل always shows); if the chosen chip has no work left it falls back to الكل */
@@ -812,10 +814,10 @@ const TSL={u:'عاجل',s:'قريب',late:'متأخر',kin:'قرابة'};
 function shBase(){const p=[];if(ts&&TSL[ts])p.push(TSL[ts]);if(tf){const f=TF.find(x=>x[0]===tf);if(f)p.push(f[1])}if(tq.trim())p.push('بحث عن '+tq.trim());return p}
 /* v110: «ضمّ معاه» — optional add-ons on top of the filter that is on screen (near-due tasks by type, or the urgent ones). SHX holds the chosen keys only while one share is being prepared. */
 let SHX=[],SHS=null;
-const SHXD=[['urgent','العاجل'],['birth','الولادة'],['p1','الجسة الأولى'],['p2','الجسة التانية'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['mate','التلقيح'],['spray','الرش'],['kits','الخلفة'],['vbuy','الشراء']];
-const shxName=k=>{const d=SHXD.find(x=>x[0]===k);return d?(k==='urgent'||k==='kits'?d[1]:d[1]+' (قريبة)'):''};
-const shxL=k=>todayL(k==='urgent'?'u':k==='kits'?'':'s',k==='urgent'?'':k,Core.searchTokens(tq));
-const SHK=['VB','KD','SP','CU','CS','VA','KN','RD','AG','SM'];
+const SHXD=[['urgent','العاجل'],['birth','الولادة'],['p1','الجسة الأولى'],['p2','الجسة التانية'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['mate','التلقيح'],['spray','الرش'],['kits','الخلفة'],['vbuy','الشراء'],['ox','الطلق']];
+const shxName=k=>{const d=SHXD.find(x=>x[0]===k);return d?(k==='urgent'||k==='kits'||k==='ox'?d[1]:d[1]+' (قريبة)'):''};
+const shxL=k=>todayL(k==='urgent'?'u':k==='kits'||k==='ox'?'':'s',k==='urgent'?'':k,Core.searchTokens(tq));
+const SHK=['OX','OXB','VB','KD','SP','CU','CS','VA','KN','RD','AG','SM'];
 function shMerge(Ls){const r={vp:Ls[0].vp};let n=0;for(const k of SHK){const s=new Set(),o=[];for(const L of Ls)for(const x of(L[k]||[]))if(!s.has(x)){s.add(x);o.push(x)}r[k]=o;n+=o.length}r.tot=n;
 /* v210: vp بيحدد تحصينات العاجل (0) أو القريب (1)؛ لازم يتدمج من القوايم اللي فيها تحصينات، وإلا القريبة بتقع وقت الضم */
 const v=[...new Set(Ls.filter(L=>(L.VA||[]).length).map(L=>L.vp))];if(v.length)r.vp=v.length>1?null:v[0];return r}
@@ -944,7 +946,7 @@ if(!v){v={a:'vac',code:m.code,rid:'',x:'does-b',txt:'',g:m.g?'🛡 التحصي�
 if(!m){const a=first?'rd':'ag';m={a,code:v.code,rid:'',x:'',txt:'',g:v.g?'🐰 التلقيح':'',k:'mate',al:null,who,lbl:WK_LBL[a]||'إجراء'};add(m,v)}
 const vi=out.indexOf(v),mi=out.indexOf(m);out[vi]={...v,txt:'تحصين بكتيري للأم رقم '+code+note};out[mi]={...m,txt:'تلقيح '+who+note}}
 return out.map((t,i)=>({...t,n:i+1}))}
-function wkTasks(L,o){return vxTasks(Core.viewTasks(L,TS(),o).map((x,i)=>{const bk=x.ty==='b',rec=x.rid?byId('br').get(x.rid):null,a=x.a||'';
+function wkTasks(L,o){return vxTasks(Core.viewTasks(L,TS(),o).filter(x=>x.a!=='ox'&&x.a!=='oxbuy').map((x,i)=>{const bk=x.ty==='b',rec=x.rid?byId('br').get(x.rid):null,a=x.a||'';
 const k=a==='birth'?'birth':a==='wean'?'wean':a==='p1'?'p1':a==='p2'?'p2':(a==='rd'||a==='ag')?'mate':'done';
 if(a==='kdeath'||a==='kmove')return{n:i+1,a,code:'0',rid:'0',x:'',txt:x.txt,g:x.g||'',k:a,al:null,who:'',lbl:WK_LBL[a]};
 return{n:i+1,a,code:x.code,rid:x.rid||'',x:a==='vac'?x.vt+'-'+x.vk:'',txt:x.txt,g:x.g||'',k,al:rec&&rec.al!=null&&a==='wean'?+rec.al:null,
@@ -1536,7 +1538,7 @@ const FLD={p1:'r1',p2:'r2',buck:'b',birth:'bd',wean:'wd',inj:'inj'},FLDG={b:['b'
 function focusFld(k){const go=()=>{try{const sh=document.querySelector('.sh');let el=k==='inj'?$('#injbox'):document.getElementById('f_'+k);if(el&&k!=='inj')el=el.closest('.fl')||el;if(!el||!sh)return;const sr=sh.getBoundingClientRect(),er=el.getBoundingClientRect();sh.scrollTop+=er.top-sr.top-70;(FLDG[k]||[k]).forEach(x=>{let e=x==='inj'?$('#injbox'):document.getElementById('f_'+x);if(e&&x!=='inj')e=e.closest('.fl')||e;if(e)e.classList.add('fhl')})}catch(e){}};go();requestAnimationFrame(go);setTimeout(go,120);setTimeout(go,360)}
 function openForm(t,id,pre,fld){const r=id?byId(t).get(id):Object.assign({},pre||{});if(id&&!r)return;if(t==='br'&&!id){r.d=r.d||todayS();r.tm=r.tm||nowHM()}FS={t,id:id||null,y:scrollY};
 $('#sht').textContent=(id?'تعديل ':'إضافة ')+NM[t];
-$('#shb').innerHTML=`${t==='br'?'<div id="stp" class="stp"></div><div id="stn" class="stn"></div><div id="injbox"></div>':''}<div id="fm">${t==='br'?kitSum(r):''}${SCHEMA[t].filter(f=>!KHID.includes(f[0])).map(f=>fieldHtml(t,f,r,!!id)).join('')}</div><div id="pv" class="pv"></div><div id="er" class="er"></div><div class="acts"><button class="btn" id="sv">حفظ</button>${id?'<button class="btn d" id="dl">حذف</button>':''}</div>`;
+$('#shb').innerHTML=`${t==='br'?'<div id="stp" class="stp"></div><div id="stn" class="stn"></div><div id="injbox"></div>':''}<div id="fm">${t==='br'?kitSum(r):''}${SCHEMA[t].filter(f=>!KHID.includes(f[0])).map(f=>fieldHtml(t,f,r,!!id)).join('')}</div><div id="pv" class="pv"></div><div id="er" class="er"></div><div class="acts"><button class="btn" id="sv">حفظ</button>${t==='br'&&id&&r.bd?'<button type="button" class="btn s" data-act="unbirth">↩️ تراجع عن الولادة</button>':''}${id?'<button class="btn d" id="dl">حذف</button>':''}</div>`;
 showSheet();pv();if(fld)focusFld(fld)}
 function applyFlow(){if(!FS||FS.t!=='br')return;const old=FS.id?byId('br').get(FS.id):null,r=clean('br',{...collect('br'),id:FS.id||'x'}),fl=Core.brFlow(r,old,S.cfg,T0());
 for(const f of SCHEMA.br){const k=f[0],x=fl.f[k],el=document.getElementById('f_'+k);if(!el||!x)continue;const wrap=el.closest('.fl'),off=!x.on;
@@ -1573,6 +1575,12 @@ function save(){if(!FS)return;const{t,id}=FS;const r=clean(t,{...collect(t),id:i
 if(t==='br'){const o0=id?byId(t).get(id):null;if(Core.isDone(r)&&!(o0&&Core.isDone(o0))&&!FS.armed){FS.armed=true;try{SFX.play('warn')}catch(_){}$('#er').textContent='⚠ الحفظ هيقفل الدورة دي نهائيًا — مش هتقدر تعدّل التواريخ والنتايج بعد كده (الأعداد والملاحظات بس). لو متأكد اضغط «تأكيد وقفل الدورة».';$('#sv').textContent='تأكيد وقفل الدورة';return}}
 if(t==='sales'&&r.cu&&!codes('cust')[r.cu])put('cust',clean('cust',{c:r.cu}));
 const y0=FS.y!=null?FS.y:scrollY;put(t,r);closeSheet();toast('تم الحفظ ✓');render();keepY(y0)}
+function unBirth(el){if(!FS||!FS.id)return;const r=byId('br').get(FS.id);if(!r||!r.bd)return;const no=m=>{$('#er').textContent=m};
+if(Core.kitsMoved(r)||rows('kl').some(x=>x.r===r.id||x.tr===r.id))return no('السجل عليه حركة صغار (نفوق/نقل) — امسح الحركات من ملف الأم الأول');
+if(rows('br').some(x=>x.id!==r.id&&x.m===r.m&&x.d>r.d))return no('الأم ليها تلقيح أحدث — امسحه الأول لو اتسجل بالغلط');
+if(!el.dataset.arm){el.dataset.arm='1';el.textContent='⚠️ هيمسح الولادة والحقن والفطام — اضغط تاني';return}
+const o={...r};for(const k of['bd','al','dd','ab','vt','wd','wc','vx'])delete o[k];const y0=FS.y!=null?FS.y:scrollY;put('br',o);closeSheet();render();keepY(y0);
+toast('تم التراجع عن الولادة ✓',()=>{put('br',r);render()})}
 function delRec(){if(!FS||!FS.id)return;const{t,id}=FS,r=byId(t).get(id);if(!r)return;let n=0;
 if(t==='br'&&(Core.kitsMoved(r)||rows('kl').some(x=>x.r===id||x.tr===id))){try{SFX.play('error')}catch(_){}$('#er').textContent='السجل عليه حركة صغار (نفوق/نقل) — امسح الحركات من ملف الأم الأول';return}
 if(t==='does')n=rows('br').filter(x=>x.m===r.c).length;if(t==='bucks')n=rows('br').filter(x=>x.b===r.c).length;if(t==='cust')n=rows('sales').filter(x=>x.cu===r.c).length;
@@ -1654,7 +1662,7 @@ let ok=false;try{const x=$('#trtx');if(x){x.removeAttribute('readonly');x.focus(
 if(!ok){try{navigator.clipboard.writeText(t);ok=true}catch(e){}}toast(ok?'اتنسخ التقرير — الصقه في المحادثة':'اضغط مطوّلاً على النص واختار نسخ');return}
 if(a==='shlink'){if(vxList().length)return vxWarn('link');return shareTasksLink()}if(a==='vxgo'){const k=el.dataset.k;if(k==='link'){closeSheet();return shareTasksLink()}return shxOpen(k,true)};if(a==='shfile')return shxOpen('file');if(a==='imp')return impOpen();if(a==='impp')return impPaste();if(a==='impok')return impApply();if(a==='impx')return closeSheet();
 if(a==='impu'){if(!el.dataset.arm){el.dataset.arm='1';const o=el.textContent;el.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent=o},3000);return}return impUndo(el.dataset.id)}
-if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitkeep')return kitKeep(el.dataset.r);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vbadd')return vbAdd();if(a==='vbcalc'){const N=vacNeed();if(vbApply(N.b.buy,N.v.buy,true))vacPatch();return}if(a==='vbok')return vbDone();if(a==='vbcancel')return vbCancel();if(a==='stkadd')return stkBtn(false);if(a==='stkset')return stkBtn(true);if(a==='vbhave')return vbHave();if(a==='vbplan')return vbPlanOpen();if(a==='vbedit'){vbo=true;go('an','vac');vbE=true;const x=$('#vneed .vbx');if(x)x.scrollIntoView({block:'center'});return}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);if(a==='oxbuy')return oxDo();if(a==='oxok')return oxDo(el.dataset.id);if(a==='kitundo')return kitUndo(el.dataset.k);if(a==='khub')return kitHub();if(a==='khgo')return kitHubGo(el.dataset.k);
+if(a==='kitopen')return kitOpenForm(el.dataset.k);if(a==='kitkeep')return kitKeep(el.dataset.r);if(a==='kitq')return kitOpenForm(el.dataset.k,el.dataset.r);if(a==='vflt'){const f=el.dataset.f;flt=flt===f?'':f;pg=1;uiSave();return fillList()}if(a==='vbadd')return vbAdd();if(a==='vbcalc'){const N=vacNeed();if(vbApply(N.b.buy,N.v.buy,true))vacPatch();return}if(a==='vbok')return vbDone();if(a==='vbcancel')return vbCancel();if(a==='stkadd')return stkBtn(false);if(a==='stkset')return stkBtn(true);if(a==='vbhave')return vbHave();if(a==='vbplan')return vbPlanOpen();if(a==='vbedit'){vbo=true;go('an','vac');vbE=true;const x=$('#vneed .vbx');if(x)x.scrollIntoView({block:'center'});return}if(a==='vpd')return vacSet({VacPlanDays:+el.dataset.v});if(a==='vpshare')return vacShare();if(a==='hq'){const k=el.dataset.k,v=el.dataset.v;fm[k]=fm[k]===v?'':v;pg=1;const x=$('#fm_'+k);if(x)x.value=fm[k];updFx();uiSave();return fillList()}if(a==='hclr'){fm={};flt='';q='';pg=1;uiSave();return render()}if(a==='kitno')return kitNo(el.dataset.k);if(a==='unbirth')return unBirth(el);if(a==='oxbuy')return oxDo();if(a==='oxok')return oxDo(el.dataset.id);if(a==='kitundo')return kitUndo(el.dataset.k);if(a==='khub')return kitHub();if(a==='khgo')return kitHubGo(el.dataset.k);
 if(a==='kitplus'){KF.list.push({r:'',tr:'',n:''});return kitFormDraw()}if(a==='kitrm'){KF.list.splice(+el.dataset.i,1);return kitFormDraw()}if(a==='kitsv')return kitFormSave();
 if(a==='ksm')return ksmOpen(el.dataset.r);if(a==='kitdel'){if(!el.dataset.arm){el.dataset.arm='1';el.textContent='اضغط تاني للتأكيد';setTimeout(()=>{el.dataset.arm='';el.textContent='↩ إلغاء'},3000);return}const e=kitRemove(el.dataset.id);if(e){toast(e);return}const y=scrollY;render();keepY(y);profRefresh();kitHubDraw();toast('اتلغت الحركة ✓');return}
 if(a==='shpv')return shView(!shOpen);

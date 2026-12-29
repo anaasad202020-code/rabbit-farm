@@ -159,6 +159,8 @@ if(Math.abs(vn-bn)<G)b=at(vn+G,'بعد الفيروسي بـ'+G+' أيام');
 else if(lv!=null&&T<lv+G&&(due(b)||(b.next!=null&&b.next<lv+G)))b=at(bn,'بعد الفيروسي بـ'+G+' أيام');
 return{b,v}}
 /* v182: أم ما اتسجلهاش فيروسي قبل كده → فيروسي فورًا، والبكتيري بعده بـ G (إلا لو أخدت بكتيري من أقل من G يوم) */
+/* v231: حامل وما اتحصنتش خالص، وبكتيري بعد الولادة أقرب من G → البكتيري الأول، والفيروسي بعده بـ G */
+if(isD&&lv==null&&lb==null&&g&&g.preg){const s=Math.max(T,g.d+(+c.GestationDays||DEF.GestationDays))+from;if(s-T<G){v=at(s+G,'بعد الولادة والبكتيري');return{b,v}}}
 /* v188: أم ما اتسجلهاش ولا تحصين → البكتيري الأول. متسجل لها بكتيري بس → الفيروسي (بعد G من البكتيري)، إلا لو البكتيري متأجل ومستحق (فاضية/بعد الولادة) فهو الأول */
 if(lv==null&&!(isD&&(b.empty||b.overdue||b.post||(lb==null&&b.st[1]==='r')))){if(lb!=null&&T<lb+G)v=at(lb+G,'بعد البكتيري بـ'+G+' أيام');
 else if(due(b)||(b.next!=null&&b.next<T+G))b=at(Math.max(b.next??T,T+G),'بعد الفيروسي بـ'+G+' أيام');
@@ -400,7 +402,7 @@ out.push('',LN,'🐇 Rabbit Farm');return out.join('\n')}
 /* ---------- v44: share = exactly what the today screen shows (top box + action chip + search), as a plain numbered list ----------
    L is the object returned by todayL() on the screen: {CU,CS,VA,KN,RD,AG,SM,vp}. Every line reads «<what to do> للأم رقم <n>». */
 /* v83: share = sections by action (all the doe waiting for the first test together, then the second test, …) */
-const GRP=[['🛒 المشتريات','vbuy'],['🐇 متابعة الولادة','birth'],['🧰 تجهيز الولادة','birth-s'],['🍼 الفطام','wean','wean-b'],['🧰 تجهيز الفطام','wean-s'],['🔍 الجسة الأولى','p1'],['🧰 تجهيز الجسة الأولى','p1-s'],['🔍 الجسة التانية','p2'],['🧰 تجهيز الجسة التانية','p2-s'],['💉 الحقن','inj','inj-ab','inj-vt'],['🛡 التحصينات','vac'],['🐰 التلقيح','rd','ag'],['🧰 تجهيز للتلقيح','sm'],['🧬 مراجعة القرابة','kin'],['🧴 رش الديزانون المطهر','spray'],['🍼 متابعة الخلفة اليومية','kdeath','kmove']];
+const GRP=[['🛒 المشتريات','vbuy','oxbuy'],['💉 الطلق الصناعي','ox'],['🐇 متابعة الولادة','birth'],['🧰 تجهيز الولادة','birth-s'],['🍼 الفطام','wean','wean-b'],['🧰 تجهيز الفطام','wean-s'],['🔍 الجسة الأولى','p1'],['🧰 تجهيز الجسة الأولى','p1-s'],['🔍 الجسة التانية','p2'],['🧰 تجهيز الجسة التانية','p2-s'],['💉 الحقن','inj','inj-ab','inj-vt'],['🛡 التحصينات','vac'],['🐰 التلقيح','rd','ag'],['🧰 تجهيز للتلقيح','sm'],['🧬 مراجعة القرابة','kin'],['🧴 رش الديزانون المطهر','spray'],['🍼 متابعة الخلفة اليومية','kdeath','kmove']];
 const grpI=a=>{const i=GRP.findIndex(g=>g.indexOf(a,1)>0);return i<0?GRP.length:i};
 function viewBuild(L,T,o){
 o=o||{};const TW=o.tw||'النهاردة',ISTD=TW==='النهاردة';
@@ -410,7 +412,7 @@ const when=(day,verbToday,verbPast,verbFuture)=>day==null?'':day===T?verbToday:d
 const items=[];const seen=new Set();
 const add=(p,ord,code,txt,ty,mt)=>{if(seen.has(txt))return;seen.add(txt);items.push({p,ord,code:cn(code),txt,ty:ty||'d',...(mt||{})})};
 /* order inside the list: urgent first, then soon, then kinship, then mating; inside each: birth, weaning, tests, injections, vaccines */
-const OR={birth:0,'wean-b':1,wean:2,p2:3,p1:4,inj:5,vac:6,kin:7,rd:8,ag:9,sm:10,spray:11,kits:12,vbuy:14};
+const OR={birth:0,'wean-b':1,wean:2,p2:3,p1:4,inj:5,vac:6,kin:7,rd:8,ag:9,sm:10,spray:11,ox:5.5,kits:12,vbuy:14};
 const A_=(m,x)=>{const a=x.o.st[2],ox=x.o,M=mom(m),Z=ML(m);
 if(a==='p1')return['p1','جس الجسة الأولى '+Z+' ('+when(ox.t1,TW,'متأخر','')+')'];
 if(a==='p1-s')return['p1','تجهيز جس الجسة الأولى '+Z+' ('+when(ox.t1,TW,'متأخر','بعد')+')'];
@@ -440,11 +442,13 @@ for(const x of(L.KN||[]))add(2,OR.kin,x.r.m,'مراجعة القرابة بين 
 for(const x of(L.RD||[]))add(3,OR.rd,x.a.c,'تلقيح '+mom(x.a.c)+' (جاهزة للتلقيح الأول)',undefined,{a:'rd'});
 for(const x of(L.AG||[]))add(3,OR.ag,x.a.c,'تلقيح '+mom(x.a.c)+' من جديد'+(x.why?' ('+x.why+')':''),undefined,{a:'ag'});
 for(const x of(L.SM||[]))add(4,OR.sm,x.a.c,'تجهيز '+mom(x.a.c)+' للتلقيح (هتبقى جاهزة بعد '+dys(x.from-T)+')',undefined,{a:'sm'});
+for(const x of(L.OX||[]))add(0,OR.ox,x.m,'احقن طلق صناعي للأم رقم '+cn(x.m)+' (يوم '+(T-D(x.d))+' من التلقيح)',undefined,{a:'ox',rid:x.id});
+for(const x of(L.OXB||[]))add(0,OR.vbuy,'مزرعة','شراء طلق صناعي لعدد '+x.n,'f',{a:'oxbuy'});
 for(const x of(L.VB||[]))add(0,OR.vbuy,'مزرعة','شراء اللقاح: '+[x.bac>0?'بكتيري '+x.bac+' سم':'',x.vir>0?'فيروسي '+x.vir+' سم':''].filter(Boolean).join(' + ')+(x.days?' (يكفي '+x.days+' يوم)':''),'f',{a:'vbuy',rid:'o'+x.id});
 for(const x of(L.SP||[]))add(x.k==='r'?0:1,OR.spray,'مزرعة','رش الديزانون المطهر ('+(x.never?'مطلوب تسجيل أول رش':x.next===T?'موعده '+TW:x.next<T?'متأخر '+dys(T-x.next):'بعد '+dys(x.next-T))+')','f',{a:'spray'});
 for(const q of(L.KD||[]))add(3,OR.kits+(q.k==='move'?1:0),'خلفة',q.k==='death'?'فيه صغار نفقت '+TW+'؟ لو أيوه: تحت أنهي أم، وكام واحد':'نقلت صغار من أم لأم '+TW+'؟ لو أيوه: من مين لمين، وكام واحد','q',{a:q.k==='death'?'kdeath':'kmove'});
 const cmp=(a,b)=>COL.compare(String(a),String(b));
-const sect=x=>x.a==='vbuy'?-1:x.ord===6?2:x.ord===7?3:x.ord>=8?x.ord-4:x.p,isB=x=>x.ty==='b'?1:0;
+const sect=x=>x.a==='vbuy'||x.a==='oxbuy'?-1:x.ord===6?2:x.ord===7?3:x.ord>=8?x.ord-4:x.p,isB=x=>x.ty==='b'?1:0;
 /* v72: same order as the cards on screen: section (urgent, soon, vaccines, kinship, mating), then animal number small to large, then the kind of action */
 if(!o.count){if(o.group){for(const x of items){const i=grpI(x.a);x.gi=i;x.g=i<GRP.length?GRP[i][0]:'📌 إجراءات تانية'}
 items.sort((a,b)=>a.gi-b.gi||isB(a)-isB(b)||cmp(a.code,b.code)||a.ord-b.ord||cmp(a.txt,b.txt))}
