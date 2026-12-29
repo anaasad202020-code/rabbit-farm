@@ -311,7 +311,7 @@ const sd=Math.round(+c.SprayDays)||0,sl=Math.round(+c.SprayLast)||0;let spray=nu
 if(sd>0){const never=sl<=0,nx=never?T:sl+sd,k=never||T>=nx?'r':T>=nx-(+c.AlertWindow||0)?'y':'g';
 spray={k,never,last:never?null:sl,next:nx,days:sd,txt:never?'مطلوب تسجيل أول رش':k==='r'?(nx===T?'موعده النهاردة':'متأخر '+dys(T-nx)):k==='y'?'بعد '+dys(nx-T):''}}
 /* v241: أم مش راضية — تفضل مطلوبة للتلقيح بصيغة مختلفة لحد ما تتسجل تلقيحة */
-for(const x of ready.concat(again))if(refused(S,x.a)){x.rf=true;x.why='🚫 مش راضية تتلقح — محتاجة محاولة تانية (آخر محاولة '+x.a.rf+')'}
+for(const x of ready.concat(again))if(refused(S,x.a)){x.rf=true;x.why='🚫 مش راضية قبل كده'}
 return{urgent,soon,vacs,kins,ready,again,late:vacs.filter(x=>x.p===0).length,cases:cl,cu,cs,early,spray,ox:oxList(S,c,T),vbuy:vacBuy(S,c,T)}}
 function custAgg(sales){const m=Object.create(null);for(const s of sales){if(!s.cu)continue;const a=m[s.cu]||(m[s.cu]={n:0,rab:0,kg:0,paid:0,last:''});a.n++;a.rab+=num(s.n)||0;a.kg+=num(s.w)||0;a.paid+=saleTotal(s);if(s.d>a.last)a.last=s.d}return m}
 function dash(S,c,T){const ts=todayS(),Y=ts.slice(0,4),mo=+ts.slice(5,7);let rev=0,exp=0,kg=0,ry=0,ey=0,wS=0,wA=0;const yr=Object.create(null);const yy=k=>yr[k]||(yr[k]={rev:0,exp:0,kg:0});
