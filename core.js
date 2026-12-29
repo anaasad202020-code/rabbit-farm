@@ -189,6 +189,11 @@ const mateDays=c=>Math.max(0,Math.round(+(c.BacToMateDays??DEF.BacToMateDays))||
 const dry=(r,T)=>{const bd=D(r&&r.bd);return bd!=null&&!r.wd&&kitsNow(r)===0&&T-bd>1};
 /* v234: الأم اللي صغارها كلهم راحوا */
 const lost=r=>!!(r&&D(r.bd)!=null&&!r.wd&&num(r.al)!=null&&num(r.al)-kv(r.kd)-kv(r.ko)<=0),fewKits=(r,c)=>kitsNow(r)<=(c.KitMate==null?5:+c.KitMate);
+/* v235: أم فقدت صغارها واتلقحت «فورًا» → ماتستقبلش أكتر من KitMate */
+function kitCap(S,c,r){const max=Math.max(1,Math.round(+c.KitMax)||8),bd=D(r&&r.bd);if(bd==null||!lost(r))return max;
+const m=(S.br||[]).filter(x=>x&&x.id!==r.id&&x.m===r.m&&D(x.d)!=null&&D(x.d)>=bd&&x.r1!==E&&x.r2!==AB).sort((a,b)=>D(a.d)-D(b.d))[0];if(!m)return max;const md=D(m.d);if(md>=bd+c.RemateDays)return max;
+const a=(S.does||[]).find(x=>x&&x.c===r.m),vb=D(a&&a.vb);if(vb!=null&&vb>=bd&&vb<=md)return max;return Math.min(max,c.KitMate==null?5:+c.KitMate)}
+let capHook=null;const setCap=f=>{capHook=f};
 function mateGate(a,br,c,T,base,bd,failed,fresh){const Y=mateDays(c),raw=bacVac(a,br,c,T);
 if(bd!=null&&failed==null){const r=(br||[]).find(x=>x&&x.m===a.c&&D(x.bd)===bd);if(lost(r)){if(!fewKits(r,c))base=bd+c.RemateDays;else{const l=D(a.vb);
 if(l!=null&&l>=bd)return{need:false,from:l+Y,vacd:true};
@@ -258,7 +263,8 @@ const overNote=(S,c,T,body)=>[...kitOver(S,c,T).map(l=>'🔴 انقل '+(l.n-kma
 /* get(id) -> breeding record. Returns '' when the movement is allowed */
 function kitCheck(ev,get,T,off){const n=Number(ev.n),d=D(ev.d);if(ev.ty!=='نفوق'&&ev.ty!=='نقل')return 'نوع الحركة غير معروف';
 if(d==null||d>T)return 'التاريخ غير صالح';if(!Number.isInteger(n)||n<1)return 'اكتب العدد (1 على الأقل)';
-const dryT=ev.ty==='نقل'&&get(ev.tr);if(dryT&&dry(dryT,d))return 'الأم '+cn0(dryT.m)+' لبنها نشف (فاضية من بعد تاني يوم ولادة) — ماينفعش تتنقل لها صغار';
+const dryT=ev.ty==='نقل'&&get(ev.tr);if(dryT&&capHook&&lost(dryT)){const cap=capHook(dryT,get);if(cap.n<cap.max&&(kitsNow(dryT)||0)+n>cap.n)return 'الأم '+cn0(dryT.m)+' اتلقحت على طول — ماتستقبلش أكتر من '+cap.n+' صغار';}
+if(dryT&&dry(dryT,d))return 'الأم '+cn0(dryT.m)+' لبنها نشف (فاضية من بعد تاني يوم ولادة) — ماينفعش تتنقل لها صغار';
 const chk=(r,m,w)=>{if(!r||r.m!==m)return 'اختار '+w;const who='الأم '+cn0(r.m);if(D(r.bd)==null)return who+' مالهاش ولادة متسجلة';if(!kitOpen(r))return who+' صغارها اتفطموا';if(d<D(r.bd))return 'التاريخ قبل ولادة '+who;return ''};
 const s=get(ev.r);let e=chk(s,ev.m,ev.ty==='نقل'?'الأم المنقول منها':'الأم');if(e)return e;
 if(n>kitsNow(s))return 'تحت الأم '+cn0(s.m)+' دلوقتي '+kitsNow(s)+' بس';
@@ -714,4 +720,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{dry,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{dry,kitCap,setCap,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
