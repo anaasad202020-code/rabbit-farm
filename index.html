@@ -263,7 +263,7 @@ button.cd.mg .tg{margin:10px 0 0}
 body.on-today #sync.c-n{display:none}
 .hero:empty{display:none}
 .tpn #tfb{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px;overflow-x:auto}
-#tfb [hidden]{display:none!important}#ksm .q{font-size:19px;font-weight:700;margin:14px 0 8px}#ksm button,#ksm input{font:inherit;color:var(--ink)}
+.cnt{display:flex;gap:10px;align-items:center}.cnt input{flex:1;min-width:0;text-align:center;font-size:22px;font-weight:700}.cnt button{flex:0 0 56px;height:48px;border:2px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:12px;font-size:28px;line-height:1}.fl.off .cnt button{opacity:.55}#kbox{margin:12px 0;border-top:2px dashed var(--ln);padding-top:10px}#kbox .btn{width:100%;margin-top:8px}#kbox .ok{font-size:17px;margin-top:6px}#tfb [hidden]{display:none!important}#ksm .q{font-size:19px;font-weight:700;margin:14px 0 8px}#ksm button,#ksm input{font:inherit;color:var(--ink)}
 #ksm .mos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ksm .mo{min-width:0;border:2px solid var(--ln);background:var(--sf);border-radius:14px;padding:8px 4px;line-height:1.35}#ksm .mo small{display:block;font-size:12px;color:var(--mu)}#ksm .mo b{display:block;font-size:28px}#ksm .mo span{display:block;font-size:14px;font-weight:700}
 #ksm .src{display:flex;align-items:center;gap:10px;border:2px solid var(--oc);background:var(--ob);border-radius:14px;padding:10px 12px;font-size:17px;line-height:1.6;margin-top:10px}#ksm .src span{flex:1}#ksm .src button,#ksm .dn button{border:1px solid var(--ln);background:var(--sf);border-radius:10px;padding:8px 12px;font-size:14px}
 #ksm .ag{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ksm .ag label{min-width:0;font-size:14px;color:var(--mu)}#ksm .ag input,#ksm .dt input{display:block;width:100%;min-width:0;height:46px;margin-top:4px;border:2px solid var(--ln);background:var(--sf);border-radius:12px;text-align:center;font-size:18px}#ksm .dt{display:block;margin-top:10px;font-size:14px;color:var(--mu)}
@@ -413,7 +413,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='245';
+const VER='249';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -658,7 +658,7 @@ const uiSave=()=>{try{const bx=$('#tfb');if(bx)tfX=bx.scrollLeft;localStorage.se
 function uiLoad(){try{const o=JSON.parse(localStorage.getItem(UIK)||'null');if(!o||typeof o!=='object'||!(Date.now()-o.at<UIAGE))return;
 if(TABS.some(x=>x[0]===o.tab))tab=o.tab;
 for(const k of Object.keys(SUBS)){const v=o.sub&&o.sub[k];if(typeof v==='string'&&SUBS[k].some(x=>x[0]===v))sub[k]=v}
-if(typeof o.tf==='string'&&/^(p1|p2|birth|wean|inj|vac|kin|mate|spray|kits|vbuy)?$/.test(o.tf))tf=o.tf;
+if(typeof o.tf==='string'&&/^(p1|p2|birth|wean|inj|vac|kin|mate|spray|vbuy)?$/.test(o.tf))tf=o.tf;
 if(typeof o.ts==='string'&&/^(u|s|late|kin)?$/.test(o.ts))ts=o.ts;
 if(typeof o.sd==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.sd)&&o.sd>=todayS())sd=o.sd;shOpen=false;
 if(typeof o.tq==='string')tq=o.tq.slice(0,40);if(typeof o.q==='string')q=o.q.slice(0,40);if(typeof o.flt==='string')flt=o.flt==='x'?'':o.flt.slice(0,6);
@@ -763,7 +763,7 @@ function vbHave(){const c=S.cfg,T=T0(),H=Math.min(90,Math.max(1,Math.round(+c.Va
 vbSet({VacOrdId:Math.max(Math.floor(Date.now()/1000),(+c.VacOrdId||0)+1),VacOrdBac:cm('b'),VacOrdVir:cm('v'),VacOrdDays:H,VacOrdDate:T,VacOrdDone:T},'تمام — مش هنبهك تاني لمدة '+H+' يوم إلا لو الاحتياج زاد ✓')}
 function vbPlanOpen(){const n=Math.min(90,Math.max(0,Math.round(+S.cfg.VacCover)||0));if(n){S.cfg={...S.cfg,VacPlanDays:n};qc();S.v++}vbo=true;go('an','vac');const f=()=>{const x=$('#vneed');if(x)x.scrollIntoView({block:'start'})};f();setTimeout(f,120)}
 const sprayCard=(x,LN,n0)=>{const u=x.k==='r',it=LN&&LN[0];return `<div class="cd mg sv-${u?'u':'s'}"><div class="row mh"><b>🧴 المزرعة</b><span class="ch c-${u?'r':'y'}">${u?'🔴 مطلوب':'🟡 قريب'}</span></div><div class="mc vb">${it?acl([[it,n0]]):''}<div class="bt"><b>🧴 رش الديزانون المطهر</b> · ${esc(sprayChip(x))}<div class="mu">آخر رش: ${x.last?esc(F(x.last)):'لسه ما اتسجّلش'} · بيتكرر كل ${x.days} يوم${x.last?' · الموعد الجاي '+esc(F(x.next)):''}</div></div><button type="button" class="tg" data-spray="1">🧴 رشّيت النهاردة</button></div></div>`};
-const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح'],['spray','الرش'],['kits','الخلفة'],['vbuy','الشراء'],['ox','الطلق الصناعي'],['rf','الرافضة']];
+const TF=[['','الكل'],['p1','الجسة الأولى'],['p2','الجسة الثانية'],['birth','الولادة'],['wean','الفطام'],['inj','الحقن'],['vac','التحصينات'],['kin','القرابة'],['mate','جاهزة للتلقيح'],['spray','الرش'],['vbuy','الشراء'],['ox','الطلق الصناعي'],['rf','الرافضة']];
 const gOf=a=>a==='p1'||a==='p1-s'?'p1':a==='p2'||a==='p2-s'?'p2':a==='birth'||a==='birth-s'?'birth':a==='wean'||a==='wean-s'||a==='wean-b'?'wean':/^inj/.test(a||'')?'inj':'';
 const caseG=cs=>{const g=new Set();for(const x of cs.cyc){const k=gOf(x.o.st[2]);if(k)g.add(k)}for(const f of cs.flags){const k=gOf(f.code);if(k)g.add(k)}return g};
 const sevK=k=>k==='r'||k==='b'?'u':k==='y'?'s':'g';
@@ -1119,8 +1119,10 @@ const e=validate(op.t,op.rec,op.isNew,cur);if(e){bad.push(op.lb+' — '+e);conti
 put(op.t,op.rec);log.push({t:op.t,id:op.rec.id,before:cur?JSON.parse(JSON.stringify(cur)):null,after:JSON.parse(JSON.stringify(op.rec)),lb:op.lb})}
 if(!log.length){IM.res={ok:0,bad};impRender();return}
 const ent={id:Date.now().toString(36),at:Date.now(),date:IM.date,key:P.key,ops:log,undone:0},L=impLogGet();L.unshift(ent);impLogSet(L);
-if(bad.length){IM.res={ok:log.length,bad};impRender();render();return}
-const y0=FS&&FS.y!=null?FS.y:scrollY;closeSheet();render();keepY(y0);toast('تم تسجيل '+log.length+' ✓',()=>impUndo(ent.id))}
+/* v247: ولادة من رسالة العامل وتحتها أكتر من الحد ← افتح شاشة النقل */
+const bornIds=new Set(log.filter(o=>o.t==='br'&&o.after&&o.after.bd&&!(o.before&&o.before.bd)).map(o=>o.id)),over=Core.kitOver(view(),S.cfg,T0()).find(l=>bornIds.has(l.rid));
+if(bad.length){IM.res={ok:log.length,bad};impRender();render();if(over)ksmOpen(over.rid);return}
+const y0=FS&&FS.y!=null?FS.y:scrollY;closeSheet();render();keepY(y0);toast('تم تسجيل '+log.length+' ✓',()=>impUndo(ent.id));if(over)ksmOpen(over.rid)}
 function impUndo(id){if(!ready)return;const _u0=performance.now();tr('>>> بدأ التراجع id='+id);const L=impLogGet(),e=L.find(x=>x.id===id);if(!e||e.undone){toast('الاستيراد ده اتراجع عنه قبل كده');return}
 let n=0,b=0;for(const o of e.ops.slice().reverse()){if(o.t==='cfg'){if((Math.round(+S.cfg[o.id])||0)!==o.after){b++;continue}S.cfg={...S.cfg,[o.id]:o.before||0};qc();if(o.id==='VacOrdDone'){const q=vbOrd();if(q)stkAdd(-q.bac,-q.vir)}S.v++;notifSoon();n++;continue}
 if(o.t==='keep'){const r0=brGet(o.rid);if(!r0||(+r0.kk||0)!==o.after){b++;continue}const x={...r0};if(o.before)x.kk=o.before;else delete x.kk;put('br',x);n++;continue}
@@ -1148,16 +1150,16 @@ function kitSum(r){if(!r||!Core.kitsMoved(r))return '';
 return `<div class="cd"><b>🍼 ${r.wd?'المفطومين':'تحتها دلوقتي'}: ${Core.kitsNow(r)}</b><div class="mu">${esc(Core.kitBreak(r))}</div></div>`}
 const evRow=(e,date)=>`<div class="kev"><span>${date?fx(e.d)+' · ':''}${esc(evText(e))}</span><button type="button" class="lnk" data-act="kitdel" data-id="${esc(e.id)}">↩ إلغاء</button></div>`;
 /* v208: نقل الصغار بنفس تصميم صفحة العامل: الأم ← مدى العمر ← أوكي ← توزيع العدد */
-function ksmOpen(rid){const T=T0(),off=offSet();
+function ksmOpen(rid,dr){const T=T0(),off=offSet();
 $('#ksm')?.remove();const o=document.createElement('div');o.id='ksm';o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:22;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 340px';document.body.appendChild(o);
-const M=Core.kmax(S.cfg),age=r=>T-D(r.bd),now=r=>Core.kitsNow(r)||0,get=id=>byId('br').get(id),all=()=>rows('br').filter(r=>D(r.bd)!=null&&!r.wd&&(r.wc==null||r.wc==='')&&!off.has(r.m));
+const M=Core.kmax(S.cfg),age=r=>T-D(r.bd),now=r=>Core.kitsNow(r)||0,get=id=>dr&&id===dr.rec.id?dr.rec:byId('br').get(id),all=()=>rows('br').map(r=>get(r.id)||r).filter(r=>D(r.bd)!=null&&!r.wd&&(r.wc==null||r.wc==='')&&!off.has(r.m));
 let src=all().find(r=>r.id===rid&&now(r)>0)?rid:'',lo='3',hi='3',rg=null,qty={},day=todayS(),done=[];
  const suggest=()=>{const s=src&&get(src);if(!s||now(s)<=M)return;rg=[+lo,+hi];qty={};const a=age(s);let need=now(s)-M;for(const r of all().filter(r=>r.id!==s.id&&r.m!==s.m&&!Core.dry(r,T0())&&age(r)>=a-rg[0]&&age(r)<=a+rg[1]).sort((x,y)=>Math.abs(age(x)-a)-Math.abs(age(y)-a)||now(x)-now(y))){const k=Math.min(need,Math.min(M,capR(r))-now(r));if(k>0){qty[r.id]=k;need-=k}}};
  suggest();
 const draw=anchor=>{const open=all(),S0=src&&get(src);let h='<div class="row mh"><b>🔁 نقل صغار من أم لأم</b><button type="button" class="lnk" data-k="close">✕ إغلاق</button></div>';
 for(const d of done)h+=`<div class="dn"><span>✅ من الأم <b>${esc(d.m)}</b></span>${d.to.map(t=>`<div><b>${t.n}</b> للأم <b>${esc(t.m)}</b></div>`).join('')}<button type="button" data-k="undo" data-i="${done.indexOf(d)}">↩ إلغاء</button></div>`;
 if(!S0){const L=open.filter(r=>now(r)>0).sort((a,b)=>cmpC(a.m,b.m));h+='<div class="q">هتنقل من أنهي أم؟</div>'+(L.length?`<div class="mos">${L.map(r=>`<button type="button" class="mo" data-k="pick" data-id="${esc(r.id)}"><small>الأم</small><b>${esc(r.m)}</b><span>${now(r)} صغار</span><small>عمرهم ${age(r)} يوم</small>${kbk(r)}</button>`).join('')}</div>`:'<div class="cd">مفيش أم تحتها صغار دلوقتي.</div>')}
-else{const a=age(S0),have=now(S0);h+=`<div class="src"><span>من الأم <b>${esc(S0.m)}</b><br>تحتها <b>${have}</b> صغار · عمرهم <b>${a}</b> يوم${kbk(S0)}</span><button type="button" data-k="change">تغيير</button></div><div class="q">عايز الأمهات اللي عيالها في أنهي عمر؟</div><div class="ag"><label>أصغر منهم لحد (يوم)<input type="number" inputmode="numeric" min="0" data-f="lo" value="${esc(lo)}"></label><label>أكبر منهم لحد (يوم)<input type="number" inputmode="numeric" min="0" data-f="hi" value="${esc(hi)}"></label></div><button type="button" class="go" data-k="range">أوكي، اعرض الأمهات المتاحة</button>`;
+else{const a=age(S0),have=now(S0);h+=`<div class="src"><span>من الأم <b>${esc(S0.m)}</b><br>تحتها <b>${have}</b> صغار · عمرهم <b>${a}</b> يوم${kbk(S0)}</span>${dr?'':'<button type="button" data-k="change">تغيير</button>'}</div><div class="q">عايز الأمهات اللي عيالها في أنهي عمر؟</div><div class="ag"><label>أصغر منهم لحد (يوم)<input type="number" inputmode="numeric" min="0" data-f="lo" value="${esc(lo)}"></label><label>أكبر منهم لحد (يوم)<input type="number" inputmode="numeric" min="0" data-f="hi" value="${esc(hi)}"></label></div><button type="button" class="go" data-k="range">أوكي، اعرض الأمهات المتاحة</button>`;
 if(rg){const L=open.filter(r=>r.id!==S0.id&&r.m!==S0.m&&!Core.dry(r,T0())&&now(r)<Math.min(M,capR(r))&&age(r)>=a-rg[0]&&age(r)<=a+rg[1]).sort((x,y)=>Math.abs(age(x)-a)-Math.abs(age(y)-a)||cmpC(x.m,y.m)),ids=new Set(L.map(r=>r.id));for(const k in qty)if(!ids.has(k))delete qty[k];
 const sum=Object.values(qty).reduce((t,n)=>t+n,0);h+=`<div class="q" id="ksl">${L.length?'الأمهات المتاحة ('+L.length+') — حدد هتنقل كام لكل أم':'مفيش أمهات في المدى ده. كبّر عدد الأيام ودوس أوكي تاني'}</div>`;
 for(const r of L){const n=qty[r.id]||0,d=age(r)-a;h+=`<div class="av${n?' on':''}"><div class="top"><b>الأم ${esc(r.m)}</b><span class="tag">${d?(d>0?'أكبر ':'أصغر ')+'بـ '+Math.abs(d)+' يوم':'نفس العمر'}</span></div><p>تحتها <b>${now(r)}</b> صغار · عمرهم <b>${age(r)}</b> يوم${kbk(r)}</p><div class="num"><span>انقل لها</span><button type="button" data-k="q" data-id="${esc(r.id)}" data-d="-1"${n?'':' disabled'}>−</button><b>${n}</b><button type="button" data-k="q" data-id="${esc(r.id)}" data-d="1"${sum>=have||now(r)+n>=M?' disabled':''}>+</button></div></div>`}
@@ -1167,14 +1169,14 @@ const left=have-sum-M;if(left>0)h+=`<div class="sum">🔴 لسه ${left} زيا�
 const y=o.scrollTop;o.innerHTML=h;o.scrollTop=y;if(anchor){const e=o.querySelector(anchor);if(e)e.scrollIntoView({block:'start'})}};
 o.oninput=e=>{const f=e.target.dataset.f;if(f==='lo')lo=e.target.value;else if(f==='hi')hi=e.target.value;else if(f==='day')day=e.target.value};
 o.onclick=e=>{const el=e.target.closest('[data-k]');if(!el)return;const k=el.dataset.k,id=el.dataset.id;
-if(k==='close'){o.remove();render();profRefresh();return}
+if(k==='close'){o.remove();if(!dr){render();profRefresh()}return}
 if(k==='pick'){src=id;rg=null;qty={};suggest();o.scrollTop=0;return draw()}
-if(k==='keep'){kitKeep(src);src='';rg=null;qty={};return draw()}
+if(k==='keep'){if(dr){o.remove();return dr.keep()}kitKeep(src);src='';rg=null;qty={};return draw()}
 if(k==='change'){src='';rg=null;qty={};return draw()}
 if(k==='range'){rg=[Math.max(0,parseInt(lo,10)||0),Math.max(0,parseInt(hi,10)||0)];return draw('#ksl')}
 if(k==='q'){qty[id]=Math.max(0,(qty[id]||0)+Number(el.dataset.d));if(!qty[id])delete qty[id];return draw()}
 if(k==='undo'){const d=done[+el.dataset.i];for(const x of d.ids.slice().reverse()){const er=kitRemove(x);if(er)return toast(er);d.ids.pop()}done.splice(+el.dataset.i,1);return draw()}
-if(k==='ok'){const S0=get(src),ids=[],to=[];for(const t in qty){const r=get(t),x='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),er=kitAdd({id:x,d:day||todayS(),ty:'نقل',n:qty[t],r:S0.id,m:S0.m,tr:r.id,tm:r.m});if(er){for(const i of ids.reverse())kitRemove(i);return toast(er)}ids.push(x);to.push({m:r.m,n:qty[t]})}
+if(k==='ok'){if(dr){const m=Object.entries(qty).map(([id,n])=>({tr:id,tm:get(id).m,n}));o.remove();return dr.done(m,day||todayS())}const S0=get(src),ids=[],to=[];for(const t in qty){const r=get(t),x='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),er=kitAdd({id:x,d:day||todayS(),ty:'نقل',n:qty[t],r:S0.id,m:S0.m,tr:r.id,tm:r.m});if(er){for(const i of ids.reverse())kitRemove(i);return toast(er)}ids.push(x);to.push({m:r.m,n:qty[t]})}
 done.push({m:S0.m,ids,to});src='';rg=null;qty={};o.scrollTop=0;toast('اتنقل ✓');draw()}};
 draw()}
 /* apply one movement (validated against the CURRENT data) and keep it in the log */
@@ -1551,7 +1553,27 @@ function focusFld(k){const go=()=>{try{const sh=document.querySelector('.sh');le
 function openForm(t,id,pre,fld){const r=id?byId(t).get(id):Object.assign({},pre||{});if(id&&!r)return;if(t==='br'&&!id){r.d=r.d||todayS();r.tm=r.tm||nowHM()}FS={t,id:id||null,y:scrollY};
 $('#sht').textContent=(id?'تعديل ':'إضافة ')+NM[t];
 $('#shb').innerHTML=`${t==='br'?'<div id="stp" class="stp"></div><div id="stn" class="stn"></div><div id="injbox"></div>':''}<div id="fm">${t==='br'?kitSum(r):''}${SCHEMA[t].filter(f=>!KHID.includes(f[0])).map(f=>fieldHtml(t,f,r,!!id)).join('')}</div><div id="pv" class="pv"></div><div id="er" class="er"></div><div class="acts"><button class="btn" id="sv">حفظ</button>${t==='br'&&id&&r.bd?'<button type="button" class="btn s" data-act="unbirth">↩️ تراجع عن الولادة</button>':''}${id?'<button class="btn d" id="dl">حذف</button>':''}</div>`;
-showSheet();pv();if(fld)focusFld(fld)}
+showSheet();if(t==='br')birthCounters();pv();if(fld)focusFld(fld)}
+/* v248: عداد المواليد في كارت الأم، ولو الأحياء عدّت الحد بتتحفظ الولادة وتفتح شاشة النقل لوحدها */
+function birthCounters(){for(const k of['al','dd']){const e=document.getElementById('f_'+k);if(!e)continue;const w=document.createElement('div');w.className='cnt';e.before(w);w.innerHTML=`<button type="button" data-cnt="${k}" data-d="-1" aria-label="ناقص">−</button>`;w.appendChild(e);w.insertAdjacentHTML('beforeend',`<button type="button" data-cnt="${k}" data-d="1" aria-label="زيادة">+</button>`)}}
+/* v249: خيارات النقل بتظهر تحت العداد لو الأحياء عدّت الحد، وكله بيتسجل مع «حفظ» */
+function birthBox(){const old=$('#kbox');if(!FS||FS.t!=='br')return;const dd=document.getElementById('f_dd');if(!dd)return;
+const M=Core.kmax(S.cfg),r=FS.id?{...clean('br',{...collect('br'),id:FS.id}),id:FS.id}:null,have=r&&r.bd&&!r.wd?Core.kitsNow(r):null;
+if(have==null||!(have>Math.max(M,+r.kk||0))||offSet().has(r.m)){FS.kb=null;old?.remove();return}
+if(!FS.kb||FS.kb.have!==have)FS.kb={have,moves:[],keep:false,day:todayS()};const k=FS.kb,sum=k.moves.reduce((t,x)=>t+x.n,0),left=have-sum,open=!k.keep&&left>M;
+let h=k.moves.map(x=>`<div class="ok">✅ هتنقل <b>${x.n}</b> للأم <b>${esc(Core.cnum(x.tm))}</b></div>`).join('')+(k.keep?'<div class="ok">🤱 هيفضلوا تحتها</div>':'');
+if(open)h+=`<div class="er">🔴 عاجل: انقل ${left-M} من تحت الأم ${esc(Core.cnum(r.m))} (تحتها ${left})</div><button type="button" class="btn" data-kb="move">🔁 نقل</button><button type="button" class="btn s" data-kb="keep">🤱 سيبهم تحتها</button>`;
+if(k.moves.length||k.keep)h+='<div class="mu">هيتسجل لما تدوس «حفظ»</div><button type="button" class="lnk" data-kb="clear">✕ إلغاء</button>';
+const box=old||document.createElement('div');box.id='kbox';box.innerHTML=h;if(!old)dd.closest('.fl').after(box)}
+function applyKb(r,k){if(k.have!==Core.kitsNow(r))return;for(const x of k.moves){const e=kitAdd({id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),d:k.day,ty:'نقل',n:x.n,r:r.id,m:r.m,tr:x.tr,tm:x.tm});if(e)toast(e)}if(k.keep)kitKeep(r.id)}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-kb]');if(!b||!FS||!FS.kb)return;const f=FS,k=f.kb,a=b.dataset.kb;
+if(a==='keep'){k.keep=true;return birthBox()}if(a==='clear'){k.moves=[];k.keep=false;return birthBox()}
+const rec={...clean('br',{...collect('br'),id:f.id}),id:f.id};ksmOpen(f.id,{rec,done:(m,day)=>{if(FS!==f)return;k.moves=m;k.keep=false;k.day=day;birthBox()},keep:()=>{if(FS!==f)return;k.keep=true;birthBox()}})});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-cnt]');if(!b)return;const e=document.getElementById('f_'+b.dataset.cnt);if(!e)return;const fire=(el,n)=>el.dispatchEvent(new Event(n,{bubbles:true}));
+/* تاريخ الولادة الأول: خانة المواليد مقفولة من غيره */
+const bd=document.getElementById('f_bd');if(bd&&!bd.value&&!bd.disabled){bd.value=todayS();fire(bd,'input');fire(bd,'change')}
+if(e.disabled)return;
+e.value=Math.max(0,(+e.value||0)+(+b.dataset.d));fire(e,'input');fire(e,'change')});
 function applyFlow(){if(!FS||FS.t!=='br')return;const old=FS.id?byId('br').get(FS.id):null,r=clean('br',{...collect('br'),id:FS.id||'x'}),fl=Core.brFlow(r,old,S.cfg,T0());
 for(const f of SCHEMA.br){const k=f[0],x=fl.f[k],el=document.getElementById('f_'+k);if(!el||!x)continue;const wrap=el.closest('.fl'),off=!x.on;
 if(el.type==='hidden'){const b=wrap.querySelector('.ddb');if(b){b.disabled=off;if(off){const l=wrap.querySelector('.ddl');if(l)l.hidden=true}}}else el.disabled=off;
@@ -1568,7 +1590,7 @@ if(kin(r,codes('does'),codes('bucks'))==='w')h+='<div class="warn">⚠️ قرا
 else if(t==='sales'){if(r.w!=null&&r.p!=null)h=L('المبلغ الإجمالي',money(saleTotal(r)))+(r.n?L('متوسط وزن الأرنب',R2(r.w/r.n)+' كجم'):'')}
 else if((t==='does'||t==='bucks')&&id){const x=ST()[t==='does'?'M':'B'][r.c]||Core.empty(c);const b=D(r.bd);
 h=(t==='does'&&b!=null?L('جاهزة للتلقيح الأول من',F(b+c.FirstMatingAge)):'')+L('عدد التلقيحات',x.n)+L('نسبة نجاح التلقيح',pc(x.sr))+L('الولادات الفعلية',x.b)+L('متوسط المواليد الأحياء',x.avgAl==null?'—':R2(x.avgAl))+L('متوسط المفطومين',x.avgWc==null?'—':R2(x.avgWc))+L('نسبة الفطام',pc(x.wp))+L(t==='does'?'آخر تلقيح':'آخر استخدام',F(x.last)||'—')+`<div><span>التقييم</span><b class="ch c-${x.rate[1]}">${x.rate[0]}</b></div>`}
-$('#pv').innerHTML=h}
+$('#pv').innerHTML=h;if(t==='br')birthBox()}
 /* v183: تنبيه (من غير منع) لو الأم لسه ما ينفعش تتلقح بسبب التحصين البكتيري */
 function mateWarn(m,skip){const a=codes('does')[m];if(!a)return '';const x=Core.doeAvail({...view(),br:rows('br').filter(r=>r.id!==skip)},S.cfg,T0()).hide.find(x=>x.a.c===a.c&&x.kind==='vac');return x?'⚠️ الأم '+Core.cnum(a.c)+': '+x.why.replace(/^⚠️ /,''):''}
 function validate(t,r,isNew,old){const T=T0();
@@ -1588,7 +1610,7 @@ return ''}
 function save(){if(!FS)return;const{t,id}=FS;const r=clean(t,{...collect(t),id:id||undefined});if(id&&(t==='does'||t==='bucks'||t==='cust')){const o0=byId(t).get(id);if(o0)r.c=o0.c}const e=validate(t,r,!id,id?byId(t).get(id):null);if(e){$('#er').textContent=e;try{SFX.play('error')}catch(_){}return}
 if(t==='br'){const o0=id?byId(t).get(id):null;if(Core.isDone(r)&&!(o0&&Core.isDone(o0))&&!FS.armed){FS.armed=true;try{SFX.play('warn')}catch(_){}$('#er').textContent='⚠ الحفظ هيقفل الدورة دي نهائيًا — مش هتقدر تعدّل التواريخ والنتايج بعد كده (الأعداد والملاحظات بس). لو متأكد اضغط «تأكيد وقفل الدورة».';$('#sv').textContent='تأكيد وقفل الدورة';return}}
 if(t==='sales'&&r.cu&&!codes('cust')[r.cu])put('cust',clean('cust',{c:r.cu}));
-const y0=FS.y!=null?FS.y:scrollY,o1=id?byId(t).get(id):null,born=t==='br'&&r.bd&&(!o1||o1.al!==r.al);put(t,r);closeSheet();toast('تم الحفظ ✓');render();keepY(y0);
+const y0=FS.y!=null?FS.y:scrollY,o1=id?byId(t).get(id):null,born=t==='br'&&r.bd&&(!o1||o1.al!==r.al),kb=t==='br'?FS.kb:null;put(t,r);closeSheet();toast('تم الحفظ ✓');if(kb)applyKb(r,kb);render();keepY(y0);
 if(born&&Core.kitOver(view(),S.cfg,T0()).some(l=>l.rid===r.id))ksmOpen(r.id)}
 function unBirth(el){if(!FS||!FS.id)return;const r=byId('br').get(FS.id);if(!r||!r.bd)return;const no=m=>{$('#er').textContent=m};
 if(Core.kitsMoved(r)||rows('kl').some(x=>x.r===r.id||x.tr===r.id))return no('السجل عليه حركة صغار (نفوق/نقل) — امسح الحركات من ملف الأم الأول');

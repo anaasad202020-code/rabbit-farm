@@ -31,9 +31,10 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .ob{display:block;text-align:center;text-decoration:none;border:2px solid #c9d6cf;background:#fff;color:#14241c;border-radius:12px;padding:13px;font-size:17px;font-weight:700;width:100%}
 .ob.p{background:#0c6a53;color:#fff;border-color:#0c6a53}.ob.x{color:#5f7066;font-weight:500}.cm{color:#1f7a3f;font-weight:700;text-align:center}.nt{background:#fcf1cf;color:#5b4300;border-radius:10px;padding:10px;font-size:15px;line-height:1.7}details summary{padding:10px 2px;font-weight:700;cursor:pointer}details .ob{margin-top:8px}
 .kr{border:1px solid #d9e2dc;border-radius:12px;padding:8px;margin-top:8px}.kr .rw:has(select){flex-wrap:wrap}.kr select{flex:1 1 100%;width:100%;min-width:0;font:inherit;padding:8px;border-radius:10px;border:1px solid #c9d6ce}
+.mv.full{position:fixed;inset:0;z-index:8;background:#f0f4f1;overflow:auto;margin:0;border:0;padding:12px 12px 120px}.fh{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}.fh button{border:1px solid #c9d6cf;background:#fff;border-radius:10px;padding:8px 12px}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 245</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 249</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -53,14 +54,18 @@ function born(l){var k,t;for(k=0;k<W.tasks.length;k++){t=W.tasks[k];if(t.k==='bi
 function mi(){var k,i=-1;for(k=0;k<W.tasks.length;k++)if(W.tasks[k].k==='kmove')i=k;return i}
 function mx(){return W.max||8}function cm(l){return l&&l[6]<mx()?l[6]:mx()}
 function kept(id){var i=mi(),l=litBy(id);return (i>=0&&S[i]&&(S[i].rows||[]).some(function(x){return x.r===id&&x.t==='='}))||(l[5]||0)>=left(l)}
-function keep(id){var i=moveState();S[i].rows.push({r:id,t:'=',n:left(litBy(id))});S[i].mv=null;redo(i);toEl('c'+i)}
+function keep(id){var i=moveState();S[i].rows.push({r:id,t:'=',n:left(litBy(id))});S[i].mv=null;redo(i);if(FULL){BACK=id;backTo()}else toEl('c'+i)}
 function plan(id){var src=litBy(id),a=ageOf(src),need=left(src)-mx(),q={};avail({r:id,a:[3,3],q:{}}).sort(function(x,y){return Math.abs(ageOf(x)-a)-Math.abs(ageOf(y)-a)||left(x)-left(y)}).forEach(function(l){var m=Math.min(need,cm(l)-left(l));if(m>0){q[l[0]]=m;need-=m}});return{q:q,rest:need}}
 /* المطالبة العاجلة: بتظهر جوه الكارت نفسه أول ما العدد يعدي 8 */
-function ask(id){var l=litBy(id),i=mi(),n=l&&left(l),p,k,h='';if(i<0||!(n>mx())||kept(id))return '';p=plan(id);for(k in p.q)h+='<p><b>'+p.q[k]+'</b> للأم <b>'+esc(litBy(k)[1])+'</b></p>';
-return '<div class="mv"><div class="er">🔴 عاجل: انقل '+(n-mx())+' من تحت الأم '+esc(l[1])+' (تحتها '+n+')</div>'+h+(p.rest>0?'<p>'+p.rest+' ملهمش أم مناسبة</p>':'')+(h?'<button class="go" data-a="uok" data-id="'+esc(id)+'">✓ نقلتهم كده</button>':'')+'<button class="ob" data-a="ur" data-id="'+esc(id)+'">✏️ اختار بنفسي</button><button class="ob" data-a="ulv" data-id="'+esc(id)+'">🤱 سيبهم تحتها</button></div>'}
+function ask(id){var l=litBy(id),i=mi(),n=l&&left(l);if(i<0||!(n>mx())||kept(id))return '';
+return '<div class="mv"><div class="er">🔴 عاجل: انقل '+(n-mx())+' من تحت الأم '+esc(l[1])+' (تحتها '+n+')</div><button class="go" data-a="ur" data-id="'+esc(id)+'">🔁 نقل</button><button class="ob" style="margin-top:10px" data-a="ulv" data-id="'+esc(id)+'">🤱 سيبهم تحتها</button></div>'}
 function moveState(){var i=mi();if(!S[i]||S[i].st!=='M')S[i]={st:'M',rows:[],a:0,d:0,c:0,b:''};return i}
 function confirmPlan(id){var q=plan(id).q,i=moveState(),k;for(k in q)S[i].rows.push({r:id,t:k,n:q[k]});redo(i)}
-function urgent(id){var i=moveState(),d=S[i].mv={r:id,lo:'3',hi:'3',a:[3,3],q:plan(id).q};redo(i);toEl('w'+i)}
+/* v248: شاشة النقل بملء الشاشة زي التطبيق */
+var FULL=0,BACK='';
+function backTo(){var k;FULL=0;draw();for(k=0;k<W.tasks.length;k++)if(W.tasks[k].k==='birth'&&W.tasks[k].rid===BACK){toEl('c'+k);return}}
+function closeFull(){var m=mi();if(S[m]&&S[m].st==='M'){delete S[m].mv;if(!S[m].rows.length)delete S[m];delete E[m];sv()}backTo()}
+function urgent(id){FULL=1;BACK=id;var i=moveState(),d=S[i].mv={r:id,lo:'3',hi:'3',a:[3,3],q:plan(id).q};redo(i);toEl('w'+i)}
 function deadB(l){var k,t;if(!l||l[2]!=null)return 0;for(k=0;k<W.tasks.length;k++){t=W.tasks[k];if(t.k==='birth'&&t.rid===l[0]&&S[k]&&S[k].st==='B')return +S[k].d||0}return 0}
 function left(l){var dd=deadB(l),u;var n=l[2]==null?born(l):l[2],k,j,s,x;if(n==null)return null;for(k=0;k<W.tasks.length;k++){s=S[k];if(!s||(s.st!=='K'&&s.st!=='M'))continue;for(j=0;j<s.rows.length;j++){x=s.rows[j];if(x.r===l[0]&&x.t!=='='){u=s.st==='K'?Math.min(dd,x.n):0;dd-=u;n-=x.n-u}if(s.st==='M'&&x.t===l[0])n+=x.n}}return Math.max(0,n)}
 function draft(i){return S[i].mv||(S[i].mv={r:'',lo:'3',hi:'3',a:null,q:{}})}
@@ -84,7 +89,7 @@ for(k=0;k<list.length;k++){l=list[k];n=d.q[l[0]]||0;h+='<div class="av'+(n?' on'
 if(have!=null&&have-sum>mx())h+='<div class="sum">🔴 لسه '+(have-sum-mx())+' زيادة عن '+mx()+' ملهمش مكان</div>';
 if(have>mx())h+='<button class="ob" data-a="ulv" data-id="'+esc(d.r)+'">🤱 سيبهم تحتها</button>';
 if(list.length)h+='<div class="sum">هتنقل '+sum+(have==null?'':' · هيفضل تحت الأم '+esc(src[1])+': '+(have-sum))+'</div><button class="go" data-a="ok" data-i="'+i+'"'+(sum?'':' disabled')+'>✓ تأكيد النقل</button>'}
-return '<div class="mv" id="w'+i+'">'+h+'</div>'}
+return '<div class="mv'+(FULL?' full':'')+'" id="w'+i+'">'+(FULL?'<div class="fh"><b>🔁 نقل صغار من أم لأم</b><button data-a="fc">✕ إغلاق</button></div>':'')+h+'</div>'}
 function toEl(id){var e=g(id);if(e&&e.scrollIntoView)e.scrollIntoView({block:'start'})}
 function redo(i){delete E[i];sv();draw()}
 function pick(i,id){var d=draft(i);d.r=id;d.a=null;d.q={};redo(i);toEl('w'+i)}
@@ -92,7 +97,7 @@ function mvAct(a,i,el){var d=draft(i),id=el.getAttribute('data-id'),k;
 if(a==='cg'){d.r='';d.a=null;d.q={};d.more=1;redo(i);toEl('w'+i)}
 else if(a==='rg'){d.a=[Math.max(0,parseInt(d.lo,10)||0),Math.max(0,parseInt(d.hi,10)||0)];var ids=avail(d).map(function(l){return l[0]});for(k in d.q)if(ids.indexOf(k)<0)delete d.q[k];redo(i);toEl('l'+i)}
 else if(a==='kq'){d.q[id]=Math.max(0,(d.q[id]||0)+(+el.getAttribute('data-d')));if(!d.q[id])delete d.q[id];redo(i)}
-else if(a==='ok'){if(!total(d))return;for(k in d.q)S[i].rows.push({r:d.r,t:k,n:d.q[k]});d.r='';d.a=null;d.q={};d.more=0;redo(i);toEl('c'+i)}
+else if(a==='ok'){if(!total(d))return;for(k in d.q)S[i].rows.push({r:d.r,t:k,n:d.q[k]});d.r='';d.a=null;d.q={};d.more=0;redo(i);if(FULL){if(left(litBy(BACK))>mx()&&!kept(BACK))urgent(BACK);else backTo()}else toEl('c'+i)}
 else if(a==='ka2'){d.more=1;redo(i);toEl('w'+i)}
 else if(a==='kx'||a==='ke'){if(a==='ke'){d.r=id;d.q={};var src=ageOf(litBy(id)),lo=+d.lo||0,hi=+d.hi||0;S[i].rows.forEach(function(x){if(x.r!==id||x.t==='=')return;d.q[x.t]=(d.q[x.t]||0)+x.n;var v=ageOf(litBy(x.t))-src;lo=Math.max(lo,-v);hi=Math.max(hi,v)});d.lo=String(lo);d.hi=String(hi);d.a=[lo,hi]}
 S[i].rows=S[i].rows.filter(function(x){return x.r!==id});if(a==='kx')d.more=S[i].rows.length?0:1;redo(i);if(a==='ke')toEl('w'+i)}}
@@ -121,7 +126,7 @@ else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','
 else if(t.k==='kmove'){b=bt(i,'M','🔁 أيوه، هنقل')+bt(i,'N','لأ، مفيش','w');W.lit.forEach(function(l){if(!W.tasks.some(function(q){return q.k==='birth'&&q.rid===l[0]}))x+=ask(l[0])});if(s.st==='M')x+=moveBox(i)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
 h+='<div class="c'+(s.st&&(s.st!=='M'||s.rows.length)?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.k==='kmove'?'نقل صغار من أم لأم':t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
-g('app').innerHTML=h;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
+var fs=document.querySelector('.mv.full'),top=fs?fs.scrollTop:0;g('app').innerHTML=h;fs=document.querySelector('.mv.full');if(fs)fs.scrollTop=top;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
 /* v245: «مش راضية» بتتأكد الأول */
 function askF(i){g('ov').innerHTML='<div class="bx"><b>'+esc(W.tasks[i].who)+' مش راضية تتلقح؟</b><button class="ob p" data-a="fy" data-i="'+i+'">أيوه، مش راضية</button><button class="ob" data-a="cl">إلغاء</button></div>';g('ov').hidden=false}
 function res(i){var t=W.tasks[i],s=S[i];if(!s||!s.st)return null;
@@ -146,6 +151,7 @@ d6=W.date.slice(2,4)+W.date.slice(5,7)+W.date.slice(8,10);t2=tk.join(';');
 L.push('RF2|'+d6+'|'+t2+'|'+hs(d6+'|'+t2));return L.join(nl)}
 function check(){var i,s,f=-1;E={};kitCheckAll();for(i=0;i<W.tasks.length;i++){s=S[i];if(!s)continue;
 if(s.st==='B'&&!(s.a+s.d>0))E[i]='حدّد عدد المواليد (أحياء / نافق)';
+if(W.tasks[i]&&W.tasks[i].k==='birth'&&s.st==='B'&&mi()>=0&&litBy(W.tasks[i].rid)&&left(litBy(W.tasks[i].rid))>mx()&&!kept(W.tasks[i].rid))E[i]='انقل الزيادة أو دوس «سيبهم تحتها»';
 if(s.st==='T'&&!s.b)E[i]='اختار رقم الذكر';
 if(s.st==='M'){if(s.mv&&total(s.mv))E[i]='دوس «تأكيد النقل» الأول';else if(!s.rows.length)E[i]='كمّل النقل أو دوس «لأ، مفيش»'}}
 for(i in E){if(f<0||+i<f)f=+i}return f}
@@ -175,6 +181,7 @@ if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;if(v==='F')
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
 else if(a==='fy'){g('ov').hidden=true;S[i]={st:'F',rows:[],a:0,d:0,c:0,b:''};delete E[i];sv();draw()}
 else if(a==='fx'){delete S[i];delete E[i];sv();draw()}
+else if(a==='fc')closeFull();
 else if(a==='ulv')keep(el.getAttribute('data-id')); else if(a==='uok')confirmPlan(el.getAttribute('data-id'));
 else if(a==='ur')urgent(el.getAttribute('data-id'));
 else if(a==='pk')pick(i,el.getAttribute('data-id'));
