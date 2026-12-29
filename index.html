@@ -413,7 +413,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='232';
+const VER='233';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1546,6 +1546,8 @@ for(const f of SCHEMA.br){const k=f[0],x=fl.f[k],el=document.getElementById('f_'
 if(el.type==='hidden'){const b=wrap.querySelector('.ddb');if(b){b.disabled=off;if(off){const l=wrap.querySelector('.ddl');if(l)l.hidden=true}}}else el.disabled=off;
 wrap.classList.toggle('off',off);const hh=wrap.querySelector('.fh');if(hh)hh.textContent=off?x.why:x.hint;
 if(k==='bd'&&fl.rng.bd){el.min=F(fl.rng.bd[0]);el.max=F(fl.rng.bd[1])}if(k==='wd'&&fl.rng.wd){el.min=F(fl.rng.wd[0]);el.max=F(fl.rng.wd[1])}}
+/* v233: خانات الطلق تظهر للمتأخرة بس (وصلت يوم الطلق ولسه ما ولدتش) أو لو متسجلة */
+{const d=D(r.d),N=+S.cfg.InduceDay||0,late=N>0&&d!=null&&T0()-d>=N&&!r.bd&&r.r1!=='فاضي'&&r.r2!=='أجهضت';for(const k of['ox','oxb']){const el=document.getElementById('f_'+k);if(el)el.closest('.fl').style.display=late||r[k]?'':'none'}}
 const s=$('#stp');if(s)s.innerHTML=fl.steps.map(x=>`<span class="${x.s}">${x.n}</span>`).join('');const n=$('#stn');if(n)n.textContent=(fl.oldDone?'🔒 ':'')+fl.next;
 const ib=$('#injbox');if(ib){const bd=D(r.bd),TT=T0();let hh='';if(bd!=null&&(TT-bd<=3||r.ab||r.vt)){const row=(k,lab)=>{const v=r[k];return `<div class="row" style="margin-top:8px"><span>${lab}</span><button type="button" class="btn${v?'':' s'}" data-act="inj" data-f="${k}">${v?'✓ تمت '+esc(v)+' — تراجع':'تمت النهاردة ✓'}</button></div>`};hh=`<div class="cd injb"><b>💉 الحقن المطلوبة بعد الولادة</b>${row('ab','حقنة المضاد الحيوي')}${row('vt','حقنة الفيتامينات')}<div class="mu" style="margin-top:8px">اضغط «تمت» لكل حقنة، وبعدين «حفظ». لما الاتنين يتسجلوا التنبيه بيختفي من «اليوم»، ولو سجّلت واحدة بس بيفضل باقي التانية.</div></div>`}ib.innerHTML=hh}}
 function pv(){if(!FS)return;const{t,id}=FS,c=S.cfg,T=T0();applyFlow();if(FS.armed){FS.armed=false;$('#sv').textContent='حفظ';$('#er').textContent=''}const r=clean(t,{...collect(t),id:id||'x'});let h='';
