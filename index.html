@@ -235,6 +235,7 @@ button.cd.mg .tg{margin:10px 0 0}
 .tdy .cd.mg[class*=sv-] .mh{border-bottom-width:1px}
 .tdy #kitc .mc{padding:8px 0 0;margin-top:8px}.tdy #kitc .mc:first-child{border-top:0;margin-top:0}
 .tdy #kitc .acl .ch.ln{font-size:13.5px}
+.nbr{display:flex;gap:8px;margin-top:10px;align-items:stretch}.cd.mg .nbr button{margin:0;min-height:50px;border-radius:12px;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px}.cd.mg .nbr .tg{flex:1;border:0;background:var(--pr);color:var(--pt);box-shadow:0 2px 6px rgba(0,0,0,.18)}.cd.mg .nbr .nbo{flex:0 0 40%;border:2px dashed #d99a1b;background:rgba(217,154,27,.16);color:var(--ink)}.cd.mg .nbr button:active{filter:brightness(.85);transform:scale(.98)}
 .tdy #kitc .kbt .tg{min-height:40px;margin:0;font-size:14.5px}.tdy #kitc .kbt .tg:after{content:none}
 .tdy #kitc .kbt .tg.kno{flex:.45;background:var(--sf);color:var(--ink);border:1px solid var(--ln)}
 /* v155: counters + filter bar in one panel at the top of Today; scoped to .tdy */
@@ -413,7 +414,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='262';
+const VER='263';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -688,7 +689,8 @@ function koBtn(m){if(SDV())return '';const M=memo('al-ko'+todayS(),()=>new Map(C
 function caseHtml(cs,note,LN,n0){const{shown,rest}=caseSplit(cs);const hasN=!!(LN&&LN.length);
 const sv=SEVC[cs.sev],gs=shown.map(x=>gOf(x.o.st[2])),{out,rest:lo}=assignL(gs,LN,n0);
 const bl=shown.map((x,k)=>({x,k,a:out[k],g:gs[k],mn:out[k].length?out[k][0][1]:1e9})).sort((p,q)=>p.mn-q.mn||p.k-q.k);
-const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${a.length?'':` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(Core.cnum(x.r.b))}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${LN!==undefined?tgHtml(g):''}</button>${LN!==undefined&&/^p[12]$/.test(x.o.st[2]||'')&&!SDV()?`<div class="kbt"><button type="button" class="tg" data-act="nobo" data-r="${esc(x.r.id)}">❓ مش باين</button></div>`:''}`;
+const pq=x=>/^p[12]$/.test(x.o.st[2]||'')&&!SDV();
+const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${a.length?'':` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(Core.cnum(x.r.b))}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${LN!==undefined&&!pq(x)?tgHtml(g):''}</button>${LN!==undefined&&pq(x)?`<div class="nbr"><button type="button" class="tg" data-open="br|${x.r.id}" data-fld="${g}">👆 تسجيل الجسة</button><button type="button" class="nbo" data-act="nobo" data-r="${esc(x.r.id)}">❓ مش باين</button></div>`:''}`;
 const cnt=hasN?` · <b class="cnn">${LN.length}</b> ${LN.length>2?'إجراءات':'إجراءان'.replace('إجراءان',LN.length===1?'إجراء':'إجراءين')}`:'';
 return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(Core.cnum(cs.m))}</b><span class="ch c-${sv[1]}">${sv[0]}${cnt}</span></div>${bl.map(blk).join('')}${koBtn(cs.m)}${acl(lo)}${cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
 const SVH={u:['🔴','r'],s:['🟡','y'],g:['🟢','g']};
