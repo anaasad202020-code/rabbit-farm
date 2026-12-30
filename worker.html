@@ -34,7 +34,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .mv.full{position:fixed;inset:0;z-index:8;background:#f0f4f1;overflow:auto;margin:0;border:0;padding:12px 12px 120px}.fh{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}.fh button{border:1px solid #c9d6cf;background:#fff;border-radius:10px;padding:8px 12px}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 249</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 256</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -117,7 +117,7 @@ for(i=0;i<used.length;i++){a=litBy(used[i][1]);if(a&&a[2]!=null&&a[2]+bal[a[0]]<
 function draw(){var h='',i,t,s,b,x,n=0,last='';
 for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i]||{};b='';x='';if(s.st&&(s.st!=='M'||s.rows.length))n++;
 if(t.g!==last){last=t.g;var cn=0,j;for(j=0;j<W.tasks.length;j++)if(W.tasks[j].g===last)cn++;h+='<div class="gh"><span>'+esc(last)+'</span><span>'+cn+'</span></div>'}
-if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st==='B')x=sp(i,'a','أحياء')+sp(i,'d','نافق');if(s.st==='B')x+=ask(t.rid)}
+if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st==='B')x=sp(i,'a','أحياء')+sp(i,'d','نافق');if(s.st==='B')x+=ask(t.rid)+injBox(i)}
 else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه','w');if(s.st==='W')x=sp(i,'c','عدد المفطومين')}
 else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
 else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
@@ -129,6 +129,10 @@ h+='<div class="c'+(s.st&&(s.st!=='M'||s.rows.length)?(s.st==='X'?' no':' ok'):'
 var fs=document.querySelector('.mv.full'),top=fs?fs.scrollTop:0;g('app').innerHTML=h;fs=document.querySelector('.mv.full');if(fs)fs.scrollTop=top;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
 /* v245: «مش راضية» بتتأكد الأول */
 function askF(i){g('ov').innerHTML='<div class="bx"><b>'+esc(W.tasks[i].who)+' مش راضية تتلقح؟</b><button class="ob p" data-a="fy" data-i="'+i+'">أيوه، مش راضية</button><button class="ob" data-a="cl">إلغاء</button></div>';g('ov').hidden=false}
+/* v253: أول ما يسجل ولادة، كارت الحقن بيظهر تحتها في نفس الكارت */
+function injBox(i){var s=S[i];if(!s||s.st!=='B'||!(s.a>0))return '';var b=function(f,l){return '<div class="rw"><span class="lb" style="flex:1">'+l+'</span><div class="bs" style="margin:0"><button data-a="ij" data-i="'+i+'" data-f="'+f+'" class="'+(s[f]?'on':'')+'">✅ تم</button></div></div>'};
+return '<div class="mv"><div class="st" style="margin-top:0">💉 الحقن</div>'+b('ab','حقنة المضاد الحيوي')+b('vt','حقنة الفيتامينات')+'</div>'}
+function injRes(i){var t=W.tasks[i],s=S[i];if(t.k!=='birth'||!s||s.st!=='B'||!(s.a>0)||!(s.ab||s.vt))return null;var a=s.ab&&s.vt?'inj':s.ab?'inj-ab':'inj-vt';return{a:a,tx:(a==='inj'?'حقنة المضاد الحيوي والفيتامينات':a==='inj-ab'?'حقنة المضاد الحيوي':'حقنة الفيتامينات')+' '+t.who+': تم ✅'}}
 function res(i){var t=W.tasks[i],s=S[i];if(!s||!s.st)return null;
 if(s.st==='X')return{r:'X',tx:'لسه ⏳'};
 if(t.k==='birth')return{r:'B'+s.a+'N'+s.d,tx:'ولدت '+s.a+(s.d?' (نافق '+s.d+')':'')+' ✅'};
@@ -144,7 +148,7 @@ for(i=0;i<W.tasks.length;i++){t=W.tasks[i];r=res(i);if(!r){pend.push(i+1);contin
 if(t.g!==last){last=t.g;L.push('',last)}
 L.push((i+1)+') '+t.lbl+(t.who?' '+t.who:'')+': '+r.tx);if(r.r!=='X')done++;
 id=[t.a,t.code,t.rid,t.x].map(e).join('/');if(id.charAt(id.length-1)==='/')id=id.slice(0,-1);
-tk.push(id+'='+e(r.r))}
+tk.push(id+'='+e(r.r));var q=injRes(i);if(q){L.push('   💉 '+q.tx);tk.push([q.a,t.code,t.rid].map(e).join('/')+'=Y')}}
 if(pend.length)L.push('','❓ ما اتردش عليها: '+pend.join('، '));
 L.push('','✅ اتنفّذ: '+done+' من '+W.tasks.length,'');
 d6=W.date.slice(2,4)+W.date.slice(5,7)+W.date.slice(8,10);t2=tk.join(';');
@@ -178,6 +182,7 @@ document.addEventListener('click',function(e){if(e.target.className==='nok'&&e.t
 document.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t.getAttribute&&t.getAttribute('data-a')==='bs')t.blur()});
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null,a,i,v,f;if(!el)return;a=el.getAttribute('data-a');i=+el.getAttribute('data-i');
 if(a==='st'){v=el.getAttribute('data-v');if(S[i]&&S[i].st===v)return;if(v==='F')return askF(i);S[i]={st:v,rows:v==='M'?[]:[{r:'',t:'',n:1}],a:0,d:0,c:(W.tasks[i].al!=null?W.tasks[i].al:0),b:''};delete E[i];sv();draw()}
+else if(a==='ij'){f=el.getAttribute('data-f');S[i][f]=S[i][f]?0:1;sv();draw()}
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
 else if(a==='fy'){g('ov').hidden=true;S[i]={st:'F',rows:[],a:0,d:0,c:0,b:''};delete E[i];sv();draw()}
 else if(a==='fx'){delete S[i];delete E[i];sv();draw()}

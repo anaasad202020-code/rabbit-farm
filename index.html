@@ -413,7 +413,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='249';
+const VER='256';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -752,7 +752,7 @@ const vbCancel=()=>vbSet({VacOrdId:0,VacOrdDone:0},'اتلغت مهمة الشر
 /* v138: automatic «buy vaccine» alert on the today screen */
 /* v203: الطلق الصناعي */
 function oxCard(L,B){if(!L.length&&!B.length)return '';const nb=B.length?B[0].n:0,T=TS(),ro=!!SDV();
-return `<div class="cd mg sv-u" id="oxc"><div class="row mh"><b>💉 طلق صناعي</b><span class="ch c-r">🔴 عاجل</span></div><div class="mc vb"><div class="bt">${nb?`<div>🛒 <b>مطلوب شراء طلق صناعي لعدد ${nb}</b></div>${ro?'':'<button type="button" class="btn s" data-act="oxbuy" style="width:100%">✅ اشتريت</button>'}`:''}${L.map(r=>`<div class="kev"><span>احقن طلق صناعي للأم <b>${esc(Core.cnum(r.m))}</b><br><small class="mu">يوم ${T-Core.D(r.d)} من التلقيح ولسه ما ولدتش</small></span>${ro?'':`<button type="button" class="lnk" data-act="oxok" data-id="${esc(r.id)}">✅ حقنت</button>`}</div>`).join('')}</div></div></div>`}
+return `<div class="cd mg sv-u" id="oxc"><div class="row mh"><b>💉 طلق صناعي</b><span class="ch c-r">🔴 عاجل</span></div><div class="mc vb"><div class="bt">${nb?`<div>🛒 <b>شراء طلق صناعي لعدد ${nb} ${nb>2&&nb<11?'أمهات':'أم'}</b></div>${ro?'':'<button type="button" class="btn s" data-act="oxbuy" style="width:100%">✅ اشتريت</button>'}`:''}${L.map(r=>`<div class="kev"><span>احقن طلق صناعي للأم <b>${esc(Core.cnum(r.m))}</b><br><small class="mu">يوم ${T-Core.D(r.d)} من التلقيح ولسه ما ولدتش</small></span>${ro?'':`<button type="button" class="lnk" data-act="oxok" data-id="${esc(r.id)}">✅ حقنت</button>`}</div>`).join('')}</div></div></div>`}
 function oxDo(id){const L=Core.oxList(view(),S.cfg,T0()),d=todayS(),set=id?L.filter(r=>r.id===id):L.filter(r=>!r.oxb),old=set.map(r=>({...r}));if(!set.length)return;
 for(const r of set)put('br',id?{...r,ox:d,oxb:r.oxb||d}:{...r,oxb:d});const y=scrollY;render();keepY(y);toast(id?'اتسجّلت حقنة الطلق ✓ — سجّل نتيجة الولادة لما تولد':'اتسجّل الشراء ✓',()=>{for(const r of old)put('br',r);render()})}
 function vbAlert(){if(SDV())return '';const x=Core.vacBuy(view(),S.cfg,T0());if(!x)return '';const T=T0();
@@ -956,11 +956,11 @@ return{n:i+1,a,code:x.code,rid:x.rid||'',x:a==='vac'?x.vt+'-'+x.vk:'',txt:x.txt,
 who:a==='vbuy'?'':a==='spray'?'المزرعة':(bk?'الذكر رقم ':'الأم رقم ')+x.code,lbl:(WK_LBL[a]||'إجراء')+(a==='vac'?(x.vk==='b'?' بكتيري':' فيروسي'):'')}}))}
 function tasksData(){const L=shList(),o=shOpts(),d=Core.viewData(L,TS(),o),tasks=wkTasks(L,o);
 {const ox=Core.oxList(view(),S.cfg,TS()),nb=ox.filter(r=>!r.oxb),add=t=>tasks.push({n:tasks.length+1,code:'0',rid:'0',x:'',al:null,who:'',k:'done',g:'💉 طلق صناعي',...t,lbl:WK_LBL[t.a]});
-if(nb.length)add({a:'oxbuy',x:nb.map(r=>r.id).join(','),txt:'اشتري طلق صناعي لعدد '+nb.length});
+if(nb.length)add({a:'oxbuy',x:nb.map(r=>r.id).join(','),txt:'شراء طلق صناعي لعدد '+nb.length+' '+(nb.length>2&&nb.length<11?'أمهات':'أم')});
 for(const r of ox)add({a:'ox',code:Core.cnum(r.m),rid:r.id,who:'الأم رقم '+Core.cnum(r.m),txt:'احقن طلق صناعي للأم رقم '+Core.cnum(r.m)});
 if((Core.kitLitters(view(),S.cfg,TS()).length>1||tasks.some(t=>t.a==='birth')||Core.kitOver(view(),S.cfg,TS()).length)&&!tasks.some(t=>t.a==='kmove'))add({a:'kmove',k:'kmove',g:'🍼 متابعة الخلفة',txt:'لو هتنقل صغار سجّلها من هنا'})}
-/* v243: أي مهمة شراء (طلق صناعي / لقاح) أول حاجة عند العامل */
-{const buy=t=>t.a==='oxbuy'||t.a==='vbuy',B=tasks.filter(buy);if(B.length)tasks.splice(0,tasks.length,...B.map(t=>({...t,g:'🛒 المشتريات'})),...tasks.filter(t=>!buy(t)));tasks.forEach((t,i)=>{t.n=i+1})}
+/* v251: فوق خالص عند العامل: الشراء، ثم حقن الطلق، ثم الحقن، ثم التحصينات */
+{const rank=t=>t.a==='oxbuy'||t.a==='vbuy'?0:t.a==='ox'?1:/^inj/.test(t.a)?2:t.a==='vac'?3:4;tasks.forEach(t=>{if(rank(t)===0)t.g='🛒 المشتريات'});tasks.sort((x,y)=>rank(x)-rank(y));tasks.forEach((t,i)=>{t.n=i+1})}
 if(!tasks.length){toast('مفيش مهام تتشارك في العرض الحالي');return null}
 /* litters the worker can pick from: [record, doe number, count now (null = born in this round), age, off] */
 let lit=[];if(tasks.some(x=>x.k==='kdeath'||x.k==='kmove')){lit=kitL().map(l=>[l.rid,Core.cnum(l.m),l.n,l.age,l.off||l.dry?1:0,l.kk,capR(byId('br').get(l.rid))]);const have=new Set(lit.map(l=>l[0]));for(const x of tasks)if(x.a==='birth'&&x.rid&&!have.has(x.rid))lit.push([x.rid,x.code,null,0,0])}
@@ -1251,11 +1251,15 @@ let cn0=1;const sec=(ti,L,fn,g,lf)=>{let n=cn0;const P=L.map(x=>{const s=n;n+=lf
 const lC=x=>gx('d',x.m,i=>i.ord<6),lV=x=>gx(x.t==='does'?'d':'b',x.a.c,i=>i.ord===6),lK=x=>gx('k'+Core.cnum(x.r.b),x.r.m,i=>i.ord===7),lM=o=>x=>gx('d',x.a.c,i=>i.ord===o),lSP=x=>SR.filter(i=>i.a==='spray');
 const tot=itemsN(ts,tf,tk),any=CU.length+CS.length+VA.length+KN.length+RD.length+AG.length+SM.length+SP.length+KD.length+VB.length+todayL(ts,tf,tk).OX.length+todayL(ts,tf,tk).OXB.length;
 let h=`<div class="rc">${tot?'المعروض: <b class="rcn">'+tot+'</b> بند':''}</div>`;
-if(!ts&&!tf){const L=vxList().filter(o=>qok(o.a.c));if(L.length)h+=`<h3>💉 هتحصّن بكتيري ولا تلقّح الأول؟ <small>${L.length}</small></h3>${L.slice(0,tl).map(o=>vxCard(o.a,o.x,true)).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}`}
+/* v255: فوق خالص: الشراء، الطلق، الحقن، التحصينات */
 if(VB.length){const it=SR.filter(i=>i.a==='vbuy');h+=vbCard(VB[0],it,cn0);cn0+=it.length}
-h+=oxCard(todayL(ts,tf,tk).OX,todayL(ts,tf,tk).OXB);const OC=!ts||ts==='u'||ts==='late'?kitOverCard():'';h+=OC;
+h+=oxCard(todayL(ts,tf,tk).OX,todayL(ts,tf,tk).OXB);
+const isInj=x=>x.cyc.some(y=>/^inj/.test(y.o.st[2]||'')),CUi=CU.filter(isInj),CUr=CU.filter(x=>!isInj(x));
+h+=sec('💉 الحقن',CUi,(x,s)=>caseHtml(x,1,lC(x),s),'',lC)+sec('💉 تحصينات متأخرة أو قريبة',VA,(x,s)=>vacCard(x.a,x.t,x.b,x.v,lV(x),s),'an|vac|l',lV);
+if(!ts&&!tf){const L=vxList().filter(o=>qok(o.a.c));if(L.length)h+=`<h3>💉 هتحصّن بكتيري ولا تلقّح الأول؟ <small>${L.length}</small></h3>${L.slice(0,tl).map(o=>vxCard(o.a,o.x,true)).join('')}${L.length>tl?`<button class="lnk" data-tmore="1">عرض المزيد (${L.length-tl})</button>`:''}`}
+const OC=!ts||ts==='u'||ts==='late'?kitOverCard():'';h+=OC;
 if(KD.length){const it=SR.filter(i=>i.a==='kdeath'||i.a==='kmove');h+=kitCard(it,cn0);cn0+=it.length}
-h+=sec('🔴 يحتاج إجراء اليوم',CU,(x,s)=>caseHtml(x,1,lC(x),s),'br||u',lC)+sec('🟡 قريب من موعده',CS,(x,s)=>caseHtml(x,1,lC(x),s),'br||s',lC)+sec('💉 تحصينات متأخرة أو قريبة',VA,(x,s)=>vacCard(x.a,x.t,x.b,x.v,lV(x),s),'an|vac|l',lV)+sec('⚠️ تنبيهات قرابة',KN,(x,s)=>brCard(x,'قرابة قريبة محتملة',true,lK(x),s),'',lK)+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,(x,s)=>mateCard(x,lM(8)(x),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(8))+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,(x,s)=>mateCard(x,lM(9)(x),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(9))+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,(x,s)=>mateCard(x,lM(10)(x),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`,s,'gs'),'',lM(10))+sec('🧴 رش الديزانون المطهر',SP,(x,s)=>sprayCard(x,lSP(x),s),'',lSP);
+h+=sec('🔴 يحتاج إجراء اليوم',CUr,(x,s)=>caseHtml(x,1,lC(x),s),'br||u',lC)+sec('🟡 قريب من موعده',CS,(x,s)=>caseHtml(x,1,lC(x),s),'br||s',lC)+sec('⚠️ تنبيهات قرابة',KN,(x,s)=>brCard(x,'قرابة قريبة محتملة',true,lK(x),s),'',lK)+sec('🐰 أمهات جاهزة للتلقيح الأول',RD,(x,s)=>mateCard(x,lM(8)(x),` · جاهزة من ${F(x.from)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(8))+sec('🐰 أمهات جاهزة للتلقيح من جديد',AG,(x,s)=>mateCard(x,lM(9)(x),` · ${esc(x.why)} — اضغط لتسجيل تلقيح`,s,'g'),'',lM(9))+sec('🐰 هتبقى جاهزة للتلقيح قريب',SM,(x,s)=>mateCard(x,lM(10)(x),` · ${esc(x.why)} — جاهزة من ${F(x.from)} (بعد ${x.from-TS()} يوم)`,s,'gs'),'',lM(10))+sec('🧴 رش الديزانون المطهر',SP,(x,s)=>sprayCard(x,lSP(x),s),'',lSP);
 if(!any&&!OC)h+=`<div class="empty">${tf||ts||tk.length?'مفيش بنود مطابقة للفلتر ده '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة'):'مفيش حاجة مطلوبة '+(SDV()?(TS()-T0()===1?'بكره':'في اليوم ده'):'النهاردة')+' 👌'}</div>`;
 el.innerHTML=h;shFill()}
 function sumV(){const d=memo('d'+todayS(),()=>dash(view(),S.cfg,T0()));const k=(l,v,x)=>`<div class="k ${x||''}"><span>${l}</span><b>${v}</b></div>`;

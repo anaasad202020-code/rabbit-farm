@@ -1,3 +1,10 @@
+/* v256 — المضاد الحيوي يوم الولادة بس، والفيتامينات يوم الولادة أو بعده. */
+/* v255 — الشراء والحقن والتحصينات فوق في تاب اليوم، والحقن ما يستخباش مع تنبيه الفطام. */
+/* v254 — الحقن اللي ما اتسجلتش تفضل ظاهرة في تاب اليوم. */
+/* v253 — كارت الحقن بيظهر عند العامل أول ما يسجل ولادة. */
+/* v252 — «شراء طلق صناعي لعدد N أم». */
+/* v251 — الشراء وحقن الطلق والحقن والتحصينات أول مهام العامل. */
+/* v250 — صيغة مهمة شراء الطلق: «شراء طلق صناعي العدد N». */
 /* v249 — خيارات النقل بتظهر تحت العداد، من غير فتح أو حفظ تلقائي. */
 /* v248 — عداد المواليد في التطبيق، وزرارين «نقل / سيبهم تحتها» وشاشة نقل كاملة عند العامل. */
 /* v247 — شاشة النقل بتفتح لوحدها بعد ولادة أكتر من الحد (رسالة العامل وصفحة العامل). */
@@ -114,7 +121,7 @@ importScripts('core.js');
 /* v37 — today tab: the top row (urgent / soon) and the action row (first mating, second mating, birth, weaning...) now work as one filter: each cycle must match BOTH, so urgent+first-mating shows only urgent first-mating cycles and never a soon one. Counts on the action chips follow the top row too. */
 /* v36 — the version number shown in Settings now matches (36). The four top boxes on the today tab (urgent / soon / late vaccination / kinship) now work as filters (tap again to clear). v35 — dead/excluded does no longer raise alerts; the daily notification now matches the screen (no stale or duplicate notification). v34 — opens instantly from the phone's own copy (no waiting for the internet), checks for a newer version quietly in the background,
    and never leaves the app half-updated. Bump V whenever ANY file changes so every phone re-downloads the full set once. */
-const V='rf-v249',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
+const V='rf-v256',FONTS='rf-fonts',CORE=['index.html','core.js'],FILES=['./','index.html','core.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png','worker.html'];
 const tmo=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 /* install: download the whole set once; index.html + core.js are mandatory (if they fail the old version simply stays), icons are best-effort */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);

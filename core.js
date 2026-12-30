@@ -39,7 +39,7 @@ else{v=String(v).trim();if(!v)continue;if(ty==='date'){if(D(v)==null)continue}el
 r[k]=v}return r}
 function status(r,o,bd,wd,c,T){const A=c.AlertWindow;
 if(wd!=null)return['✅ اكتملت الدورة - تم الفطام','ok','done'];
-if(bd!=null){if(kitsNow(r)===0)return[num(r.al)===0&&!kitsMoved(r)?'✅ اكتملت الدورة - مفيش مواليد أحياء':'✅ اكتملت الدورة - مفيش صغار باقيين تحتها','ok','done'];if(T>=o.wean)return['🔴 موعد الفطام اليوم أو فات','r','wean'];if(T>=o.wean-A)return['🟡 قرب موعد الفطام','y','wean-s'];if(T===bd||T===bd+1){const na=!has(r.ab),nv=!has(r.vt);if(na||nv)return[na&&nv?'💉 تأكد من حقنة المضاد الحيوي والفيتامينات اليوم':na?'💉 باقي حقنة المضاد الحيوي':'💉 باقي حقنة الفيتامينات','b',na&&nv?'inj':na?'inj-ab':'inj-vt']}return['🟢 ترضع - في انتظار الفطام','g','nurse']}
+if(bd!=null){if(kitsNow(r)===0)return[num(r.al)===0&&!kitsMoved(r)?'✅ اكتملت الدورة - مفيش مواليد أحياء':'✅ اكتملت الدورة - مفيش صغار باقيين تحتها','ok','done'];if(T>=o.wean)return['🔴 موعد الفطام اليوم أو فات','r','wean'];if(T>=o.wean-A)return['🟡 قرب موعد الفطام','y','wean-s'];/* v256: المضاد الحيوي يوم الولادة بس، والفيتامينات يوم الولادة أو اللي بعده، وبعدها تختفي */if(T===bd||T===bd+1){const na=T===bd&&!has(r.ab),nv=!has(r.vt);if(na||nv)return[na&&nv?'💉 تأكد من حقنة المضاد الحيوي والفيتامينات اليوم':na?'💉 باقي حقنة المضاد الحيوي':'💉 باقي حقنة الفيتامينات','b',na&&nv?'inj':na?'inj-ab':'inj-vt']}return['🟢 ترضع - في انتظار الفطام','g','nurse']}
 if(r.r2===AB)return['⚠️ أجهضت بعد تأكيد الحمل - راجع الحالة','o','abort'];
 if(r.r1===P){if(T>=o.exp)return['🔴 موعد الولادة اليوم أو فات - تابع الأم','r','birth'];
 if(!r.r2){if(T>=o.t2)return['🔴 موعد الجسة الثانية اليوم أو فات','r','p2'];if(T>=o.t2-A)return['🟡 قرب موعد الجسة الثانية','y','p2-s']}
@@ -347,7 +347,7 @@ const poss=doe?'تحصينها':'تحصينه',pre=doe?'الأم كود':'الذ
 if(late.length)put('1',0,(doe?'d':'k')+'l'+late.join(),'💉',poss+' '+late.join(' و')+' متأخر',pre,plur,String(a.c),'v|'+(doe?'d':'k')+'|'+a.c);
 if(soon.length)put('2',0,(doe?'d':'k')+'s'+soon.join(),'💉',poss+' '+soon.join(' و')+' قرب',pre,plur,String(a.c),'v|'+(doe?'d':'k')+'|'+a.c)}
 {const vb=A.vbuy;if(vb){const d=F(vb.first);put('1',-1,'vbuy','🛒','مخزون اللقاح مش مكفي '+vb.N+' يوم — ناقص '+[vb.b?'بكتيري '+vb.b.buy+' سم':'',vb.v?'فيروسي '+vb.v.buy+' سم':''].filter(Boolean).join(' و'),'المهمة','المهام','شراء اللقاح','vbuy|'+d)}}
-{const ox=A.ox||[],nb=ox.filter(r=>!r.oxb).length;if(nb)put('0',-2,'oxbuy','🛒','اشتري طلق صناعي لعدد '+nb,'المهمة','المهام','شراء الطلق','oxbuy|'+nb);for(const r of ox)put('0',-1,'ox','💉','احقنها طلق صناعي','الأم كود','الأمهات',String(r.m),'ox|'+r.m)}
+{const ox=A.ox||[],nb=ox.filter(r=>!r.oxb).length;if(nb)put('0',-2,'oxbuy','🛒','شراء طلق صناعي لعدد '+nb+' '+(nb>2&&nb<11?'أمهات':'أم'),'المهمة','المهام','شراء الطلق','oxbuy|'+nb);for(const r of ox)put('0',-1,'ox','💉','احقنها طلق صناعي','الأم كود','الأمهات',String(r.m),'ox|'+r.m)}
 {const sp=A.spray;if(sp&&(sp.k==='r'||sp.k==='y'))put(sp.k==='r'?'1':'2',5,'spray','🧴',sp.txt,'المهمة','المهام','رش الديزانون المطهر','sp|'+sp.next+'|'+sp.k)}
 for(const x of(A.kins||[])){const m=x&&x.r&&x.r.m;if(!has(m))continue;const b=has(x.r.b)?String(x.r.b):'',k=m+'|'+b;if(!seenK.has(k)){seenK.add(k);kins.push([String(m),b]);nset.add('k|'+k)}}
 for(const x of(A.ready||[])){if(x&&x.a&&has(x.a.c))put('4',0,'r','🐰','جاهزة للتلقيح','الأم كود','الأمهات',String(x.a.c),'r|'+x.a.c)}
@@ -373,7 +373,7 @@ for(const r of S.br){if(isDone(r)||off.has(r.m))continue;const o=calc(r,c,T);if(
 if(!r.r1)add('t1','🐇 جس أول',o.t1,w,0,{m:r.m,b:r.b});
 if(r.r1===P&&!r.r2)add('t2','🐇 جس ثاني',o.t2,w,0,{m:r.m,b:r.b});
 if(r.r1===P&&r.r2!==AB&&r.bd==null){add('ex','🍼 ولادة متوقعة',o.exp,r.m,0,{m:r.m,b:r.b});if(c.BirthAlertDays>0)add('pb','🍼 قربت الولادة (بعد '+dys(c.BirthAlertDays)+')',o.exp-c.BirthAlertDays,r.m,0,{m:r.m,b:r.b})}
-if(r.bd!=null&&r.wd==null&&kitsNow(r)!==0){if(o.vit>=T&&(!has(r.ab)||!has(r.vt)))add('ab','💉 حقنة '+(!has(r.ab)&&!has(r.vt)?'مضاد حيوي وفيتامينات':!has(r.ab)?'المضاد الحيوي':'الفيتامينات'),o.ab,r.m,0,{m:r.m});add('wn','✂️ فطام',o.wean,r.m,0,{m:r.m})}}
+if(r.bd!=null&&r.wd==null&&kitsNow(r)!==0){{const na=!has(r.ab)&&o.ab>=T,nv=!has(r.vt);if(o.vit>=T&&(na||nv))add('ab','💉 حقنة '+(na&&nv?'مضاد حيوي وفيتامينات':na?'المضاد الحيوي':'الفيتامينات'),o.ab,r.m,0,{m:r.m})}add('wn','✂️ فطام',o.wean,r.m,0,{m:r.m})}}
 for(const cs of cases(S,c,T).values())if(cs.wb)add('wb','✂️ افطم صغار الأم (ولادتها الجاية قربت)',cs.wb.at,cs.m,0,{m:cs.m});
 for(const[t,L]of[['does',S.does],['bucks',S.bucks]])for(const a of L){if(!act(a))continue;const{b,v}=vacState(a,t,S.br,c,T),bn=b.plan!=null?(b.plan>T?b.plan:null):b.next;if(bn!=null)add('vb','💉 تحصين بكتيري',bn,a.c,1,{k:t==='does'?'d':'b'});if(v.next!=null)add('vv','💉 تحصين فيروسي',v.next,a.c,1,{k:t==='does'?'d':'b'})}
 if((+c.SprayDays||0)>0&&(+c.SprayLast||0)>0){const sd=Math.round(+c.SprayDays);for(let d=Math.round(+c.SprayLast)+sd,i=0;d<=T+H&&i<8;d+=sd,i++)add('sp','🧴 رش الديزانون المطهر',d,'المزرعة',1)}
@@ -419,7 +419,7 @@ out.push('',LN,'🐇 Rabbit Farm');return out.join('\n')}
 /* ---------- v44: share = exactly what the today screen shows (top box + action chip + search), as a plain numbered list ----------
    L is the object returned by todayL() on the screen: {CU,CS,VA,KN,RD,AG,SM,vp}. Every line reads «<what to do> للأم رقم <n>». */
 /* v83: share = sections by action (all the doe waiting for the first test together, then the second test, …) */
-const GRP=[['🛒 المشتريات','vbuy','oxbuy'],['💉 الطلق الصناعي','ox'],['🐇 متابعة الولادة','birth'],['🧰 تجهيز الولادة','birth-s'],['🍼 الفطام','wean','wean-b'],['🧰 تجهيز الفطام','wean-s'],['🔍 الجسة الأولى','p1'],['🧰 تجهيز الجسة الأولى','p1-s'],['🔍 الجسة التانية','p2'],['🧰 تجهيز الجسة التانية','p2-s'],['💉 الحقن','inj','inj-ab','inj-vt'],['🛡 التحصينات','vac'],['🐰 التلقيح','rd','ag'],['🧰 تجهيز للتلقيح','sm'],['🧬 مراجعة القرابة','kin'],['🧴 رش الديزانون المطهر','spray'],['🍼 متابعة الخلفة اليومية','kdeath','kmove']];
+const GRP=[['🛒 المشتريات','vbuy','oxbuy'],['💉 الطلق الصناعي','ox'],['💉 الحقن','inj','inj-ab','inj-vt'],['🛡 التحصينات','vac'],['🐇 متابعة الولادة','birth'],['🧰 تجهيز الولادة','birth-s'],['🍼 الفطام','wean','wean-b'],['🧰 تجهيز الفطام','wean-s'],['🔍 الجسة الأولى','p1'],['🧰 تجهيز الجسة الأولى','p1-s'],['🔍 الجسة التانية','p2'],['🧰 تجهيز الجسة التانية','p2-s'],['🐰 التلقيح','rd','ag'],['🧰 تجهيز للتلقيح','sm'],['🧬 مراجعة القرابة','kin'],['🧴 رش الديزانون المطهر','spray'],['🍼 متابعة الخلفة اليومية','kdeath','kmove']];
 const grpI=a=>{const i=GRP.findIndex(g=>g.indexOf(a,1)>0);return i<0?GRP.length:i};
 function viewBuild(L,T,o){
 o=o||{};const TW=o.tw||'النهاردة',ISTD=TW==='النهاردة';
@@ -460,7 +460,7 @@ for(const x of(L.RD||[]))add(3,OR.rd,x.a.c,'تلقيح '+mom(x.a.c)+' ('+(x.rf?x
 for(const x of(L.AG||[]))add(3,OR.ag,x.a.c,'تلقيح '+mom(x.a.c)+' من جديد'+(x.why?' ('+x.why+')':''),undefined,{a:'ag'});
 for(const x of(L.SM||[]))add(4,OR.sm,x.a.c,'تجهيز '+mom(x.a.c)+' للتلقيح (هتبقى جاهزة بعد '+dys(x.from-T)+')',undefined,{a:'sm'});
 for(const x of(L.OX||[]))add(0,OR.ox,x.m,'احقن طلق صناعي للأم رقم '+cn(x.m)+' (يوم '+(T-D(x.d))+' من التلقيح)',undefined,{a:'ox',rid:x.id});
-for(const x of(L.OXB||[]))add(0,OR.vbuy,'مزرعة','شراء طلق صناعي لعدد '+x.n,'f',{a:'oxbuy'});
+for(const x of(L.OXB||[]))add(0,OR.vbuy,'مزرعة','شراء طلق صناعي لعدد '+x.n+' '+(x.n>2&&x.n<11?'أمهات':'أم'),'f',{a:'oxbuy'});
 for(const x of(L.VB||[]))add(0,OR.vbuy,'مزرعة','شراء اللقاح: '+[x.bac>0?'بكتيري '+x.bac+' سم':'',x.vir>0?'فيروسي '+x.vir+' سم':''].filter(Boolean).join(' + ')+(x.days?' (يكفي '+x.days+' يوم)':''),'f',{a:'vbuy',rid:'o'+x.id});
 for(const x of(L.SP||[]))add(x.k==='r'?0:1,OR.spray,'مزرعة','رش الديزانون المطهر ('+(x.never?'مطلوب تسجيل أول رش':x.next===T?'موعده '+TW:x.next<T?'متأخر '+dys(T-x.next):'بعد '+dys(x.next-T))+')','f',{a:'spray'});
 for(const q of(L.KD||[]))add(3,OR.kits+(q.k==='move'?1:0),'خلفة',q.k==='death'?'فيه صغار نفقت '+TW+'؟ لو أيوه: تحت أنهي أم، وكام واحد':'نقلت صغار من أم لأم '+TW+'؟ لو أيوه: من مين لمين، وكام واحد','q',{a:q.k==='death'?'kdeath':'kmove'});
