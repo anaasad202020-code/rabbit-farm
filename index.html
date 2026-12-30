@@ -413,7 +413,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='257';
+const VER='261';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -688,7 +688,7 @@ function koBtn(m){if(SDV())return '';const M=memo('al-ko'+todayS(),()=>new Map(C
 function caseHtml(cs,note,LN,n0){const{shown,rest}=caseSplit(cs);const hasN=!!(LN&&LN.length);
 const sv=SEVC[cs.sev],gs=shown.map(x=>gOf(x.o.st[2])),{out,rest:lo}=assignL(gs,LN,n0);
 const bl=shown.map((x,k)=>({x,k,a:out[k],g:gs[k],mn:out[k].length?out[k][0][1]:1e9})).sort((p,q)=>p.mn-q.mn||p.k-q.k);
-const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${a.length?'':` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(Core.cnum(x.r.b))}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${LN!==undefined?tgHtml(g):''}</button>`;
+const blk=({x,a,g})=>`<button class="mc k-${x.k}${a.length?'':' no'}" data-open="br|${x.r.id}" data-fld="${g}">${acl(a)}<div class="bt">${x.i} ${fx(x.t)}${a.length?'':` <span class="ch c-${x.o.st[1]}">${fx(x.o.st[0])}</span>`}</div><div class="mu">${fx(x.n)}</div><div class="mu sm">تلقيح ${fx(x.r.d)}${x.r.tm?' '+esc(x.r.tm):''} × ذكر ${esc(Core.cnum(x.r.b))}${x.r.bd?' · ولادة '+fx(x.r.bd):''}</div>${LN!==undefined?tgHtml(g):''}</button>${LN!==undefined&&/^p[12]$/.test(x.o.st[2]||'')&&!SDV()?`<div class="kbt"><button type="button" class="tg" data-act="nobo" data-r="${esc(x.r.id)}">❓ مش باين</button></div>`:''}`;
 const cnt=hasN?` · <b class="cnn">${LN.length}</b> ${LN.length>2?'إجراءات':'إجراءان'.replace('إجراءان',LN.length===1?'إجراء':'إجراءين')}`:'';
 return `<div class="cd mg sv-${cs.sev}"><div class="row mh"><b>الأم ${esc(Core.cnum(cs.m))}</b><span class="ch c-${sv[1]}">${sv[0]}${cnt}</span></div>${bl.map(blk).join('')}${koBtn(cs.m)}${acl(lo)}${cs.flags.map(f=>`<div class="fg">${fx(f.t)}</div>`).join('')}${note&&rest.length?`<div class="mu" style="margin-top:8px">و ${rest.length} دورة مفتوحة تانية للأم دي — افتحها من «التناسل»</div>`:''}</div>`}
 const SVH={u:['🔴','r'],s:['🟡','y'],g:['🟢','g']};
@@ -753,6 +753,8 @@ const vbCancel=()=>vbSet({VacOrdId:0,VacOrdDone:0},'اتلغت مهمة الشر
 /* v203: الطلق الصناعي */
 function oxCard(L,B){if(!L.length&&!B.length)return '';const nb=B.length?B[0].n:0,T=TS(),ro=!!SDV();
 return `<div class="cd mg sv-u" id="oxc"><div class="row mh"><b>💉 طلق صناعي</b><span class="ch c-r">🔴 عاجل</span></div><div class="mc vb"><div class="bt">${nb?`<div>🛒 <b>شراء طلق صناعي لعدد ${nb} ${nb>2&&nb<11?'أمهات':'أم'}</b></div>${ro?'':'<button type="button" class="btn s" data-act="oxbuy" style="width:100%">✅ اشتريت</button>'}`:''}${L.map(r=>`<div class="kev"><span>احقن طلق صناعي للأم <b>${esc(Core.cnum(r.m))}</b><br><small class="mu">يوم ${T-Core.D(r.d)} من التلقيح ولسه ما ولدتش</small></span>${ro?'':`<button type="button" class="lnk" data-act="oxok" data-id="${esc(r.id)}">✅ حقنت</button>`}</div>`).join('')}</div></div></div>`}
+/* v261: «مش باين» بتتأكد الأول */function noboAsk(id){const r=byId('br').get(id);if(!ready||!r)return;FS={kit:1,y:scrollY};KF=null;$('#sht').textContent='❓ مش باين';$('#shb').innerHTML=`<p style="font-size:18px;text-align:center">جسة الأم <b>${esc(Core.cnum(r.m))}</b> مش باينة؟</p><button type="button" class="btn" data-act="nobok" data-r="${esc(id)}" style="width:100%">أيوه، مش باين</button><button type="button" class="btn s" data-act="rfzno" style="width:100%;margin-top:14px">إلغاء</button>`;showSheet()}
+function noboDo(id){const r=byId('br').get(id);if(!r)return;const old={...r};put('br',{...r,nb:todayS()});const y=scrollY;render();keepY(y);toast('مش باين ✓ — الجسة هترجع بكرة',()=>{put('br',old);render()})}
 function oxDo(id){const L=Core.oxList(view(),S.cfg,T0()),d=todayS(),set=id?L.filter(r=>r.id===id):L.filter(r=>!r.oxb),old=set.map(r=>({...r}));if(!set.length)return;
 for(const r of set)put('br',id?{...r,ox:d,oxb:r.oxb||d}:{...r,oxb:d});const y=scrollY;render();keepY(y);toast(id?'اتسجّلت حقنة الطلق ✓ — سجّل نتيجة الولادة لما تولد':'اتسجّل الشراء ✓',()=>{for(const r of old)put('br',r);render()})}
 function vbAlert(){if(SDV())return '';const x=Core.vacBuy(view(),S.cfg,T0());if(!x)return '';const T=T0();
@@ -1017,7 +1019,7 @@ if(t==='br'&&Core.isDone(nw)&&!(old&&Core.isDone(old)))row.w.push('الدورة 
 row.st='ok';row.op={t,old:old||null,rec:nw,isNew:!!isNew,lb:row.lb};if(!off.has(i)){row.on=true;if(t==='br')Wk.set(nw.id,nw);else Wk.set(t+'|'+nw.id,nw)}return row};
 const rec=()=>{const r=it.rid?cur(it.rid):null;return r};
 const chk=r=>!r?'سجل التلقيح ده مش موجود في التطبيق':Core.cnum(r.m)!==String(it.code)?'الأم في السجل مش مطابقة لرقم المهمة':'';
-if(it.r==='X'){row.rs='لسه — هتفضل في مهام اليوم';return}
+if(it.r==='X'){if(it.a!=='p1'&&it.a!=='p2'){row.rs='لسه — هتفضل في مهام اليوم';return}row.rs='مش باين — ترجع تاني يوم';const r=rec(),e=chk(r);if(e)return fail(e);if(r[it.a==='p1'?'r1':'r2'])return dup('النتيجة متسجلة قبل كده');if(r.nb===date)return dup('متسجلة قبل كده');return mk('br',r,clean('br',{...r,nb:date}))}
 if(ACK.test(it.a)){row.rs=it.r==='Y'?'تأكيد تنفيذ — مفيش بيانات تتسجل':'';return}
 if(it.a==='birth'){if(it.r!=='B')return fail('نتيجة غير متوقعة');const m=/^(\d+)N(\d+)$/.exec(it.v)||[],al=o.al!=null?nrm(o.al):nrm(m[1]),dd=o.dd!=null?nrm(o.dd):nrm(m[2]);
 row.ed='birth';row.al=al;row.dd=dd;row.rs='ولدت '+al+(dd?' (نافق '+dd+')':'');const r=rec(),e=chk(r);if(e)return fail(e);
@@ -1548,7 +1550,7 @@ else if(ty==='int'||ty==='dec')inp=`<input id="${id}" type="number" inputmode="$
 else if(ty==='ref'||ty==='cu')inp=ddHtml(t,k,v,ty);
 else inp=`<input id="${id}" type="${ty==='tel'?'tel':'text'}" value="${esc(v)}" maxlength="${k==='nt'?200:60}"${edit&&k==='c'?' readonly':''}>`;
 return `<div class="fl">${lb}${inp}${t==='br'?`<div class="mu fh" id="h_${k}"></div>`:''}</div>`}
-const KHID=['kk','kd','ki','ko','vx','vxd'];
+const KHID=['nb','kk','kd','ki','ko','vx','vxd'];
 function collect(t){const o={};for(const f of SCHEMA[t]){const e=document.getElementById('f_'+f[0]);if(e)o[f[0]]=e.value}if((t==='br'||t==='does'||t==='bucks')&&FS&&FS.id){const o0=byId(t).get(FS.id);if(o0)for(const k of KHID)if(o0[k]!=null)o[k]=o0[k]}if(t==='sales'&&!o.cu){const n=document.getElementById('f_cu_new');if(n&&n.value.trim())o.cu=n.value.trim()}return o}
 const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 /* v59: opening an action from the today list scrolls the form straight to the field of that action (first/second test result, birth, weaning, injections) */
@@ -1713,6 +1715,7 @@ if(a==='vx'){const t=el.dataset.t==='does'?'does':'br',r=byId(t).get(el.dataset.
 if(a==='sfx'){if(typeof SFX==='undefined')return;SFX.set(!SFX.cfg.on);const y=scrollY;render();keepY(y);if(SFX.cfg.on)SFX.play('success');return}
 if(a==='sfxv'){if(typeof SFX==='undefined')return;SFX.vol();const y=scrollY;render();keepY(y);SFX.play('tap');return}
 if(a==='inj'){const e=document.getElementById('f_'+el.dataset.f);if(!e||e.disabled)return;e.value=e.value?'':todayS();e.dispatchEvent(new Event('change',{bubbles:true}));return}
+if(a==='nobo')return noboAsk(el.dataset.r);if(a==='nobok'){const r=el.dataset.r;closeSheet();return noboDo(r)}
 if(a==='newbr'){openForm('br',null,{m:el.dataset.m},FLD.buck);return}
 if(a==='retry')return retryBoot();if(a==='reload')return location.reload();if(a==='rerender'){render();return}if(a==='rawbk')return rawBackup();if(a==='nosave'){loadErr=null;render();return}if(a==='upd')return updateApp();if(a==='fupd')return forceUpdate();if(a==='svc')return saveAllCfg();if(a==='nf')return enableNotif();if(a==='nt')return notifyDue(1);if(a==='ics')return exportIcs();if(a==='shr')return shareApp();if(a==='ins')return installApp();
 if(a==='bk')return doBackup();
