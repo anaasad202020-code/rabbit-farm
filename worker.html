@@ -34,7 +34,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .mv.full{position:fixed;inset:0;z-index:8;background:#f0f4f1;overflow:auto;margin:0;border:0;padding:12px 12px 120px}.fh{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}.fh button{border:1px solid #c9d6cf;background:#fff;border-radius:10px;padding:8px 12px}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 256</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 257</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -119,14 +119,14 @@ for(i=0;i<W.tasks.length;i++){t=W.tasks[i];s=S[i]||{};b='';x='';if(s.st&&(s.st!=
 if(t.g!==last){last=t.g;var cn=0,j;for(j=0;j<W.tasks.length;j++)if(W.tasks[j].g===last)cn++;h+='<div class="gh"><span>'+esc(last)+'</span><span>'+cn+'</span></div>'}
 if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st==='B')x=sp(i,'a','أحياء')+sp(i,'d','نافق');if(s.st==='B')x+=ask(t.rid)+injBox(i)}
 else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه','w');if(s.st==='W')x=sp(i,'c','عدد المفطومين')}
-else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')}
-else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')}
-else if(t.k==='mate'){b=bt(i,'T','✅ اتلقحت')+bt(i,'F','🚫 مش راضية','w');if(s.st==='T')x=bk(i);if(s.st==='F')x='<button class="ob" data-a="fx" data-i="'+i+'" style="margin-top:10px">↩️ إلغاء مش راضية</button>'}
+else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')+bt(i,'X','⏳ لسه','w')}
+else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')+bt(i,'X','⏳ لسه','w')}
+else if(t.k==='mate'){b=bt(i,'T','✅ اتلقحت')+bt(i,'F','🚫 مش راضية','w')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i);if(s.st==='F')x='<button class="ob" data-a="fx" data-i="'+i+'" style="margin-top:10px">↩️ إلغاء مش راضية</button>'}
 else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','w')+'<p><small>لو كتبت هنا اللي نزلوا ميتين مع ولادة النهاردة مش هيتحسبوا مرتين</small></p>';if(s.st==='K')x=kitBox(i,0)}
 else if(t.k==='kmove'){b=bt(i,'M','🔁 أيوه، هنقل')+bt(i,'N','لأ، مفيش','w');W.lit.forEach(function(l){if(!W.tasks.some(function(q){return q.k==='birth'&&q.rid===l[0]}))x+=ask(l[0])});if(s.st==='M')x+=moveBox(i)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
 h+='<div class="c'+(s.st&&(s.st!=='M'||s.rows.length)?(s.st==='X'?' no':' ok'):'')+(E[i]?' bad':'')+'" id="c'+i+'"><div class="hd"><span class="nm">'+(i+1)+'</span><span class="t">'+esc(t.k==='kmove'?'نقل صغار من أم لأم':t.txt)+'</span></div><div class="bs">'+b+'</div>'+x+(E[i]?'<div class="er">'+esc(E[i])+'</div>':'')+'</div>'}
-var fs=document.querySelector('.mv.full'),top=fs?fs.scrollTop:0;g('app').innerHTML=h;fs=document.querySelector('.mv.full');if(fs)fs.scrollTop=top;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n===0}
+var fs=document.querySelector('.mv.full'),top=fs?fs.scrollTop:0;g('app').innerHTML=h;fs=document.querySelector('.mv.full');if(fs)fs.scrollTop=top;g('h4').textContent='تم الرد على '+n+' من '+W.tasks.length;g('sd').disabled=n<W.tasks.length/* v257: لازم يرد على الكل */}
 /* v245: «مش راضية» بتتأكد الأول */
 function askF(i){g('ov').innerHTML='<div class="bx"><b>'+esc(W.tasks[i].who)+' مش راضية تتلقح؟</b><button class="ob p" data-a="fy" data-i="'+i+'">أيوه، مش راضية</button><button class="ob" data-a="cl">إلغاء</button></div>';g('ov').hidden=false}
 /* v253: أول ما يسجل ولادة، كارت الحقن بيظهر تحتها في نفس الكارت */
