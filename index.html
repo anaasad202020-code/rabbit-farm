@@ -279,6 +279,7 @@ body.on-today #sync.c-n{display:none}
 #kinq .ktri{width:56px;height:52px;display:block;margin:0 auto 8px}#kinq b{font-size:19px}#kinq .btn{width:100%;margin-top:10px}
 .sr summary{display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer;min-height:32px}
 .srm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.srm div{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:10px;padding:6px 8px}.srm span{font-size:12px;color:var(--mu)}
+.tbl.cyc th,.tbl.cyc td{padding:8px 4px;font-size:13px;white-space:nowrap}.tbl.cyc table{min-width:0;width:100%}
 </style>
 </head>
 <body>
@@ -420,7 +421,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='275';
+const VER='280';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1246,15 +1247,18 @@ function setSpray(v){const d=Core.D(v),old=S.cfg.SprayLast||0;if(d==null||d>T0()
 const prodData=()=>memo('d-prod'+todayS(),()=>Core.production(view(),S.cfg,T0()));
 const mName=k=>{try{return new Date(k+'-01T00:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'})}catch(e){return k}};
 const r1=n=>nf(Math.round(n*10)/10);
-const momCard=x=>'<details class="cd sr"><summary><b>الأم '+esc(Core.cnum(x.m))+(x.active?'':' <small class="mu">(مستبعدة)</small>')+'</b><span>'+r1(x.rate)+' أرنب/شهر</span></summary><div class="mu">أنتجت '+x.total+' أرنب في '+Core.dys(x.days)+' ('+r1(x.days/30)+' شهر)'+(x.active?(x.since==null?' · لسه مافطمتش':' · آخر فطام من '+Core.dys(x.since)):'')+'</div><div class="tbl"><table><tr><th>تاريخ الفطام</th><th>عدد الأرانب</th><th>الدورة (يوم)</th></tr>'+x.cyc.slice().reverse().map(y=>'<tr><td>'+F(y.wd)+'</td><td>'+y.n+'</td><td>'+y.days+'</td></tr>').join('')+'</table></div></details>';
+const momCard=x=>'<details class="cd sr"><summary><b>الأم '+esc(Core.cnum(x.m))+(x.active?'':' <small class="mu">(مستبعدة)</small>')+'</b><span>'+r1(x.rate)+' أرنب/شهر</span></summary><div class="mu">أنتجت '+x.total+' أرنب في '+Core.dys(x.days)+' ('+r1(x.days/30)+' شهر)'+(x.active?' · آخر فطام من '+Core.dys(x.since):'')+'</div><div class="tbl cyc"><table><tr><th>الفطام</th><th>العدد</th><th>أيام</th><th>شهريًا</th></tr>'+x.cyc.slice().reverse().map(y=>'<tr><td>'+F(y.wd)+'</td><td>'+y.n+'</td><td>'+y.days+'</td><td>'+r1(y.n/(Math.max(1,y.days)/30))+'</td></tr>').join('')+'</table></div></details>';
 function prodMonth(g,d){const net=g.rev-g.exp;
-return '<details class="cd sr"><summary><b>'+mName(g.k)+(g.k===d.cur?' (الشهر ده)':'')+'</b><span>'+g.n+' أرنب</span></summary><div class="srm"><div><span>اتباع</span><b>'+nf(g.sold)+' أرنب</b></div><div><span>الإيراد</span><b>'+money(g.rev)+'</b></div><div><span>المصروف</span><b>'+money(g.exp)+'</b></div><div><span>'+(net<0?'خسارة':'مكسب')+'</span><b style="color:var(--'+(net<0?'rc':'gc')+')">'+money(Math.abs(net))+'</b></div></div>'+(g.moms.length?'<div class="tbl"><table><tr><th>الأم</th><th>عدد الأرانب</th></tr>'+g.moms.map(x=>'<tr><td>'+esc(Core.cnum(x.m))+'</td><td>'+x.n+'</td></tr>').join('')+'</table></div>':'<div class="mu">مفيش فطام في الشهر ده</div>')+'</details>'}
-function prodRep(){if(!ready)return;const d=prodData(),n=d.moms.filter(x=>x.active).length;
+return '<details class="cd sr"><summary><b>'+mName(g.k)+(g.k===d.cur?' (الشهر ده)':'')+'</b><span>'+g.n+' أرنب'+(g.does?'<br><small class="mu">متوسط '+r1(g.n/g.does)+' للأم</small>':'')+'</span></summary>'+(g.does?'<div class="mu">متوسط '+r1(g.n/g.does)+' أرنب للأم الواحدة (من '+g.does+' أم شغالة)</div>':'')+'<div class="srm"><div><span>اتباع</span><b>'+nf(g.sold)+' أرنب</b></div><div><span>الإيراد</span><b>'+money(g.rev)+'</b></div><div><span>المصروف</span><b>'+money(g.exp)+'</b></div><div><span>'+(net<0?'خسارة':'مكسب')+'</span><b style="color:var(--'+(net<0?'rc':'gc')+')">'+money(Math.abs(net))+'</b></div></div>'+(g.moms.length?'<div class="tbl"><table><tr><th>الأم</th><th>عدد الأرانب</th></tr>'+g.moms.map(x=>'<tr><td>'+esc(Core.cnum(x.m))+'</td><td>'+x.n+'</td></tr>').join('')+'</table></div>':'<div class="mu">مفيش فطام في الشهر ده</div>')+'</details>'}
+function forecast(d){const sum=d.nurse.reduce((t,x)=>t+x.n,0);
+return '<h3>المتوقع في الشهور الجاية</h3><div class="cd">'+d.next.map(g=>'<div class="row" style="margin-bottom:8px"><span><b>'+mName(g.k)+'</b><br><small class="mu">'+(g.byRate?'حسب معدل المزرعة'+(g.known?' (منهم '+g.known+' بيرضعوا دلوقتي)':''):'من اللي بيرضعوا دلوقتي')+'</small></span><b>'+g.n+' أرنب</b></div>').join('')+'</div>'
++'<h3>اللي بيرضعوا دلوقتي ('+sum+' أرنب)</h3>'+(d.nurse.length?'<div class="cd"><div class="tbl cyc"><table><tr><th>الأم</th><th>العدد</th><th>هيتفطموا</th></tr>'+d.nurse.map(x=>'<tr><td>'+esc(Core.cnum(x.m))+'</td><td>'+x.n+'</td><td>'+F(x.due)+(x.late?' <small>(ميعادهم عدّى)</small>':'')+'</td></tr>').join('')+'</table></div></div>':'<div class="mu">مفيش صغار تحت الأمهات دلوقتي</div>')}
+function prodRep(){if(!ready)return;const d=prodData(),n=d.all;
 FS={kit:1,y:scrollY};KF=null;$('#sht').textContent='🐇 إنتاج الأمهات';
-$('#shb').innerHTML='<div class="cd"><div class="mu">معدل المزرعة دلوقتي ('+n+' أم نشطة)</div><b style="font-size:26px">'+r1(d.farm)+' أرنب في الشهر</b><div class="mu">المتوقع في 3 شهور لو الأمهات فضلت على نفس المعدل: '+Math.round(d.farm*3)+' أرنب</div></div>'
+$('#shb').innerHTML='<div class="cd"><div class="mu">معدل المزرعة دلوقتي ('+n+' أم شغالة)</div><b style="font-size:26px">'+r1(d.farm)+' أرنب في الشهر</b><div style="font-size:17px;font-weight:700">بمتوسط '+r1(n?d.farm/n:0)+' أرنب للأم الواحدة</div></div>'+forecast(d)
 +'<h3>كل أم</h3>'+(d.moms.length?d.moms.map(momCard).join(''):'<div class="mu">لسه مفيش فطام متسجل</div>')
 +'<h3>شهر بشهر (من '+mName(d.first)+')</h3>'+d.months.map(g=>prodMonth(g,d)).join('')
-+'<div class="mu">الإنتاج = المفطومين. معدل الأم = كل اللي فطمته ÷ (الأيام من أول تلقيحة لحد النهاردة ÷ 30)، فالجسات الفاضية والرفض وأي تعطيل محسوبين. المكسب = بيع الشهر ناقص مصروف نفس الشهر.</div>';showSheet()}
++'<div class="mu">الإنتاج = المفطومين. معدل الأم = كل اللي فطمته ÷ (الأيام من أول تلقيحة لآخر فطام ÷ 30)، فالجسات الفاضية والرفض اللي في النص محسوبين. الدورة اللي لسه مافطمتش مش داخلة. متوسط المزرعة مقسوم على كل الأمهات الشغالة. المكسب = بيع الشهر ناقص مصروف نفس الشهر.</div>';showSheet()}
 /* v271: مثلث القرابة وتأكيدها */
 const KTRI='<svg class="ktri" viewBox="0 0 24 22" width="20" height="18" role="img" aria-label="قرابة"><path d="M12 1 23 21H1Z" fill="#ffd21f" stroke="#b58900" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8v6M12 17v.5" stroke="#222" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const isKin=(m,b)=>!!(m&&b)&&kin({m,b},codes('does'),codes('bucks'))==='w';

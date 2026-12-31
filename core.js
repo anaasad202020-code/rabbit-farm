@@ -657,8 +657,8 @@ list.sort(sort==='m'?(a,b)=>cmpCode(a.m,b.m):sort==='n'?(a,b)=>b.n-a.n||a.minAge
 return{list,kits,mothers:list.length,litters:lit,avgAge:kits?ageSum/kits:null,minAge:min,maxAge:max,noCount}}
 const kidsByAge=(br,from,to,T,sort)=>kidsIn(litters(br,T),from,to,sort);
 /* v275: إنتاج الأمهات على الفعلي. الإنتاج = المفطومين. وقت الدورة = من الفطام اللي قبله لحد الفطام ده
-   (وأول دورة من أول تلقيحة أو أول رفض). المعدل = العدد ÷ (الأيام ÷ 30)، والأيام لحد النهاردة للأم النشطة،
-   فأي وقت ضايع (جسة أولى أو تانية فاضية، رفض، أو أي تعطيل) داخل في الحساب */
+   (وأول دورة من أول تلقيحة أو أول رفض). المعدل = المفطومين ÷ (أيام الدورات اللي خلصت بفطام ÷ 30)،
+   فالجسات الفاضية والرفض بين فطامين محسوبين، والدورة اللي لسه مافطمتش مش داخلة */
 function production(S,c,T){const byM=new Map(),M=new Map(),cur=F(T).slice(0,7);let first=cur;
 const get=k=>{let g=M.get(k);if(!g)M.set(k,g={k,n:0,moms:new Map(),sold:0,rev:0,exp:0});return g};
 const seen=s=>{if(D(s)!=null&&s.slice(0,7)<first)first=s.slice(0,7)};
@@ -667,16 +667,30 @@ const d=D(r.d),wd=D(r.wd),n=num(r.wc);if(d!=null&&d<=T&&(a.start==null||d<a.star
 if(wd!=null&&wd<=T&&n!=null){a.L.push({wd,n});const g=get(r.wd.slice(0,7));seen(r.wd);g.n+=n;g.moms.set(r.m,(g.moms.get(r.m)||0)+n)}}
 for(const a of S.does||[]){const L=rfList(a).map(x=>x.d);if(a.rf)L.push(a.rf);for(const s of L){const d=D(s);if(d==null||d>T)continue;let x=byM.get(a.c);if(!x)byM.set(a.c,x={start:null,L:[]});if(x.start==null||d<x.start)x.start=d;seen(s)}}
 const off=offDoes(S),moms=[];let farm=0;
-for(const [m,a] of byM){const active=!off.has(m);if(a.start==null||(!a.L.length&&!active))continue;a.L.sort((x,y)=>x.wd-y.wd);let prev=a.start,total=0;
+for(const [m,a] of byM){const active=!off.has(m);if(a.start==null||!a.L.length)continue;a.L.sort((x,y)=>x.wd-y.wd);let prev=a.start,total=0;
 const cyc=a.L.map(x=>{const days=Math.max(0,x.wd-prev);prev=x.wd;total+=x.n;return{wd:x.wd,n:x.n,days}});
-const days=Math.max(1,(active?T:prev)-a.start),rate=total/(days/30);if(active)farm+=rate;
-moms.push({m,total,days,rate,cyc,active,since:a.L.length?T-prev:null})}
+const days=Math.max(1,prev-a.start),rate=total/(days/30);if(active)farm+=rate;
+moms.push({m,total,days,rate,cyc,active,since:a.L.length?T-prev:null,from:F(a.start).slice(0,7),to:active?cur:F(prev).slice(0,7)})}
 moms.sort((a,b)=>cmpCode(a.m,b.m));
 for(const s of S.sales||[]){if(D(s.d)==null)continue;seen(s.d);const g=get(s.d.slice(0,7));g.sold+=num(s.n)||0;g.rev+=saleTotal(s)}
 for(const e of S.exp||[]){if(D(e.d)==null)continue;seen(e.d);get(e.d.slice(0,7)).exp+=num(e.a)||0}
 for(let y=+first.slice(0,4),mo=+first.slice(5,7);;){const k=y+'-'+p2(mo);get(k);if(k>=cur)break;if(++mo>12){mo=1;y++}}
 const months=[...M.values()].filter(g=>g.k<=cur).sort((a,b)=>a.k<b.k?1:-1);for(const g of months)g.moms=[...g.moms].map(([m,n])=>({m,n})).sort((a,b)=>cmpCode(a.m,b.m));
-return{cur,first,months,moms,farm}}
+/* متوسط المزرعة على كل الأمهات الشغالة، حتى اللي لسه مافطمتش. الشهر الحالي = كل النشطة المسجلة؛
+   الشهور القديمة = كل أم كانت اتلقحت وقتها ولسه في المزرعة */
+const all=(S.does||[]).filter(act).length,span=(S.does||[]).map(a=>{const x=byM.get(a.c);if(!x||x.start==null)return null;
+let last=x.start;for(const r of S.br||[])if(r&&r.m===a.c){const d=D(r.wd)??D(r.d);if(d!=null&&d>last&&d<=T)last=d}
+return{from:F(x.start).slice(0,7),to:act(a)?cur:F(last).slice(0,7)}}).filter(Boolean);
+for(const g of months)g.does=g.k===cur?all:span.filter(x=>x.from<=g.k&&x.to>=g.k).length;
+/* التوقعات: اللي بيرضعوا بيتحسبوا في شهر فطامهم (الولادة + سن الفطام، واللي ميعاده عدّى يتحسب من بكره).
+   الشهر اللي بيخلص قبل ما أي ولادة جديدة توصل للفطام = المعروف بس؛ اللي بعده = الأكبر من المعروف أو معدل المزرعة */
+const nurse=[];for(const r of S.br||[]){if(!r||!has(r.m)||off.has(r.m)||!kitOpen(r))continue;const bd=D(r.bd),n=kitsNow(r);if(bd>T||n==null||n<=0)continue;
+const due=bd+(+c.WeaningAge||DEF.WeaningAge);nurse.push({m:r.m,n,due,late:due<T,k:F(Math.max(due,T+1)).slice(0,7)})}
+nurse.sort((a,b)=>a.due-b.due||cmpCode(a.m,b.m));
+const next=[];for(let i=0,y=+cur.slice(0,4),mo=+cur.slice(5,7);i<3;i++){if(++mo>12){mo=1;y++}
+const k=y+'-'+p2(mo),end=Date.UTC(y,mo,0)/864e5,known=nurse.filter(x=>x.k===k).reduce((t,x)=>t+x.n,0),byRate=end>T+(+c.WeaningAge||DEF.WeaningAge)&&Math.round(farm)>known;
+next.push({k,known,n:byRate?Math.round(farm):known,byRate})}
+return{cur,first,months,moms,farm,all,nurse,next}}
 /* ---------- plain-language status lines for the cards ---------- */
 function ago(n){n=Math.max(0,Math.round(n));return n===0?'النهاردة':n===1?'من يوم':n===2?'من يومين':n<=10?'من '+n+' أيام':'من '+n+' يوم'}
 function matingAge(r,T){const d=D(r&&r.d);if(d==null)return '';const bd=D(r.bd),wd=D(r.wd);
