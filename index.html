@@ -414,7 +414,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='269';
+const VER='270';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -815,7 +815,8 @@ return{OX,OXB,VB,KD,SP,CU:byM(CU,x=>x.m),CS:byM(CS,x=>x.m),VA:VA.slice().sort((x
 /* v46: ONE number for everything: how many numbered tasks the share message holds for (top box, action chip, search). The top boxes, the action chips and «المعروض» all use it, and they are re-counted on every tap (no refresh needed) */
 const itemsN=(a,g,tk)=>memo('alN'+tkey(a,g,tk),()=>Core.viewItems(todayL(a,g,tk),TS(),{}).length);
 /* v158: the action row follows the top row: a chip shows only when it has work under the chosen top box (الكل always shows); if the chosen chip has no work left it falls back to الكل */
-const tfLive=(g,s)=>!g||itemsN(s,g,null)>0||todayL(s,g,null).tot>0;
+/* v270: تحت «متأخر» التلقيح المتأخر هو الرافضة بس، فزرار «جاهزة للتلقيح» كان تكرار ليها */
+const tfLive=(g,s)=>!g||!(s==='late'&&g==='mate')&&(itemsN(s,g,null)>0||todayL(s,g,null).tot>0);
 function updCounts(){if(tf&&!tfLive(tf,ts)){tf='';document.querySelectorAll('[data-tf]').forEach(b=>b.classList.toggle('on',b.dataset.tf===''))}document.querySelectorAll('#kp3 [data-ts]').forEach(b=>{const x=b.querySelector('b');if(x)x.textContent=itemsN(b.dataset.ts,tf,null)});document.querySelectorAll('#tfb [data-tf]').forEach(b=>{const g=b.dataset.tf,n=itemsN(ts,g,null),f=TF.find(y=>y[0]===g);b.hidden=!tfLive(g,ts);b.innerHTML=esc(f?f[1]:'')+(n?'<small>'+n+'</small>':'')})}
 const gOf2=g=>g==='p1'||g==='p2'||g==='birth'||g==='wean'||g==='inj';
 Core.setCap(r=>({n:Core.kitCap(view(),S.cfg,r),max:Math.max(1,Math.round(+S.cfg.KitMax)||8)}));
