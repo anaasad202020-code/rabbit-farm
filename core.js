@@ -1,7 +1,7 @@
 var Core=(function(){
 'use strict';
 const P='عشار',E='فاضي',AB='أجهضت';
-const DEF={KitMax:8,KitMate:5,FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,VacOrdId:0,VacOrdBac:0,VacOrdVir:0,VacOrdDays:0,VacOrdDate:0,VacOrdDone:0,VacBuyAlert:3,VacCover:30,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,VacGap:10,BacEarlyDays:20,BacToMateDays:6,InduceDay:33,KitNoDeath:0,KitNoMove:0};
+const DEF={KitMax:8,KitMate:5,FirstTestDays:10,SecondTestDays:21,GestationDays:31,MaxBirthDays:35,WeaningAge:35,MinWeanDays:28,RemateDays:10,BuckRestHours:48,BacterialVaccineCycle:90,ViralVaccineCycle:180,AlertWindow:3,TargetSaleWeight:2,FirstMatingAge:150,MinAttempts:2,GoodRatePct:.75,PoorRatePct:.5,BirthAlertDays:4,BacDose:2,VirDose:.5,VacPlanDays:30,VacOrdId:0,VacOrdBac:0,VacOrdVir:0,VacOrdDays:0,VacOrdDate:0,VacOrdDone:0,VacBuyAlert:3,VacCover:30,WeanBeforeBirthDays:5,SprayDays:10,SprayLast:0,BacVaccineFrom:4,BacVaccineTo:6,VacGap:10,BacEarlyDays:20,BacToMateDays:6,InduceDay:33,SaleAge:65,KitNoDeath:0,KitNoMove:0};
 const CH=250;
 /* v224: حد أقصى لخانات الأيام والساعات — رقم خيالي كان بيوقّع شاشة اليوم */
 const cfgMax=k=>/Hours$/.test(k)?8760:/(Days|Age|Cycle|Cover|Window|From|To|Gap)$/.test(k)||k==='InduceDay'?3650:k==='KitMax'?30:Infinity;
@@ -311,8 +311,7 @@ function offDoes(S){const o=new Set();for(const a of S.does||[])if(a&&!act(a))o.
 function idx(list,k){const m=Object.create(null);for(const x of list)if(x[k]!=null&&!(x[k] in m))m[x[k]]=x;return m}
 function alerts(S,c,T){const Md=idx(S.does,'c'),Bd=idx(S.bucks,'c'),{M}=stats(S.br,c);const urgent=[],soon=[],kins=[],off=offDoes(S);
 for(const r of S.br){if(isDone(r)||off.has(r.m))continue;const o=calc(r,c,T);if(!o.st)continue;const k=o.st[1];
-if(k==='r'||k==='b')urgent.push({r,o});else if(k==='y')soon.push({r,o});
-if((k==='r'||k==='y'||k==='g'||k==='b'||k==='n')&&kin(r,Md,Bd)==='w')kins.push({r,o})}
+if(k==='r'||k==='b')urgent.push({r,o});else if(k==='y')soon.push({r,o});}
 const byD=(a,b)=>a.r.d<b.r.d?-1:a.r.d>b.r.d?1:0;
 urgent.sort((a,b)=>(a.o.st[1]==='r'?0:1)-(b.o.st[1]==='r'?0:1)||byD(a,b));soon.sort(byD);kins.sort(byD);
 const PR={r:0,y:1,n:2,g:3},vacs=[];
@@ -657,6 +656,18 @@ const list=[...M.values()];for(const g of list)g.items.sort((a,b)=>a.age-b.age||
 list.sort(sort==='m'?(a,b)=>cmpCode(a.m,b.m):sort==='n'?(a,b)=>b.n-a.n||a.minAge-b.minAge||cmpCode(a.m,b.m):(a,b)=>a.minAge-b.minAge||cmpCode(a.m,b.m));
 return{list,kits,mothers:list.length,litters:lit,avgAge:kits?ageSum/kits:null,minAge:min,maxAge:max,noCount}}
 const kidsByAge=(br,from,to,T,sort)=>kidsIn(litters(br,T),from,to,sort);
+/* v271: الأرانب اللي بتوصل سن البيع (SaleAge) شهر بشهر، لكل أم وللمزرعة، ومعاها بيع ومصروف نفس الشهر */
+function saleMonths(S,c,T){const age=Math.max(1,Math.round(+c.SaleAge)||65),M=new Map();let noCount=0;
+const get=k=>{let g=M.get(k);if(!g)M.set(k,g={k,got:0,soon:0,moms:new Map(),sold:0,rev:0,exp:0});return g};
+for(const r of S.br||[]){if(!r||!has(r.m))continue;const bd=D(r.bd);if(bd==null||bd>T)continue;
+const n=r.wd&&num(r.wc)!=null?num(r.wc):kitsNow(r);if(n==null){noCount++;continue}if(n<=0)continue;
+const at=bd+age,g=get(F(at).slice(0,7));let x=g.moms.get(r.m);if(!x)g.moms.set(r.m,x={m:r.m,got:0,soon:0});
+const f=at<=T?'got':'soon';x[f]+=n;g[f]+=n}
+for(const s of S.sales||[]){if(D(s.d)==null)continue;const g=get(s.d.slice(0,7));g.sold+=num(s.n)||0;g.rev+=saleTotal(s)}
+for(const e of S.exp||[]){if(D(e.d)==null)continue;get(e.d.slice(0,7)).exp+=num(e.a)||0}
+const cur=F(T).slice(0,7);get(cur);
+const months=[...M.values()].sort((a,b)=>a.k<b.k?1:-1);for(const g of months)g.moms=[...g.moms.values()].sort((a,b)=>cmpCode(a.m,b.m));
+return{age,cur,months,noCount}}
 /* ---------- plain-language status lines for the cards ---------- */
 function ago(n){n=Math.max(0,Math.round(n));return n===0?'النهاردة':n===1?'من يوم':n===2?'من يومين':n<=10?'من '+n+' أيام':'من '+n+' يوم'}
 function matingAge(r,T){const d=D(r&&r.d);if(d==null)return '';const bd=D(r.bd),wd=D(r.wd);
@@ -743,4 +754,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{mateLog,bestMate,E,P,rfAdd,rfInfo,rfBucks,refuseFrom,refused,dry,kitCap,setCap,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{mateLog,bestMate,E,P,rfAdd,rfInfo,rfBucks,refuseFrom,refused,dry,kitCap,setCap,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,saleMonths,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
