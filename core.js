@@ -657,8 +657,7 @@ list.sort(sort==='m'?(a,b)=>cmpCode(a.m,b.m):sort==='n'?(a,b)=>b.n-a.n||a.minAge
 return{list,kits,mothers:list.length,litters:lit,avgAge:kits?ageSum/kits:null,minAge:min,maxAge:max,noCount}}
 const kidsByAge=(br,from,to,T,sort)=>kidsIn(litters(br,T),from,to,sort);
 /* v275: إنتاج الأمهات على الفعلي. الإنتاج = المفطومين. وقت الدورة = من الفطام اللي قبله لحد الفطام ده
-   (وأول دورة من أول تلقيحة أو أول رفض). المعدل = المفطومين ÷ (أيام الدورات اللي خلصت بفطام ÷ 30)،
-   فالجسات الفاضية والرفض بين فطامين محسوبين، والدورة اللي لسه مافطمتش مش داخلة */
+   (وأول دورة من أول تلقيحة أو أول رفض). معدل الأم = المفطومين ÷ (الأيام من أول ما بدأت لحد آخر فطام ÷ 30) */
 function production(S,c,T){const byM=new Map(),M=new Map(),cur=F(T).slice(0,7);let first=cur;
 const get=k=>{let g=M.get(k);if(!g)M.set(k,g={k,n:0,moms:new Map(),sold:0,rev:0,exp:0});return g};
 const seen=s=>{if(D(s)!=null&&s.slice(0,7)<first)first=s.slice(0,7)};
