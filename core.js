@@ -657,7 +657,8 @@ list.sort(sort==='m'?(a,b)=>cmpCode(a.m,b.m):sort==='n'?(a,b)=>b.n-a.n||a.minAge
 return{list,kits,mothers:list.length,litters:lit,avgAge:kits?ageSum/kits:null,minAge:min,maxAge:max,noCount}}
 const kidsByAge=(br,from,to,T,sort)=>kidsIn(litters(br,T),from,to,sort);
 /* v275: إنتاج الأمهات على الفعلي. الإنتاج = المفطومين. وقت الدورة = من الفطام اللي قبله لحد الفطام ده
-   (وأول دورة من أول تلقيحة أو أول رفض). معدل الأم = المفطومين ÷ (الأيام من أول ما بدأت لحد آخر فطام ÷ 30) */
+   (وأول دورة من أول تلقيحة أو أول رفض). معدل الأم = المفطومين ÷ (الأيام من أول ما بدأت لحد فطام اللي معاها دلوقتي، وهم داخلين في العدد؛
+   ولو مش معاها صغار يبقى لحد آخر فطام) */
 function production(S,c,T){const byM=new Map(),M=new Map(),cur=F(T).slice(0,7);let first=cur;
 const get=k=>{let g=M.get(k);if(!g)M.set(k,g={k,n:0,moms:new Map(),sold:0,rev:0,exp:0});return g};
 const seen=s=>{if(D(s)!=null&&s.slice(0,7)<first)first=s.slice(0,7)};
@@ -666,10 +667,13 @@ const d=D(r.d),wd=D(r.wd),n=num(r.wc);if(d!=null&&d<=T&&(a.start==null||d<a.star
 if(wd!=null&&wd<=T&&n!=null){a.L.push({wd,n});const g=get(r.wd.slice(0,7));seen(r.wd);g.n+=n;g.moms.set(r.m,(g.moms.get(r.m)||0)+n)}}
 for(const a of S.does||[]){const L=rfList(a).map(x=>x.d);if(a.rf)L.push(a.rf);for(const s of L){const d=D(s);if(d==null||d>T)continue;let x=byM.get(a.c);if(!x)byM.set(a.c,x={start:null,L:[]});if(x.start==null||d<x.start)x.start=d;seen(s)}}
 const off=offDoes(S),moms=[];let farm=0;
-for(const [m,a] of byM){const active=!off.has(m);if(a.start==null||!a.L.length)continue;a.L.sort((x,y)=>x.wd-y.wd);let prev=a.start,total=0;
+for(const [m,a] of byM){const active=!off.has(m);const open=active?(S.br||[]).filter(r=>r&&r.m===m&&kitOpen(r)&&D(r.bd)<=T&&kitsNow(r)>0).sort((x,y)=>D(x.bd)-D(y.bd)):[];
+if(a.start==null||(!a.L.length&&!open.length))continue;a.L.sort((x,y)=>x.wd-y.wd);let prev=a.start,total=0;
 const cyc=a.L.map(x=>{const days=Math.max(0,x.wd-prev);prev=x.wd;total+=x.n;return{wd:x.wd,n:x.n,days}});
-const days=Math.max(1,prev-a.start),rate=total/(days/30);if(active)farm+=rate;
-moms.push({m,total,days,rate,cyc,active,since:a.L.length?T-prev:null,from:F(a.start).slice(0,7),to:active?cur:F(prev).slice(0,7)})}
+const lastW=a.L.length?prev:null;let end=prev,soon=0;
+for(const r of open){const due=D(r.bd)+(+c.WeaningAge||DEF.WeaningAge),n=kitsNow(r);cyc.push({wd:due,n,days:Math.max(0,due-prev),soon:true});prev=due;total+=n;soon+=n;end=Math.max(due,T)}
+const days=Math.max(1,end-a.start),rate=total/(days/30);if(active)farm+=rate;
+moms.push({m,total,days,rate,cyc,active,soon,since:lastW==null?null:T-lastW,from:F(a.start).slice(0,7),to:active?cur:F(end).slice(0,7)})}
 moms.sort((a,b)=>cmpCode(a.m,b.m));
 for(const s of S.sales||[]){if(D(s.d)==null)continue;seen(s.d);const g=get(s.d.slice(0,7));g.sold+=num(s.n)||0;g.rev+=saleTotal(s)}
 for(const e of S.exp||[]){if(D(e.d)==null)continue;seen(e.d);get(e.d.slice(0,7)).exp+=num(e.a)||0}
