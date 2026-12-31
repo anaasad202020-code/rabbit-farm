@@ -34,7 +34,7 @@ footer button{width:100%;border:0;border-radius:14px;background:#0c6a53;color:#f
 .mv.full{position:fixed;inset:0;z-index:8;background:#f0f4f1;overflow:auto;margin:0;border:0;padding:12px 12px 120px}.fh{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}.fh button{border:1px solid #c9d6cf;background:#fff;border-radius:10px;padding:8px 12px}
 </style></head><body>
 <header><h1 id="h1"></h1><p id="h2"></p><p id="h3"></p><p class="pr" id="h4"></p></header>
-<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 264</div>
+<div id="cb" hidden></div><div id="bn" hidden></div><div id="app"></div><div class="m">Rabbit Farm 🐇 — الملف ده شغال من غير إنترنت · نسخة 266</div>
 <footer><button id="sd" data-a="send">📤 إرسال النتيجة</button></footer>
 <div id="ov" hidden></div>
 <script>
@@ -122,7 +122,7 @@ if(t.k==='birth'){b=bt(i,'B','✅ ولدت')+bt(i,'X','⏳ لسه','w');if(s.st=
 else if(t.k==='wean'){b=bt(i,'W','✅ تم الفطام')+bt(i,'X','⏳ لسه','w');if(s.st==='W')x=sp(i,'c','عدد المفطومين')}
 else if(t.k==='p1'){b=bt(i,'G','🤰 حامل')+bt(i,'E','❌ فاضية','w')+bt(i,'X','❓ مش باين','w');if(s.st==='X')x=noX(i)}
 else if(t.k==='p2'){b=bt(i,'L','🤰 لسه عشار')+bt(i,'A','⚠️ أجهضت','w')+bt(i,'X','❓ مش باين','w');if(s.st==='X')x=noX(i)}
-else if(t.k==='mate'){b=bt(i,'T','✅ اتلقحت')+bt(i,'F','🚫 مش راضية','w')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i);if(s.st==='F')x='<button class="ob" data-a="fx" data-i="'+i+'" style="margin-top:10px">↩️ إلغاء مش راضية</button>'}
+else if(t.k==='mate'){b=bt(i,'T','✅ اتلقحت')+bt(i,'F','🚫 مش راضية','w')+bt(i,'X','⏳ لسه','w');if(s.st==='T')x=bk(i);if(s.st==='F')x='<button class="ob" data-a="fxa" data-i="'+i+'" style="margin-top:10px">↩️ إلغاء مش راضية</button>'}
 else if(t.k==='kdeath'){b=bt(i,'K','أيوه فيه')+bt(i,'N','لأ مفيش','w');if(s.st==='K')x=kitBox(i,0)}
 else if(t.k==='kmove'){b=bt(i,'M','🔁 أيوه، هنقل')+bt(i,'N','لأ، مفيش','w');W.lit.forEach(function(l){if(!W.tasks.some(function(q){return q.k==='birth'&&q.rid===l[0]}))x+=ask(l[0])});if(s.st==='M')x+=moveBox(i)}
 else b=bt(i,'Y','✅ تم')+bt(i,'X','⏳ لسه','w');
@@ -189,7 +189,8 @@ else if(a==='ij'){f=el.getAttribute('data-f');S[i][f]=S[i][f]?0:1;sv();draw()}
 else if(a==='sp'){f=el.getAttribute('data-f');S[i][f]=Math.max(0,(S[i][f]||0)+(+el.getAttribute('data-d')));delete E[i];sv();draw()}
 else if(a==='fy'){g('ov').hidden=true;S[i]={st:'F',rows:[],a:0,d:0,c:0,b:''};delete E[i];sv();draw()}
 else if(a==='ny'){g('ov').hidden=true;S[i]={st:'X',rows:[],a:0,d:0,c:0,b:''};delete E[i];sv();draw()}
-else if(a==='fx'){delete S[i];delete E[i];sv();draw()}
+else if(a==='fxa'){g('ov').innerHTML='<div class="bx"><b>تلغي «مش راضية» لـ'+esc(W.tasks[i].who)+'؟</b><button class="ob p" data-a="fx" data-i="'+i+'">أيوه، الغيها</button><button class="ob" data-a="cl">لأ، رجوع</button></div>';g('ov').hidden=false}
+else if(a==='fx'){g('ov').hidden=true;delete S[i];delete E[i];sv();draw()}
 else if(a==='fc')closeFull();
 else if(a==='ulv')keep(el.getAttribute('data-id')); else if(a==='uok')confirmPlan(el.getAttribute('data-id'));
 else if(a==='ur')urgent(el.getAttribute('data-id'));
@@ -225,4 +226,25 @@ function chromeUrl(){return 'intent://'+location.host+location.pathname+location
 (function(){try{if(NOINT){var c=g('cb');c.style.cssText='background:#fcf1cf;color:#5b4300;padding:10px;margin:8px;border-radius:10px;font-size:15px;line-height:1.7;text-align:center';c.innerHTML=(FBIN?'الصفحة مفتوحة جوه تطبيق (ماسنجر/فيسبوك…). تقدر تكمّل وفي الآخر هتنسخ الرسالة وتلصقها، أو دوس ⋮ فوق ← «فتح في المتصفح» علشان الإرسال يتم بضغطة واحدة.':'الصفحة مفتوحة جوه متصفح مصغّر (زي واتساب). لو قايمة الشير ماظهرتش وإنت بتبعت، دوس ⋮ فوق ← «فتح في Chrome» وبعدين ابعت.')+'<br><button class="ob x" data-a="cpl" style="margin-top:6px">📋 نسخ اللينك</button>';c.hidden=false;return}if(!/Android/i.test(navigator.userAgent)||location.protocol!=='https:')return;var b=g('cb');b.style.cssText='background:#fcf1cf;color:#5b4300;padding:10px;margin:8px;border-radius:10px;font-size:15px;line-height:1.7;text-align:center';
 b.innerHTML='لو الشير مش بيشتغل: <a href="'+chromeUrl()+'" style="color:#0c6a53;font-weight:700">🌐 افتح في Chrome</a>';b.hidden=false}catch(e){}})();
 boot();
-</script></body></html>
+</script><script>
+/* v265: أي تاريخ معروض = يوم/شهر/سنة (التخزين زي ما هو سنة-شهر-يوم) */
+(function(){
+var RE=/(^|[^\d\-\/A-Za-z=_>.])(\d{4})-(\d{2})-(\d{2})(?![\d\-])/g;
+var dmy=window.dmy=function(s){return String(s).replace(RE,'$1\u2066$4/$3/$2\u2069')};
+function txt(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/i.test(p.nodeName))return;var v=n.nodeValue,w=dmy(v);if(w===v)return;if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',v);n.nodeValue=w}
+function paint(e){var v=e.value,t=v?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):'يوم/شهر/سنة',cs=getComputedStyle(e),fs=parseFloat(cs.fontSize)||16,k=t+'|'+cs.color+'|'+fs;
+if(e.getAttribute('data-dmy')===k)return;e.setAttribute('data-dmy',k);e.dir='ltr';
+var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.round(fs*8)+'" height="'+Math.round(fs*1.6)+'"><text x="0" y="'+Math.round(fs*1.15)+'" direction="ltr" font-family="sans-serif" font-size="'+fs+'" fill="'+cs.color+'"'+(v?'':' opacity=".6"')+'>'+t+'</text></svg>';
+e.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';e.style.backgroundRepeat='no-repeat';e.style.backgroundPosition='left 12px center'}
+function inputs(){var a=document.querySelectorAll('input[type=date]');for(var i=0;i<a.length;i++)paint(a[i])}
+function walk(r){if(r.nodeType===3)return txt(r);if(r.nodeType!==1&&r.nodeType!==9)return;var w=document.createTreeWalker(r,4),n,l=[];while((n=w.nextNode()))l.push(n);l.forEach(txt)}
+var st=document.createElement('style');st.textContent='input[type=date]::-webkit-datetime-edit{opacity:0}input[type=date]::-webkit-date-and-time-value{opacity:0}';document.head.appendChild(st);
+var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,v);if(this.type==='date'){var e=this;Promise.resolve().then(function(){paint(e)})}}});
+new MutationObserver(function(ms){var add=false;ms.forEach(function(m){if(m.type==='characterData')txt(m.target);else for(var i=0;i<m.addedNodes.length;i++){walk(m.addedNodes[i]);add=true}});if(add)inputs()}).observe(document.body,{subtree:true,childList:true,characterData:true});
+['input','change'].forEach(function(n){document.addEventListener(n,function(e){if(e.target&&e.target.type==='date')paint(e.target)},true)});
+document.addEventListener('click',function(){setTimeout(inputs,50)},true);
+walk(document.body);inputs();
+})();
+</script>
+</body></html>
