@@ -687,7 +687,8 @@ for(const g of months)g.does=g.k===cur?all:span.filter(x=>x.from<=g.k&&x.to>=g.k
 const nurse=[];for(const r of S.br||[]){if(!r||!has(r.m)||off.has(r.m)||!kitOpen(r))continue;const bd=D(r.bd),n=kitsNow(r);if(bd>T||n==null||n<=0)continue;
 const due=bd+(+c.WeaningAge||DEF.WeaningAge);nurse.push({m:r.m,n,due,late:due<T,k:F(Math.max(due,T+1)).slice(0,7)})}
 nurse.sort((a,b)=>a.due-b.due||cmpCode(a.m,b.m));
-const next=[];for(let i=0,y=+cur.slice(0,4),mo=+cur.slice(5,7);i<3;i++){if(++mo>12){mo=1;y++}
+/* الشهر الحالي أول سطر: اللي اتفطم فيه فعلًا + اللي ميعاد فطامهم لسه فيه */
+const next=[{k:cur,n:(M.get(cur)?M.get(cur).n:0)+nurse.filter(x=>x.k===cur).reduce((t,x)=>t+x.n,0)}];for(let i=0,y=+cur.slice(0,4),mo=+cur.slice(5,7);i<3;i++){if(++mo>12){mo=1;y++}
 const k=y+'-'+p2(mo),end=Date.UTC(y,mo,0)/864e5,known=nurse.filter(x=>x.k===k).reduce((t,x)=>t+x.n,0),byRate=end>T+(+c.WeaningAge||DEF.WeaningAge)&&Math.round(farm)>known;
 next.push({k,known,n:byRate?Math.round(farm):known,byRate})}
 return{cur,first,months,moms,farm,all,nurse,next}}
