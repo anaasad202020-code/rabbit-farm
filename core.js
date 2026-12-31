@@ -7,7 +7,7 @@ const CH=250;
 const cfgMax=k=>/Hours$/.test(k)?8760:/(Days|Age|Cycle|Cover|Window|From|To|Gap)$/.test(k)||k==='InduceDay'?3650:k==='KitMax'?30:Infinity;
 function cfgSane(c){for(const k in DEF){const v=Number(c[k]);if(!(isFinite(v)&&v>=0&&v<=cfgMax(k)))c[k]=DEF[k]}return c}
 const SRC=['','من المزرعة','من الخارج'];
-const AN=(s,l)=>[['c',l,'txt',1],['bd','تاريخ الميلاد/الإدخال','date'],['sl','السلالة','txt'],['s','الحالة',s],['src','المصدر',SRC],['gm','كود الأم الوالدة (الجدة)','txt'],['gf','كود الأب الوالد (الجد)','txt'],['vb','آخر تحصين بكتيري','date'],['vv','آخر تحصين فيروسي','date'],['vx','قرار التحصين البكتيري',['','v','m']],['vxd','تاريخ القرار','date'],['rf','مش راضية تتلقح (تاريخ آخر محاولة)','date'],['nt','ملاحظات','txt']];
+const AN=(s,l)=>[['c',l,'txt',1],['bd','تاريخ الميلاد/الإدخال','date'],['sl','السلالة','txt'],['s','الحالة',s],['src','المصدر',SRC],['gm','كود الأم الوالدة (الجدة)','txt'],['gf','كود الأب الوالد (الجد)','txt'],['vb','آخر تحصين بكتيري','date'],['vv','آخر تحصين فيروسي','date'],['vx','قرار التحصين البكتيري',['','v','m']],['vxd','تاريخ القرار','date'],['rf','مش راضية تتلقح (من تاريخ)','date'],['rfl','سجل محاولات الرفض','txt'],['nt','ملاحظات','txt']];
 const SCHEMA={
 br:[['m','كود الأم','ref',1],['b','كود الذكر','ref',1],['d','تاريخ التلقيح','date',1],['tm','وقت التلقيح','time'],['r1','نتيجة الجسة الأولى',['',P,E]],['r2','نتيجة الجسة الثانية',['','لسه عشار',AB]],['bd','الولادة (الفعلي)','date'],['al','مواليد أحياء','int'],['dd','مواليد ميتة','int'],['ab','حقنة المضاد الحيوي (التاريخ)','date'],['vt','حقنة الفيتامينات (التاريخ)','date'],['ox','حقنة الطلق الصناعي (التاريخ)','date'],['oxb','شراء الطلق (التاريخ)','date'],['wd','الفطام (الفعلي)','date'],['wc','عدد المفطومين','int'],['kd','نفق أثناء الرضاعة','int'],['ki','صغار منقولة إليها','int'],['ko','صغار منقولة منها','int'],['nb','الجسة مش باينة (التاريخ)','date'],['kk','صغار اتسابت تحتها','int'],['nt','ملاحظات','txt'],['vx','قرار التحصين البكتيري',['','v','m']]],
 kl:[['d','التاريخ','date',1],['ty','النوع',['نفوق','نقل'],1],['r','سجل الأم','txt',1],['m','كود الأم','txt',1],['n','العدد','int',1],['tr','سجل الأم المستقبلة','txt'],['tm','كود الأم المستقبلة','txt']],
@@ -35,7 +35,7 @@ const saleTotal=s=>(num(s.w)||0)*(num(s.p)||0);
 function clean(t,o){const r={id:typeof o.id==='string'&&o.id?o.id.slice(0,40):uid()};
 for(const f of SCHEMA[t]){const k=f[0],ty=f[2];let v=o[k];if(v==null||v==='')continue;if(typeof v!=='string'&&typeof v!=='number')continue;
 if(ty==='int'||ty==='dec'){v=Number(v);if(!isFinite(v)||v<0)continue;v=ty==='int'?Math.round(v):Math.round(v*1000)/1000}
-else{v=String(v).trim();if(!v)continue;if(ty==='date'){if(D(v)==null)continue}else if(ty==='time'){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))continue}else if(Array.isArray(ty)){if(!ty.includes(v))continue}else v=v.slice(0,k==='nt'?200:60)}
+else{v=String(v).trim();if(!v)continue;if(ty==='date'){if(D(v)==null)continue}else if(ty==='time'){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))continue}else if(Array.isArray(ty)){if(!ty.includes(v))continue}else v=v.slice(0,k==='rfl'?700:k==='nt'?200:60)}
 r[k]=v}return r}
 function status(r,o,bd,wd,c,T){const A=c.AlertWindow;
 if(wd!=null)return['✅ اكتملت الدورة - تم الفطام','ok','done'];
@@ -196,6 +196,24 @@ function kitCap(S,c,r){const max=Math.max(1,Math.round(+c.KitMax)||8),bd=D(r&&r.
 const m=(S.br||[]).filter(x=>x&&x.id!==r.id&&x.m===r.m&&D(x.d)!=null&&D(x.d)>=bd&&x.r1!==E&&x.r2!==AB).sort((a,b)=>D(a.d)-D(b.d))[0];if(!m)return max;const md=D(m.d);if(md>=bd+c.RemateDays)return max;
 const a=(S.does||[]).find(x=>x&&x.c===r.m),vb=D(a&&a.vb);if(vb!=null&&vb>=bd&&vb<=md)return max;return Math.min(max,c.KitMate==null?5:+c.KitMate)}
 let capHook=null;const setCap=f=>{capHook=f};
+/* v267: rf = أول مرة رفضت (مش آخر محاولة) */
+const refuseFrom=(S,a,d)=>refused(S,a)&&a.rf<d?a.rf:d;
+/* v268: سجل المحاولات "تاريخ:ذكر,..." ومعلومات الرفض */
+const rfList=a=>String(a&&a.rfl||'').split(',').filter(Boolean).map(x=>{const[d,b]=x.split(':');return{d,b:b||''}});
+const rfAdd=(a,d,b)=>{const o=rfList(a).find(e=>e.d===d);return[...rfList(a).filter(e=>e.d!==d),{d,b:b||(o?o.b:'')}].sort((x,y)=>x.d<y.d?-1:1).slice(-30).map(e=>e.b?e.d+':'+e.b:e.d).join(',')};
+const rfInfo=(a,br)=>{const L=rfList(a),M=(br||[]).filter(x=>x&&x.m===a.c&&D(x.d)!=null).sort((x,y)=>D(x.d)-D(y.d));
+ const eps=M.map((m,i)=>({m,t:L.filter(e=>D(e.d)<=D(m.d)&&(!i||D(e.d)>D(M[i-1].d)))})),z=M[M.length-1];
+ return{cur:L.filter(e=>!z||D(e.d)>D(z.d)),of:eps.slice(-4).length,x:eps.slice(-4).filter(e=>e.t.length).length,last:eps.filter(e=>e.t.length).pop()}};
+const rfBucks=t=>[...new Set(t.map(e=>e.b).filter(Boolean))].join('، ');
+/* v269: سجل تلقيحات الأم: يوم بعد الولادة، تحتها، الرفض، النتيجة */
+const mateLog=(a,br)=>{const M=(br||[]).filter(x=>x&&x.m===a.c&&D(x.d)!=null).sort((x,y)=>D(x.d)-D(y.d)),L=rfList(a);
+ return M.map((m,i)=>{const d=D(m.d),p=M.filter(x=>x!==m&&D(x.bd)!=null&&D(x.bd)<=d).pop(),w=p&&D(p.wd)!=null&&D(p.wd)<=d;
+  return{m,d,dpb:p?d-D(p.bd):null,under:!p||w?0:Math.max(0,(+p.al||0)-(+p.kd||0)+(+p.ki||0)-(+p.ko||0)),rf:L.filter(e=>D(e.d)<=d&&(!i||D(e.d)>D(M[i-1].d))).length,
+  res:m.bd?'born':m.r1===E||(m.r2&&m.r2!=='لسه عشار')?'no':m.r1===P?'preg':''}})};
+const bestMate=log=>{const g={};for(const x of log){if(x.res!=='born'&&x.res!=='no')continue;const o=g[x.m.b]||(g[x.m.b]={b:x.m.b,t:0,n:0,al:0});o.t++;if(x.res==='born'){o.n++;o.al+=+x.m.al||0}}
+ const ok=log.filter(x=>x.res==='born'),days=ok.map(x=>x.dpb).filter(x=>x!=null);
+ return{bucks:Object.values(g).filter(o=>o.n).sort((x,y)=>y.n/y.t-x.n/x.t||y.al/y.n-x.al/x.n),n:log.filter(x=>x.res==='born'||x.res==='no').length,
+  lo:days.length?Math.min(...days):null,hi:days.length?Math.max(...days):null,under:ok.length?Math.max(...ok.map(x=>x.under)):null}};
 const refused=(S,a)=>{const d=D(a&&a.rf);return d!=null&&!(S.br||[]).some(x=>x&&x.m===a.c&&D(x.d)>=d)};
 function mateGate(a,br,c,T,base,bd,failed,fresh){const Y=mateDays(c),raw=bacVac(a,br,c,T);
 if(bd!=null&&failed==null){const r=(br||[]).find(x=>x&&x.m===a.c&&D(x.bd)===bd);if(lost(r)){if(!fewKits(r,c))base=bd+c.RemateDays;else{const l=D(a.vb);
@@ -725,4 +743,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{refused,dry,kitCap,setCap,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{mateLog,bestMate,E,P,rfAdd,rfInfo,rfBucks,refuseFrom,refused,dry,kitCap,setCap,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
