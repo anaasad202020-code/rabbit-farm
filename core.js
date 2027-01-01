@@ -668,10 +668,10 @@ if(wd!=null&&wd<=T&&n!=null){a.L.push({wd,n});const g=get(r.wd.slice(0,7));seen(
 for(const a of S.does||[]){const L=rfList(a).map(x=>x.d);if(a.rf)L.push(a.rf);for(const s of L){const d=D(s);if(d==null||d>T)continue;let x=byM.get(a.c);if(!x)byM.set(a.c,x={start:null,L:[]});if(x.start==null||d<x.start)x.start=d;seen(s)}}
 const off=offDoes(S),moms=[];let farm=0;
 for(const [m,a] of byM){const active=!off.has(m);const open=active?(S.br||[]).filter(r=>r&&r.m===m&&kitOpen(r)&&D(r.bd)<=T&&kitsNow(r)>0).sort((x,y)=>D(x.bd)-D(y.bd)):[];
-if(a.start==null||(!a.L.length&&!open.length))continue;a.L.sort((x,y)=>x.wd-y.wd);let prev=a.start,total=0;
+if(a.start==null||(!active&&!a.L.length))continue;/* v289: الأم القاعدة داخلة، وأيامها لحد النهاردة */a.L.sort((x,y)=>x.wd-y.wd);let prev=a.start,total=0;
 const cyc=a.L.map(x=>{const days=Math.max(0,x.wd-prev);prev=x.wd;total+=x.n;return{wd:x.wd,n:x.n,days}});
 const lastW=a.L.length?prev:null;let end=prev,soon=0;
-for(const r of open){const due=D(r.bd)+(+c.WeaningAge||DEF.WeaningAge),n=kitsNow(r);cyc.push({wd:due,n,days:Math.max(0,due-prev),soon:true});prev=due;total+=n;soon+=n;end=Math.max(due,T)}
+for(const r of open){const due=D(r.bd)+(+c.WeaningAge||DEF.WeaningAge),n=kitsNow(r);cyc.push({wd:due,n,days:Math.max(0,due-prev),soon:true});prev=due;total+=n;soon+=n;end=Math.max(due,T)}if(active&&!open.length)end=T;
 const days=Math.max(1,end-a.start),rate=total/(days/30);if(active)farm+=rate;
 moms.push({m,total,days,rate,cyc,active,soon,since:lastW==null?null:T-lastW,from:F(a.start).slice(0,7),to:active?cur:F(end).slice(0,7)})}
 moms.sort((a,b)=>cmpCode(a.m,b.m));
