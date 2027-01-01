@@ -421,7 +421,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='290';
+const VER='292';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1258,11 +1258,45 @@ const momCard=x=>'<details class="cd sr"><summary><b>الأم '+esc(Core.cnum(x.
 function prodMonth(g,d){const net=g.rev-g.exp;
 return '<details class="cd sr"><summary><b>'+mName(g.k)+(g.k===d.cur?' (الشهر ده)':'')+'</b><span>'+g.n+' أرنب'+(g.does?'<br><small class="mu">متوسط '+r1(g.n/g.does)+' للأم</small>':'')+'</span></summary>'+(g.does?'<div class="mu">متوسط '+r1(g.n/g.does)+' أرنب للأم الواحدة (من '+g.does+' أم شغالة)</div>':'')+'<div class="srm"><div><span>اتباع</span><b>'+nf(g.sold)+' أرنب</b></div><div><span>الإيراد</span><b>'+money(g.rev)+'</b></div><div><span>المصروف</span><b>'+money(g.exp)+'</b></div><div><span>'+(net<0?'خسارة':'مكسب')+'</span><b style="color:var(--'+(net<0?'rc':'gc')+')">'+money(Math.abs(net))+'</b></div></div>'+(g.moms.length?'<div class="tbl"><table><tr><th>الأم</th><th>عدد الأرانب</th></tr>'+g.moms.map(x=>'<tr><td>'+esc(Core.cnum(x.m))+'</td><td>'+x.n+'</td></tr>').join('')+'</table></div>':'<div class="mu">مفيش فطام في الشهر ده</div>')+'</details>'}
 function forecast(d){return '<h3>المتوقع الشهور الجاية</h3><div class="cd">'+d.next.map(g=>'<div class="row" style="margin-bottom:8px"><span><b>'+mName(g.k)+(g.k===d.cur?' (الشهر ده)':'')+'</b>'+(d.all?'<br><small class="mu">متوسط '+r1(g.n/d.all)+' للأم</small>':'')+'</span><b>'+g.n+' أرنب</b></div>').join('')+'</div>'}
-function prodRep(){if(!ready)return;const d=prodData(),n=d.all;
+/* v291: المتوقع بيتحفظ أول ما الشهر/السنة يبدأوا (أو أول مرة التطبيق يتفتح فيهم) ومبيتغيرش، عشان يتقارن بالفعلي */
+const fcGet=()=>{try{const o=JSON.parse(S.cfg.FcLog||'{}');return{m:o.m||{},y:o.y||{}}}catch(e){return{m:{},y:{}}}};
+function fcSnap(){if(!ready)return;try{const m=todayS().slice(0,7),y=m.slice(0,4),L=fcGet();if(L.m[m]&&L.y[y])return;const d=prodData(),at=todayS();let ch=false;
+if(!L.m[m]&&d.next[0].n>0){L.m[m]={e:d.next[0].n,at};ch=true}if(!L.y[y]&&d.yearExp>0){L.y[y]={e:d.yearExp,at};ch=true}
+if(ch){S.cfg={...S.cfg,FcLog:JSON.stringify(L)};qc()}}catch(e){tr('fcSnap: '+e.message)}}
+const fcDiff=(a,e)=>a===e?'زي المتوقع':a>e?'▲ زيادة '+nf(a-e):'▼ أقل '+nf(e-a);
+const fcNote=(f,start)=>f&&f.at>start?'<small class="mu">المتوقع اتسجل يوم '+f.at+'</small>':'';
+function fcNow(t,a,f,start){const p=f&&f.e?Math.min(100,Math.round(a/f.e*100)):0;
+return '<div class="cd"><b>'+t+'</b><div class="srm"><div><span>الفعلي لحد النهاردة</span><b>'+nf(a)+'</b></div><div><span>المتوقع</span><b>'+(f?nf(f.e):'—')+'</b></div></div>'+(f?'<div style="height:10px;border-radius:5px;background:rgba(128,128,128,.25);margin:8px 0"><div style="height:10px;border-radius:5px;background:#3dba92;width:'+p+'%"></div></div><div class="mu">اتحقق '+p+'٪'+(a<f.e?' · فاضل '+nf(f.e-a):'')+'</div>':'')+fcNote(f,start)+'</div>'}
+const fcRow=(t,a,f,start)=>'<div class="cd"><b>'+t+'</b><div class="srm"><div><span>الفعلي</span><b>'+nf(a)+'</b></div><div><span>المتوقع</span><b>'+(f?nf(f.e):'—')+'</b></div></div><div style="font-weight:700">'+(f?fcDiff(a,f.e):'<span class="mu">ما كانش فيه توقع متسجل</span>')+'</div>'+fcNote(f,start)+'</div>';
+/* v292: «ليه الإنتاج قليل؟» */
+const PRB={idle:['⏳ أمهات قاعدة بعد الولادة من غير تلقيح','لقّح في ميعاد الراحة المتحدد في الإعدادات. لو الأم ضعيفة أو مستنية تحصين اعرف السبب، ولو بتتكرر فكّر تستبعدها.','مرة'],
+empty:['❌ تلقيحات طلعت فاضي','راجع وزن الأم وصحتها وقت التلقيح، والحرارة والإضاءة، وقارن بالذكور تحت.','تلقيحة'],
+died:['🍼 نفوق الصغار قبل الفطام','راجع العش والتدفئة والنضافة ولبن الأم وعدد الصغار تحتها. لو النفوق متكرر اعرضه على دكتور بيطري.','أرنب'],
+still:['🕯 مواليد ميتة','راجع تغذية الأم آخر الحمل والهدوء والميه، ولو متكررة اسأل دكتور بيطري.','أرنب'],
+abort:['⚠️ إجهاض','اعزل اللي أجهضت وراجع العلف والإزعاج، واسأل دكتور بيطري خصوصًا لو أكتر من حالة قريبين من بعض.','حالة'],
+small:['📉 بطون صغيرة','راجع سن ووزن الأم وقت التلقيح والذكر المستخدم، والأم اللي بتكررها فكّر تستبدلها.','بطن'],
+never:['🐇 إناث في سن التلقيح ولسه ما اتلقحتش','لقّحها لو وزنها وصحتها مناسبين.','أم']};
+const mNo=m=>esc(Core.cnum(m));
+function probRep(){const p=memo('d-prob'+todayS(),()=>Core.problems(view(),S.cfg,T0()));
+let h='<h3>🔍 ليه الإنتاج قليل؟ (آخر سنة)</h3>';if(!p.list.length)return h+'<div class="mu">مفيش فاقد ظاهر في السجلات</div>';
+h+='<div class="mu">مترتبة من الأكبر. الفاقد تقديري بعدد الأرانب، للمقارنة بين الأسباب.</div>';
+h+=p.list.map((g,i)=>{const t=PRB[g.k];return '<details class="cd sr"'+(i?'':' open')+'><summary><b>'+(i+1)+'. '+t[0]+'</b><span>حوالي '+nf(g.lost)+' أرنب</span></summary><div class="mu">'+nf(g.n)+' '+t[2]+' · '+g.moms.length+' أم</div><div style="font-weight:700;margin:6px 0">الحل: '+t[1]+'</div><div>أكتر أمهات: '+g.moms.slice(0,8).map(x=>mNo(x.m)).join('، ')+'</div></details>'}).join('');
+if(p.bucks.length)h+='<div class="cd"><b>♂ ذكور نسبة حملها ضعيفة</b><div class="mu">متوسط المزرعة '+Math.round(p.rate*100)+'٪</div>'+p.bucks.slice(0,8).map(x=>'<div>الذكر '+mNo(x.b)+': '+Math.round(x.rate*100)+'٪ من '+x.n+' تلقيحة</div>').join('')+'</div>';
+h+='<details class="cd sr"><summary><b>👀 أكتر 10 أمهات محتاجة قرار</b></summary>'+p.worst.map(x=>'<div style="margin:8px 0"><b>الأم '+mNo(x.m)+'</b> · حوالي '+nf(Math.round(x.lost))+' أرنب<br><small class="mu">'+x.why.slice(0,3).map(y=>PRB[y.k][0]).join(' · ')+'</small></div>').join('')+'</details>';
+return h}
+function prodRep(){if(!ready)return;fcSnap();const d=prodData(),n=d.all,L=fcGet(),cm=d.cur,cy=cm.slice(0,4);
+const yAct=y=>d.months.filter(g=>g.k.startsWith(y)).reduce((s,g)=>s+g.n,0),mAct=(d.months.find(g=>g.k===cm)||{n:0}).n;
+const oldY=Object.keys(L.y).filter(y=>y<cy).sort().reverse(),oldM=d.months.filter(g=>g.k<cm&&(g.n||L.m[g.k])).slice(0,12);
+const moms=d.moms.filter(x=>x.active).sort((a,b)=>yrW(b)-yrW(a)||b.rate-a.rate),idle=moms.filter(x=>!x.soon&&x.since!=null&&x.since>60).sort((a,b)=>b.since-a.since),off=d.moms.filter(x=>!x.active);
+const sec=(t,body)=>'<details class="cd sr"><summary><b>'+t+'</b></summary>'+body+'</details>';
 FS={kit:1,y:scrollY};KF=null;$('#sht').textContent='🐇 إنتاج الأمهات';
-$('#shb').innerHTML='<div class="cd"><div class="mu">معدل المزرعة دلوقتي ('+n+' أم شغالة)</div><b style="font-size:26px">'+r1(d.farm)+' أرنب في الشهر</b><div style="font-size:17px;font-weight:700">بمتوسط '+r1(n?d.farm/n:0)+' أرنب للأم الواحدة</div><div style="font-size:17px;font-weight:700;margin-top:6px">فطمت الأمهات في آخر 12 شهر: '+nf(d.moms.reduce((s,x)=>s+yrW(x),0))+' أرنب<br>بالمعدل الحالي: '+nf(Math.round(d.farm*12))+' أرنب في السنة</div></div>'+forecast(d)
-+'<h3>كل أم</h3>'+(d.moms.length?d.moms.map(momCard).join(''):'<div class="mu">لسه مفيش فطام متسجل</div>')
-+'<h3>شهر بشهر (من '+mName(d.first)+')</h3>'+d.months.map(g=>prodMonth(g,d)).join('');showSheet()}
+$('#shb').innerHTML=fcNow('📅 سنة '+cy,yAct(cy),L.y[cy],cy+'-01-01')+fcNow('🗓 '+mName(cm),mAct,L.m[cm],cm+'-01')
++probRep()+'<h3>المتوقع مقابل الفعلي</h3>'+(oldY.length||oldM.length?oldY.map(y=>fcRow('سنة '+y,yAct(y),L.y[y],y+'-01-01')).join('')+oldM.map(g=>fcRow(mName(g.k),g.n,L.m[g.k],g.k+'-01')).join(''):'<div class="mu">هتظهر هنا أول ما شهر يخلص</div>')
++'<div class="cd"><div class="mu">معدل المزرعة دلوقتي ('+n+' أم شغالة)</div><b style="font-size:22px">'+r1(d.farm)+' أرنب في الشهر</b><div>بمتوسط '+r1(n?d.farm/n:0)+' للأم · حوالي '+nf(Math.round(d.farm*12))+' في السنة</div></div>'
++forecast(d)
++'<h3>الأمهات (الأعلى إنتاجًا في آخر سنة)</h3>'+(idle.length?sec('⚠️ محتاجة متابعة: '+idle.length+' أم فاطمة من أكتر من شهرين ومفيش تحتها صغار',idle.map(momCard).join('')):'')
++(moms.length?moms.map(momCard).join(''):'<div class="mu">لسه مفيش فطام متسجل</div>')+(off.length?sec('المستبعدات ('+off.length+')',off.map(momCard).join('')):'')
++'<h3>الأرشيف</h3>'+sec('شهر بشهر (من '+mName(d.first)+')',d.months.map(g=>prodMonth(g,d)).join(''));showSheet()}
 /* v271: مثلث القرابة وتأكيدها */
 const KTRI='<svg class="ktri" viewBox="0 0 24 22" width="20" height="18" role="img" aria-label="قرابة"><path d="M12 1 23 21H1Z" fill="#ffd21f" stroke="#b58900" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8v6M12 17v.5" stroke="#222" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const isKin=(m,b)=>!!(m&&b)&&kin({m,b},codes('does'),codes('bucks'))==='w';
@@ -1311,7 +1345,7 @@ const mateCard=(x,LN,old,n0,sv)=>{const soon=sv==='gs';sv='g';const hasN=!!(LN&&
 /* v266: إلغاء «مش راضية» بيتأكد الأول */function unrefuse(m){if(!ready||!rows('does').some(d=>d.c===m))return;FS={kit:1,y:scrollY};KF=null;$('#sht').textContent='↩️ إلغاء مش راضية';$('#shb').innerHTML=`<p style="font-size:18px;text-align:center">عايز تلغي «مش راضية» للأم <b>${esc(Core.cnum(m))}</b>؟</p><button type="button" class="btn" data-act="rfzxok" data-m="${esc(m)}" style="width:100%">أيوه، الغيها</button><button type="button" class="btn s" data-act="rfzno" style="width:100%;margin-top:14px">لأ، رجوع</button>`;showSheet()}
 function refuse(m){if(!ready||!rows('does').some(d=>d.c===m))return;FS={kit:1,y:scrollY};KF=null;$('#sht').textContent='🚫 مش راضية';$('#shb').innerHTML=`<p style="font-size:18px;text-align:center">الأم <b>${esc(Core.cnum(m))}</b> مش راضية تتلقح؟</p><select id="rfb" style="width:100%;margin-bottom:14px"><option value="">الذكر اللي اتجرب (اختياري)</option>${rows('bucks').filter(x=>!x.st||x.st==='نشط').map(x=>`<option value="${esc(x.c)}">${esc(Core.cnum(x.c))}</option>`).join('')}</select><button type="button" class="btn" data-act="rfzok" data-m="${esc(m)}" style="width:100%">أيوه، مش راضية</button><button type="button" class="btn s" data-act="rfzno" style="width:100%;margin-top:14px">إلغاء</button>`;showSheet()}
 function refuseSet(m,d,msg,b){const a=rows('does').find(x=>x.c===m);if(!a)return;const y=scrollY;put('does',{...a,rf:d&&Core.refuseFrom({br:rows('br')},a,d),rfl:d?Core.rfAdd(a,d,b):String(a.rfl||'').split(',').filter(x=>x&&x.slice(0,10)<a.rf).join(',')});render();keepY(y);toast(msg,()=>{put('does',a);render()})}
-function fillToday(){const el=$('#tres');if(!el)return;const A=TA(),fullCs=x=>A.cases.find(y=>y.m===x.m)||x,tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
+function fillToday(){fcSnap();const el=$('#tres');if(!el)return;const A=TA(),fullCs=x=>A.cases.find(y=>y.m===x.m)||x,tk=Core.searchTokens(tq),qok=code=>!tk.length||Core.searchOk({ids:String(code)},tk);
 const L0=todayL(ts,tf,tk),{CU,CS,VA,KN,RD,AG,SM,SP,KD,VB}=L0;
 const SR=Core.viewRows(L0,TS(),shOpts()),SX=new Map(),gx=(ty,code,f)=>{const L=SX.get(ty+'|'+Core.cnum(code))||[];return f?L.filter(f):L.slice()};
 /* v224: فهرس لبنود الشاشة بدل ما ندوّر فيها كلها لكل كارت */

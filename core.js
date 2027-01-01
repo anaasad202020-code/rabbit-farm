@@ -349,7 +349,7 @@ if(keyed){if(codes.has(r.c)){dropped++;continue}codes.add(r.c)}if(ids.has(r.id))
 total+=t[k].length}
 const cfg={...DEF};if(o.cfg&&typeof o.cfg==='object')for(const k in DEF){const v=Number(o.cfg[k]);if(isFinite(v)&&v>=0&&v<=cfgMax(k))cfg[k]=v}
 /* v148: stock settings are not in DEF — keep them through backup/restore */
-if(o.cfg){for(const k of['StkOn','StkAt','StkB','StkV']){const v=Number(o.cfg[k]);if(isFinite(v)&&v>=0)cfg[k]=v}if(typeof o.cfg.StkUse==='string')cfg.StkUse=o.cfg.StkUse}
+if(o.cfg){for(const k of['StkOn','StkAt','StkB','StkV']){const v=Number(o.cfg[k]);if(isFinite(v)&&v>=0)cfg[k]=v}if(typeof o.cfg.StkUse==='string')cfg.StkUse=o.cfg.StkUse;if(typeof o.cfg.FcLog==='string')cfg.FcLog=o.cfg.FcLog}
 return{cfg,t,total,dropped,at:typeof o.at==='string'?o.at.slice(0,10):''}}
 
 const DACT={p1:['🔴','عليها الجسة الأولى'],p2:['🔴','عليها الجسة التانية'],birth:['🔴','موعد ولادتها'],'wean-b':['🔴','افطم صغارها — ولادتها الجاية قربت'],wean:['🔴','موعد فطام صغارها'],inj:['💉','حقنة المضاد الحيوي والفيتامينات النهاردة'],'inj-ab':['💉','باقي حقنة المضاد الحيوي'],'inj-vt':['💉','باقي حقنة الفيتامينات'],'p1-s':['🟡','الجسة الأولى قربت'],'p2-s':['🟡','الجسة التانية قربت'],'birth-s':['🟡','قربت ولادتها'],'wean-s':['🟡','الفطام قرب']};
@@ -659,6 +659,25 @@ const kidsByAge=(br,from,to,T,sort)=>kidsIn(litters(br,T),from,to,sort);
 /* v275: إنتاج الأمهات على الفعلي. الإنتاج = المفطومين. وقت الدورة = من الفطام اللي قبله لحد الفطام ده
    (وأول دورة من أول تلقيحة أو أول رفض). معدل الأم = المفطومين ÷ (الأيام من أول ما بدأت لحد فطام اللي معاها دلوقتي، وهم داخلين في العدد؛
    ولو مش معاها صغار يبقى لحد آخر فطام) */
+/* v292: أسباب الفاقد في آخر سنة. lost = تقدير بعدد الأرانب المفطومة؛ أيام الضياع × (متوسط البطن ÷ طول الدورة) */
+function problems(S,c,T){const from=T-365,off=offDoes(S),cycle=(+c.GestationDays||DEF.GestationDays)+(+c.RemateDays||0),rest=+c.RemateDays||0;
+const byM=new Map();for(const r of S.br||[])if(r&&has(r.m)&&D(r.d)!=null&&D(r.d)<=T){let a=byM.get(r.m);if(!a)byM.set(r.m,a=[]);a.push(r)}
+let w=0,wn=0;for(const r of S.br||[]){const wd=D(r.wd),n=num(r.wc);if(wd!=null&&wd>from&&wd<=T&&n!=null){w+=n;wn++}}const avg=wn?w/wn:7;
+const P_={},B=new Map(),per=d=>d/cycle*avg,add=(k,m,lost,n=1)=>{const g=P_[k]||(P_[k]={k,n:0,lost:0,moms:new Map()});g.n+=n;g.lost+=lost;g.moms.set(m,(g.moms.get(m)||0)+lost)};
+for(const [m,L] of byM){if(off.has(m))continue;L.sort((x,y)=>D(x.d)-D(y.d));
+ for(let i=0;i<L.length;i++){const r=L[i],d=D(r.d),bd=D(r.bd),nx=L[i+1]?D(L[i+1].d):null;
+  if(d>from){if(r.r1===P||r.r1===E){let b=B.get(r.b);if(!b)B.set(r.b,b={n:0,ok:0});b.n++;if(r.r1===P)b.ok++}
+   if(r.r1===E)add('empty',m,per(Math.min(60,(nx??T)-d)));if(r.r2===AB)add('abort',m,avg)}
+  if(bd!=null&&bd>from&&bd<=T){const dd=num(r.dd)||0,al=num(r.al);if(dd>0)add('still',m,dd,dd);
+   if(al!=null&&al<avg*0.7)add('small',m,avg-al);
+   const died=(num(r.kd)||0)+(calc(r,c,T).died||0);if(died>0)add('died',m,died,died);
+   const idle=(nx??T)-bd-rest;if(idle>3)add('idle',m,per(Math.min(180,idle)))}}}
+const first=+c.FirstMatingAge||DEF.FirstMatingAge;for(const a of S.does||[]){const bd=D(a.bd);if(!act(a)||bd==null||byM.has(a.c))continue;const late=T-bd-first;if(late>15)add('never',a.c,per(Math.min(180,late)))}
+const list=Object.values(P_).map(g=>({k:g.k,n:g.n,lost:Math.round(g.lost),moms:[...g.moms].map(([m,lost])=>({m,lost})).sort((a,b)=>b.lost-a.lost||cmpCode(a.m,b.m))})).filter(g=>g.lost>0).sort((a,b)=>b.lost-a.lost);
+const tot=new Map();for(const g of Object.values(P_))for(const [m,l] of g.moms){let x=tot.get(m);if(!x)tot.set(m,x={m,lost:0,why:[]});x.lost+=l;x.why.push({k:g.k,lost:l})}
+const worst=[...tot.values()].sort((a,b)=>b.lost-a.lost).slice(0,10);for(const x of worst)x.why.sort((a,b)=>b.lost-a.lost);
+let n=0,ok=0;for(const b of B.values()){n+=b.n;ok+=b.ok}const rate=n?ok/n:0,bucks=[...B].filter(([k,b])=>b.n>=8&&b.ok/b.n<rate-0.15).map(([k,b])=>({b:k,n:b.n,rate:b.ok/b.n})).sort((a,b)=>a.rate-b.rate);
+return{list,worst,bucks,rate,avg,weaned:w}}
 function production(S,c,T){const byM=new Map(),M=new Map(),cur=F(T).slice(0,7);let first=cur;
 const get=k=>{let g=M.get(k);if(!g)M.set(k,g={k,n:0,moms:new Map(),sold:0,rev:0,exp:0});return g};
 const seen=s=>{if(D(s)!=null&&s.slice(0,7)<first)first=s.slice(0,7)};
@@ -691,10 +710,12 @@ const nurse=[];for(const r of S.br||[]){if(!r||!has(r.m)||off.has(r.m)||!kitOpen
 const due=bd+(+c.WeaningAge||DEF.WeaningAge);nurse.push({m:r.m,n,due,late:due<T,k:F(Math.max(due,T+1)).slice(0,7)})}
 nurse.sort((a,b)=>a.due-b.due||cmpCode(a.m,b.m));
 /* الشهر الحالي أول سطر: اللي اتفطم فيه فعلًا + اللي ميعاد فطامهم لسه فيه */
-const next=[{k:cur,n:(M.get(cur)?M.get(cur).n:0)+nurse.filter(x=>x.k===cur).reduce((t,x)=>t+x.n,0)}];for(let i=0,y=+cur.slice(0,4),mo=+cur.slice(5,7);i<3;i++){if(++mo>12){mo=1;y++}
+const next=[{k:cur,n:(M.get(cur)?M.get(cur).n:0)+nurse.filter(x=>x.k===cur).reduce((t,x)=>t+x.n,0)}];for(let i=0,y=+cur.slice(0,4),mo=+cur.slice(5,7);i<11;i++){if(++mo>12){mo=1;y++}
 const k=y+'-'+p2(mo),end=Date.UTC(y,mo,0)/864e5,known=nurse.filter(x=>x.k===k).reduce((t,x)=>t+x.n,0),byRate=end>T+(+c.WeaningAge||DEF.WeaningAge)&&Math.round(farm)>known;
 next.push({k,known,n:byRate?Math.round(farm):known,byRate})}
-return{cur,first,months,moms,farm,all,nurse,next}}
+/* v291: متوقع السنة = المتوقع لكل شهر من الشهر ده لآخر السنة + اللي اتفطم في الشهور اللي فاتت منها */
+const yr=cur.slice(0,4),yearExp=next.filter(x=>x.k.startsWith(yr)).reduce((t,x)=>t+x.n,0)+months.filter(g=>g.k.startsWith(yr)&&g.k<cur).reduce((t,g)=>t+g.n,0);
+return{cur,first,months,moms,farm,all,nurse,next:next.slice(0,4),yearExp}}
 /* ---------- plain-language status lines for the cards ---------- */
 function ago(n){n=Math.max(0,Math.round(n));return n===0?'النهاردة':n===1?'من يوم':n===2?'من يومين':n<=10?'من '+n+' أيام':'من '+n+' يوم'}
 function matingAge(r,T){const d=D(r&&r.d);if(d==null)return '';const bd=D(r.bd),wd=D(r.wd);
@@ -781,4 +802,4 @@ if(x.last==null)out.set(k,{text:'🟢 متاح للتلقيح',next:'لسه ما
 else if(x.ok)out.set(k,{text:'🟢 متاح للتلقيح',next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'g'});
 else out.set(k,{text:'⏳ بيرتاح — '+remText(x.remMs),next:'آخر تلقيح '+sinceText(now-x.last)+tail,kind:'y'})}
 return out}
-return{mateLog,bestMate,E,P,rfAdd,rfInfo,rfBucks,refuseFrom,refused,dry,kitCap,setCap,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,production,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText}})();
+return{mateLog,bestMate,E,P,rfAdd,rfInfo,rfBucks,refuseFrom,refused,dry,kitCap,setCap,cfgMax,cfgSane,kitBreak,mateGate,vxState,vacState,bacWin,stock,vacPlan,vacBuy,kitsNow,raised,kitsMoved,kitOpen,kitLitters,kitOver,overNote,kmax,kitCheck,kitEffect,KDQ,oxList,maxBd,viewRows,cnum,viewData,viewText,viewItems,viewTasks,impHash,impDec,impEnc,doeTags,litters,ageRange,kidsIn,production,kidsByAge,dys,cases,cycLine,ago,matingAge,doeNow,buckNow,sinceText,searchTokens,searchOk,searchRank,searchScore,normQ,doeAvail,buckAvail,buckRestErr,remText,ms,fmtDT,dueNote,brFlow,brCheck,isDone,stageOf,DEF,CH,SCHEMA,num,D,F,todayS,uid,act,saleTotal,clean,calc,rate,empty,stats,vac,bacVac,kin,alerts,custAgg,dash,pack,importCheck,dueText,ics,dayPlan,dayText,problems}})();
