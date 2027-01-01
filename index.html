@@ -421,7 +421,7 @@ window.SFX={
 <script id="app">
 (()=>{
 'use strict';
-const VER='289';
+const VER='290';
 const{cfgMax,cfgSane,D,F,calc,stats,alerts,dash,vac,kin,pack,importCheck,custAgg,SCHEMA,DEF,CH,clean,saleTotal,todayS,act}=Core;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1252,13 +1252,15 @@ function setSpray(v){const d=Core.D(v),old=S.cfg.SprayLast||0;if(d==null||d>T0()
 const prodData=()=>memo('d-prod'+todayS(),()=>Core.production(view(),S.cfg,T0()));
 const mName=k=>{try{return new Date(k+'-01T00:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric',timeZone:'UTC'})}catch(e){return k}};
 const r1=n=>nf(Math.round(n*10)/10);
-const momCard=x=>'<details class="cd sr"><summary><b>الأم '+esc(Core.cnum(x.m))+(x.active?'':' <small class="mu">(مستبعدة)</small>')+'</b><span>'+r1(x.rate)+' أرنب/شهر</span></summary><div class="mu">أنتجت '+x.total+' أرنب'+(x.soon?' (منهم '+x.soon+' لسه معاها)':'')+' في '+Core.dys(x.days)+' ('+r1(x.days/30)+' شهر)'+(x.active&&x.since!=null?' · آخر فطام من '+Core.dys(x.since):'')+'</div><div class="tbl cyc"><table><tr><th>الفطام</th><th>العدد</th><th>أيام</th><th>شهريًا</th></tr>'+x.cyc.slice().reverse().map(y=>'<tr><td>'+F(y.wd)+(y.soon?' <small>(لسه)</small>':'')+'</td><td>'+y.n+'</td><td>'+y.days+'</td><td>'+r1(y.n/(Math.max(1,y.days)/30))+'</td></tr>').join('')+'</table></div></details>';
+/* v290: إنتاج السنة = اللي اتفطم فعلًا في آخر 365 يوم؛ واللي تحتها بيتكتب لوحده */
+const yrW=x=>x.cyc.reduce((s,y)=>s+(!y.soon&&y.wd>T0()-365?y.n:0),0);
+const momCard=x=>'<details class="cd sr"><summary><b>الأم '+esc(Core.cnum(x.m))+(x.active?'':' <small class="mu">(مستبعدة)</small>')+'</b><span>'+r1(x.rate)+' أرنب/شهر<br><small class="mu">'+yrW(x)+' في آخر سنة</small></span></summary><div style="font-weight:700">فطمت في آخر 12 شهر: '+yrW(x)+' أرنب'+(x.soon?' · وتحتها '+x.soon+' لسه ما اتفطموش':'')+(x.active?'<br>بمعدلها الحالي: '+r1(x.rate*12)+' أرنب في السنة':'')+'</div><div class="mu">أنتجت '+x.total+' أرنب'+(x.soon?' (منهم '+x.soon+' لسه معاها)':'')+' في '+Core.dys(x.days)+' ('+r1(x.days/30)+' شهر)'+(x.active&&x.since!=null?' · آخر فطام من '+Core.dys(x.since):'')+'</div><div class="tbl cyc"><table><tr><th>الفطام</th><th>العدد</th><th>أيام</th><th>شهريًا</th></tr>'+x.cyc.slice().reverse().map(y=>'<tr><td>'+F(y.wd)+(y.soon?' <small>(لسه)</small>':'')+'</td><td>'+y.n+'</td><td>'+y.days+'</td><td>'+r1(y.n/(Math.max(1,y.days)/30))+'</td></tr>').join('')+'</table></div></details>';
 function prodMonth(g,d){const net=g.rev-g.exp;
 return '<details class="cd sr"><summary><b>'+mName(g.k)+(g.k===d.cur?' (الشهر ده)':'')+'</b><span>'+g.n+' أرنب'+(g.does?'<br><small class="mu">متوسط '+r1(g.n/g.does)+' للأم</small>':'')+'</span></summary>'+(g.does?'<div class="mu">متوسط '+r1(g.n/g.does)+' أرنب للأم الواحدة (من '+g.does+' أم شغالة)</div>':'')+'<div class="srm"><div><span>اتباع</span><b>'+nf(g.sold)+' أرنب</b></div><div><span>الإيراد</span><b>'+money(g.rev)+'</b></div><div><span>المصروف</span><b>'+money(g.exp)+'</b></div><div><span>'+(net<0?'خسارة':'مكسب')+'</span><b style="color:var(--'+(net<0?'rc':'gc')+')">'+money(Math.abs(net))+'</b></div></div>'+(g.moms.length?'<div class="tbl"><table><tr><th>الأم</th><th>عدد الأرانب</th></tr>'+g.moms.map(x=>'<tr><td>'+esc(Core.cnum(x.m))+'</td><td>'+x.n+'</td></tr>').join('')+'</table></div>':'<div class="mu">مفيش فطام في الشهر ده</div>')+'</details>'}
 function forecast(d){return '<h3>المتوقع الشهور الجاية</h3><div class="cd">'+d.next.map(g=>'<div class="row" style="margin-bottom:8px"><span><b>'+mName(g.k)+(g.k===d.cur?' (الشهر ده)':'')+'</b>'+(d.all?'<br><small class="mu">متوسط '+r1(g.n/d.all)+' للأم</small>':'')+'</span><b>'+g.n+' أرنب</b></div>').join('')+'</div>'}
 function prodRep(){if(!ready)return;const d=prodData(),n=d.all;
 FS={kit:1,y:scrollY};KF=null;$('#sht').textContent='🐇 إنتاج الأمهات';
-$('#shb').innerHTML='<div class="cd"><div class="mu">معدل المزرعة دلوقتي ('+n+' أم شغالة)</div><b style="font-size:26px">'+r1(d.farm)+' أرنب في الشهر</b><div style="font-size:17px;font-weight:700">بمتوسط '+r1(n?d.farm/n:0)+' أرنب للأم الواحدة</div></div>'+forecast(d)
+$('#shb').innerHTML='<div class="cd"><div class="mu">معدل المزرعة دلوقتي ('+n+' أم شغالة)</div><b style="font-size:26px">'+r1(d.farm)+' أرنب في الشهر</b><div style="font-size:17px;font-weight:700">بمتوسط '+r1(n?d.farm/n:0)+' أرنب للأم الواحدة</div><div style="font-size:17px;font-weight:700;margin-top:6px">فطمت الأمهات في آخر 12 شهر: '+nf(d.moms.reduce((s,x)=>s+yrW(x),0))+' أرنب<br>بالمعدل الحالي: '+nf(Math.round(d.farm*12))+' أرنب في السنة</div></div>'+forecast(d)
 +'<h3>كل أم</h3>'+(d.moms.length?d.moms.map(momCard).join(''):'<div class="mu">لسه مفيش فطام متسجل</div>')
 +'<h3>شهر بشهر (من '+mName(d.first)+')</h3>'+d.months.map(g=>prodMonth(g,d)).join('');showSheet()}
 /* v271: مثلث القرابة وتأكيدها */
